@@ -1,4 +1,12 @@
 services:
+  custom_configs.whatsapp_number:
+    class: Drupal\custom_configs\WhatsappNumber
+    arguments: ['@config.factory']
+  custom_configs.twig_extension:
+    class: Drupal\custom_configs\TwigExtension\CustomConfigsTwigExtension
+    arguments: ['@custom_configs.whatsapp_number']
+    tags:
+      - { name: twig.extension }
   custom_configs.remove_cms_identity_headers_subscriber:
     class: Drupal\custom_configs\EventSubscriber\RemoveCmsIdentityHeadersSubscriber
     tags:

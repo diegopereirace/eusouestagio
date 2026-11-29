@@ -1,3 +1,18 @@
+custom_configs.site_whatsapp:
+  path: '/go/whatsapp'
+  defaults:
+    _controller: '\Drupal\custom_configs\Controller\SiteWhatsappRedirectController::redirectToWhatsapp'
+  requirements:
+    _access: 'TRUE'
+
+custom_configs.settings:
+  path: '/admin/config/system/ese'
+  defaults:
+    _form: '\Drupal\custom_configs\Form\CustomConfigsSettingsForm'
+    _title: 'Eu Sou Estágio'
+  requirements:
+    _permission: 'administer site configuration'
+
 custom_configs.cep_lookup:
   path: '/api/cep/{cep}'
   defaults:

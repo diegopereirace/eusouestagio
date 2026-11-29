@@ -19471,3 +19471,66 @@ function _custom_configs_seed_banner_copy_fields(string $uuid, string $fallback_
   ]);
 }
 
+/**
+ * Centraliza o número de WhatsApp em custom_configs.settings (links wa.me).
+ */
+function custom_configs_update_11098(): string {
+  $config = \Drupal::configFactory()->getEditable('custom_configs.settings');
+  $number = trim((string) $config->get('whatsapp_number'));
+  if ($number === '') {
+    $number = _custom_configs_migrate_whatsapp_number_from_legacy();
+    if ($number === '') {
+      $number = '(61) 99999-9999';
+    }
+    $config->set('whatsapp_number', $number)->save();
+    return (string) t('Número de WhatsApp centralizado em configuração do site: @n. Edite em Configuração → Sistema → Eu Sou Estágio.', ['@n' => $number]);
+  }
+
+  return (string) t('Número de WhatsApp já definido na configuração central.');
+}
+
+/**
+ * CTA PE: botão secundário usa campo Link com URI /go/whatsapp.
+ */
+function custom_configs_update_11099(): string {
+  $uuid = 'a7b8c9d0-e1f2-4345-a678-90abcdef0123';
+  $storage = \Drupal::entityTypeManager()->getStorage('block_content');
+  $blocks = $storage->loadByProperties(['uuid' => $uuid]);
+  if (!$blocks) {
+    return (string) t('CTA PE não encontrado (@uuid).', ['@uuid' => $uuid]);
+  }
+  /** @var \Drupal\block_content\BlockContentInterface $block */
+  $block = reset($blocks);
+  if (!$block->hasField('field_link_2')) {
+    return (string) t('field_link_2 ausente no CTA PE.');
+  }
+
+  $link_uri = \Drupal\custom_configs\WhatsappNumber::LINK_URI;
+  $whatsapp_service = \Drupal::service('custom_configs.whatsapp_number');
+
+  if ($block->get('field_link_2')->isEmpty()) {
+    $block->set('field_link_2', [
+      'uri' => $link_uri,
+      'title' => 'Falar com Especialista',
+    ]);
+    $block->save();
+    return (string) t('CTA PE: botão secundário configurado com /go/whatsapp.');
+  }
+
+  $item = $block->get('field_link_2')->first();
+  $uri = (string) ($item->uri ?? '');
+  if ($whatsapp_service->isSiteWhatsappLinkUri($uri)) {
+    return (string) t('CTA PE: field_link_2 já aponta para o WhatsApp do site.');
+  }
+
+  $title = trim((string) ($item->title ?? ''));
+  $legacy_whatsapp_titles = ['Falar com Especialista', 'Abrir Vaga', 'WhatsApp'];
+  if (in_array($title, $legacy_whatsapp_titles, TRUE)) {
+    $item->set('uri', $link_uri);
+    $block->save();
+    return (string) t('CTA PE: URI do botão secundário atualizada para /go/whatsapp (título editorial preservado).');
+  }
+
+  return (string) t('CTA PE: field_link_2 editorial preservado — ajuste manual para /go/whatsapp se necessário.');
+}
+

@@ -4,7 +4,7 @@
  * CTA v1 — Para Empresas (placement default_ctav1paraempresas).
  *
  * Botão 1: cadastro (desabilitado se a role empresa já está logada).
- * Botão 2: texto do field_link_2 + WhatsApp do field_phone_wpp (wa.me).
+ * Botão 2: field_link_2 com URL /go/whatsapp (resolve para wa.me central).
  * Não polui o template genérico block--block-cta-v1 (Quem Somos).
  */
 #}
@@ -23,7 +23,7 @@
 {% set primary_item = content.field_link['#items'][0]|default(null) %}
 {% set primary_uri = primary_item ? primary_item.uri|default('') : '' %}
 {% set has_primary = primary_uri is not empty %}
-{% set show_secondary = whatsapp_url is not empty %}
+{% set show_secondary = whatsapp_url is not empty and whatsapp_label is not empty %}
 {% set has_actions = has_primary or show_secondary %}
 {% set has_content = title or subtitle or has_actions %}
 

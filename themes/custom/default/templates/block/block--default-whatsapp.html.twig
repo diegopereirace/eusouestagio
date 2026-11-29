@@ -37,7 +37,7 @@
     'whatsapp-float-block',
   ]
 %}
-{% set phone_raw = content.field_text_simple[0]['#context']['value']|striptags|trim|replace({'(': '', ')': '', ' ': '', '-': '', '.': '', '+': ''}) %}
+{% set whatsapp_url = ese_whatsapp_url() %}
 <div{{ attributes.addClass(classes) }}>
   {{ title_prefix }}
   {% if label %}
@@ -46,16 +46,18 @@
   {{ title_suffix }}
   {% block content %}
     <div{{ content_attributes.addClass('content') }}>
-      <a
-        href="{{ 'https://wa.me/' ~ phone_raw }}"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="whatsapp-float-button d-flex align-items-center justify-content-center text-decoration-none rounded-circle"
-        aria-label="Fale conosco pelo WhatsApp"
-      >
-        <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-        <span class="visually-hidden">WhatsApp</span>
-      </a>
+      {% if whatsapp_url %}
+        <a
+          href="{{ whatsapp_url }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="whatsapp-float-button d-flex align-items-center justify-content-center text-decoration-none rounded-circle"
+          aria-label="Fale conosco pelo WhatsApp"
+        >
+          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+          <span class="visually-hidden">WhatsApp</span>
+        </a>
+      {% endif %}
     </div>
   {% endblock %}
 </div>

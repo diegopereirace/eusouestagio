@@ -147,14 +147,22 @@ check_config_sync_directory() {
   local settings="$DRUPAL_ROOT/sites/default/settings.php"
   [[ -f "$settings" ]] || die "settings.php não encontrado: $settings"
 
-  # Só atribuições ativas (ignora bloco de comentário do default.settings.php).
-  local sync_dir
-  sync_dir="$(
-    grep -E "^[[:space:]]*\$settings\[['\"]config_sync_directory['\"]\][[:space:]]*=" "$settings" \
-      | tail -n1 \
-      | sed -E "s/.*=[[:space:]]*['\"]([^'\"]+)['\"].*/\1/" \
-      || true
-  )"
+  # Parse em bash puro (evita armadilhas de $ / aspas no grep -E e \s no sed GNU).
+  # Aceita aspas simples ou duplas; ignora comentários # e //; tolera CRLF.
+  local sync_dir="" line trimmed
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+    trimmed="${line#"${line%%[![:space:]]*}"}"
+    case "$trimmed" in
+      ''|\#*|//*|\**|/\**) continue ;;
+    esac
+    if [[ "$trimmed" =~ ^\$settings\[\'config_sync_directory\'\][[:space:]]*=[[:space:]]*\'([^\']+)\' ]] \
+      || [[ "$trimmed" =~ ^\$settings\[\"config_sync_directory\"\][[:space:]]*=[[:space:]]*\"([^\"]+)\" ]] \
+      || [[ "$trimmed" =~ ^\$settings\[\'config_sync_directory\'\][[:space:]]*=[[:space:]]*\"([^\"]+)\" ]] \
+      || [[ "$trimmed" =~ ^\$settings\[\"config_sync_directory\"\][[:space:]]*=[[:space:]]*\'([^\']+)\' ]]; then
+      sync_dir="${BASH_REMATCH[1]}"
+    fi
+  done <"$settings"
 
   if [[ -z "$sync_dir" ]]; then
     die "Não foi possível ler \$settings['config_sync_directory']. Alinhe settings.php a settings.php.prod (config/sync)."

@@ -207,6 +207,7 @@ AddType image/webp .webp
   RequestHeader unset Proxy
 </IfModule>
 
+
 # BEGIN eusouestagio-security
 # Bloqueia documentação e scripts expostos no docroot (README.md, LICENSE.txt, *.sh, etc.).
 # Mantido via composer scaffold append — não remover os marcadores BEGIN/END.

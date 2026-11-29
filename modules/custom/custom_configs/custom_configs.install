@@ -8151,6 +8151,7 @@ function _custom_configs_fill_beneficios_estudantes_icons(
 function _custom_configs_ensure_beneficios_estudantes_placement(): string {
   $plugin = 'block_content:a8b9c0d1-e2f3-4456-a789-0bcdef123456';
   $block_id = 'default_beneficiosestudantes';
+  $landing_pages = _custom_configs_estudantes_landing_pages();
   $storage = \Drupal::entityTypeManager()->getStorage('block');
 
   /** @var \Drupal\block\BlockInterface|null $block */
@@ -8160,7 +8161,7 @@ function _custom_configs_ensure_beneficios_estudantes_placement(): string {
       'id' => $block_id,
       'theme' => 'default',
       'region' => 'content_full',
-      'weight' => 1,
+      'weight' => 2,
       'provider' => NULL,
       'plugin' => $plugin,
       'settings' => [
@@ -8174,7 +8175,7 @@ function _custom_configs_ensure_beneficios_estudantes_placement(): string {
         'request_path' => [
           'id' => 'request_path',
           'negate' => FALSE,
-          'pages' => '/para-estudantes',
+          'pages' => $landing_pages,
         ],
       ],
     ]);
@@ -8187,9 +8188,9 @@ function _custom_configs_ensure_beneficios_estudantes_placement(): string {
     $block->setRegion('content_full');
     $changed = TRUE;
   }
-  // Após oportunidades_estudantes (weight 0): benefícios fica em weight 1.
-  if ((int) $block->getWeight() !== 1) {
-    $block->setWeight(1);
+  // Feature 068: após oportunidades (weight 1).
+  if ((int) $block->getWeight() !== 2) {
+    $block->setWeight(2);
     $changed = TRUE;
   }
   $settings = $block->get('settings') ?: [];
@@ -8204,11 +8205,11 @@ function _custom_configs_ensure_beneficios_estudantes_placement(): string {
   }
   $visibility = $block->getVisibility();
   $pages = (string) ($visibility['request_path']['pages'] ?? '');
-  if (trim($pages) !== '/para-estudantes') {
+  if (!_custom_configs_request_pages_match($pages, $landing_pages)) {
     $block->setVisibilityConfig('request_path', [
       'id' => 'request_path',
       'negate' => FALSE,
-      'pages' => '/para-estudantes',
+      'pages' => $landing_pages,
     ]);
     $changed = TRUE;
   }
@@ -8665,6 +8666,7 @@ function _custom_configs_build_jornada_estudante_paragraphs(array $items_seed): 
 function _custom_configs_ensure_jornada_estudante_placement(): string {
   $plugin = 'block_content:b9c0d1e2-f3a4-4567-b890-1cdef0123456';
   $block_id = 'default_jornadaestudante';
+  $landing_pages = _custom_configs_estudantes_landing_pages();
   $storage = \Drupal::entityTypeManager()->getStorage('block');
 
   /** @var \Drupal\block\BlockInterface|null $block */
@@ -8674,7 +8676,7 @@ function _custom_configs_ensure_jornada_estudante_placement(): string {
       'id' => $block_id,
       'theme' => 'default',
       'region' => 'content_full',
-      'weight' => 2,
+      'weight' => 3,
       'provider' => NULL,
       'plugin' => $plugin,
       'settings' => [
@@ -8688,7 +8690,7 @@ function _custom_configs_ensure_jornada_estudante_placement(): string {
         'request_path' => [
           'id' => 'request_path',
           'negate' => FALSE,
-          'pages' => '/para-estudantes',
+          'pages' => $landing_pages,
         ],
       ],
     ]);
@@ -8701,9 +8703,9 @@ function _custom_configs_ensure_jornada_estudante_placement(): string {
     $block->setRegion('content_full');
     $changed = TRUE;
   }
-  // Após oportunidades (0) + benefícios (1).
-  if ((int) $block->getWeight() !== 2) {
-    $block->setWeight(2);
+  // Feature 068: após oportunidades (1) + benefícios (2).
+  if ((int) $block->getWeight() !== 3) {
+    $block->setWeight(3);
     $changed = TRUE;
   }
   $settings = $block->get('settings') ?: [];
@@ -8718,11 +8720,11 @@ function _custom_configs_ensure_jornada_estudante_placement(): string {
   }
   $visibility = $block->getVisibility();
   $pages = (string) ($visibility['request_path']['pages'] ?? '');
-  if (trim($pages) !== '/para-estudantes') {
+  if (!_custom_configs_request_pages_match($pages, $landing_pages)) {
     $block->setVisibilityConfig('request_path', [
       'id' => 'request_path',
       'negate' => FALSE,
-      'pages' => '/para-estudantes',
+      'pages' => $landing_pages,
     ]);
     $changed = TRUE;
   }
@@ -10194,6 +10196,7 @@ function _custom_configs_ensure_page_title_hides_para_estudantes(): string {
 function _custom_configs_ensure_vagas_block_3_placement(): string {
   $plugin = 'views_block:vagas-block_3';
   $block_id = 'default_views_block__vagas_block_3';
+  $landing_pages = _custom_configs_estudantes_landing_pages();
   $storage = \Drupal::entityTypeManager()->getStorage('block');
 
   /** @var \Drupal\block\BlockInterface|null $block */
@@ -10203,7 +10206,7 @@ function _custom_configs_ensure_vagas_block_3_placement(): string {
       'id' => $block_id,
       'theme' => 'default',
       'region' => 'content_full',
-      'weight' => 3,
+      'weight' => 0,
       'provider' => NULL,
       'plugin' => $plugin,
       'settings' => [
@@ -10218,7 +10221,7 @@ function _custom_configs_ensure_vagas_block_3_placement(): string {
         'request_path' => [
           'id' => 'request_path',
           'negate' => FALSE,
-          'pages' => '/para-estudantes',
+          'pages' => $landing_pages,
         ],
       ],
     ]);
@@ -10232,8 +10235,9 @@ function _custom_configs_ensure_vagas_block_3_placement(): string {
     $block->setRegion('content_full');
     $changed = TRUE;
   }
-  if ((int) $block->getWeight() !== 3) {
-    $block->setWeight(3);
+  // Feature 068: imediatamente abaixo do Hero Search (highlighted).
+  if ((int) $block->getWeight() !== 0) {
+    $block->setWeight(0);
     $changed = TRUE;
   }
   $settings = $block->get('settings') ?: [];
@@ -10248,11 +10252,11 @@ function _custom_configs_ensure_vagas_block_3_placement(): string {
   }
   $visibility = $block->getVisibility();
   $pages = (string) ($visibility['request_path']['pages'] ?? '');
-  if (trim($pages) !== '/para-estudantes') {
+  if (!_custom_configs_request_pages_match($pages, $landing_pages)) {
     $block->setVisibilityConfig('request_path', [
       'id' => 'request_path',
       'negate' => FALSE,
-      'pages' => '/para-estudantes',
+      'pages' => $landing_pages,
     ]);
     $changed = TRUE;
   }
@@ -17684,6 +17688,7 @@ function _custom_configs_build_oportunidades_estudantes_paragraphs(array $items_
 function _custom_configs_ensure_oportunidades_estudantes_placement(): string {
   $plugin = 'block_content:c1d2e3f4-a5b6-4789-c012-3456789abcde';
   $block_id = 'default_oportunidadesestudantes';
+  $landing_pages = _custom_configs_estudantes_landing_pages();
   $storage = \Drupal::entityTypeManager()->getStorage('block');
 
   /** @var \Drupal\block\BlockInterface|null $block */
@@ -17693,7 +17698,7 @@ function _custom_configs_ensure_oportunidades_estudantes_placement(): string {
       'id' => $block_id,
       'theme' => 'default',
       'region' => 'content_full',
-      'weight' => 0,
+      'weight' => 1,
       'provider' => NULL,
       'plugin' => $plugin,
       'settings' => [
@@ -17707,7 +17712,7 @@ function _custom_configs_ensure_oportunidades_estudantes_placement(): string {
         'request_path' => [
           'id' => 'request_path',
           'negate' => FALSE,
-          'pages' => '/para-estudantes',
+          'pages' => $landing_pages,
         ],
       ],
     ]);
@@ -17720,8 +17725,9 @@ function _custom_configs_ensure_oportunidades_estudantes_placement(): string {
     $block->setRegion('content_full');
     $changed = TRUE;
   }
-  if ((int) $block->getWeight() !== 0) {
-    $block->setWeight(0);
+  // Feature 068: após Vagas de Destaque (weight 0).
+  if ((int) $block->getWeight() !== 1) {
+    $block->setWeight(1);
     $changed = TRUE;
   }
   $settings = $block->get('settings') ?: [];
@@ -17736,11 +17742,11 @@ function _custom_configs_ensure_oportunidades_estudantes_placement(): string {
   }
   $visibility = $block->getVisibility();
   $pages = (string) ($visibility['request_path']['pages'] ?? '');
-  if (trim($pages) !== '/para-estudantes') {
+  if (!_custom_configs_request_pages_match($pages, $landing_pages)) {
     $block->setVisibilityConfig('request_path', [
       'id' => 'request_path',
       'negate' => FALSE,
-      'pages' => '/para-estudantes',
+      'pages' => $landing_pages,
     ]);
     $changed = TRUE;
   }
@@ -19420,7 +19426,7 @@ function _custom_configs_seed_banners_copy_para_estudantes(): string {
  * @param array $values
  *   Mapa field_name => valor escalar ou array link.
  * @param bool $primary_with_fragment
- *   Se TRUE, anexa options fragment main-content ao field_link.
+ *   Se TRUE, anexa options fragment vagas-hero-search ao field_link.
  */
 function _custom_configs_seed_banner_copy_fields(string $uuid, string $fallback_title, array $values, bool $primary_with_fragment = FALSE): string {
   $storage = \Drupal::entityTypeManager()->getStorage('node');
@@ -19451,7 +19457,7 @@ function _custom_configs_seed_banner_copy_fields(string $uuid, string $fallback_
       continue;
     }
     if ($field_name === 'field_link' && $primary_with_fragment && is_array($value)) {
-      $value['options'] = ['fragment' => 'main-content'];
+      $value['options'] = ['fragment' => 'vagas-hero-search'];
     }
     $node->set($field_name, $value);
     $changed = TRUE;
@@ -19532,5 +19538,113 @@ function custom_configs_update_11099(): string {
   }
 
   return (string) t('CTA PE: field_link_2 editorial preservado — ajuste manual para /go/whatsapp se necessário.');
+}
+
+/**
+ * Feature 068: CTA banner Estudantes → #vagas-hero-search + ordem content_full.
+ *
+ * Ordem: block_3 (0) → oportunidades (1) → benefícios (2) → jornada (3) → CTA (4).
+ * Deploy destino: cim → updb → cim → cr.
+ */
+function custom_configs_update_11100(): string {
+  $messages = [
+    _custom_configs_retarget_estudantes_banner_cta_fragment(),
+    _custom_configs_ensure_vagas_block_3_placement(),
+    _custom_configs_ensure_oportunidades_estudantes_placement(),
+    _custom_configs_ensure_beneficios_estudantes_placement(),
+    _custom_configs_ensure_jornada_estudante_placement(),
+  ];
+  return implode(' ', array_filter($messages));
+}
+
+/**
+ * Pages canônicas dual-path das landings de estudantes (legado + atual).
+ */
+function _custom_configs_estudantes_landing_pages(): string {
+  return "/para-estudantes\r\n/estudantes";
+}
+
+/**
+ * Compara listas de paths de request_path ignorando ordem e quebras de linha.
+ */
+function _custom_configs_request_pages_match(string $pages, string $expected): bool {
+  $normalize = static function (string $raw): array {
+    $lines = preg_split('/\R/', $raw) ?: [];
+    $out = [];
+    foreach ($lines as $line) {
+      $trim = trim($line);
+      if ($trim !== '') {
+        $out[] = $trim;
+      }
+    }
+    sort($out);
+    return array_values($out);
+  };
+  return $normalize($pages) === $normalize($expected);
+}
+
+/**
+ * Retarget fragment do CTA primário do banner Estudantes (seed conhecido).
+ *
+ * Preserva título editorial. Não altera URI/fragment divergentes do seed.
+ */
+function _custom_configs_retarget_estudantes_banner_cta_fragment(): string {
+  $uuid = 'c3d4e5f6-a7b8-4901-c234-567890abcdef';
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $found = $storage->loadByProperties(['uuid' => $uuid]);
+  if (!$found) {
+    $found = $storage->loadByProperties([
+      'type' => 'banners',
+      'title' => 'Banner Para Estudantes',
+    ]);
+  }
+  if (!$found) {
+    return (string) t('Banner Estudantes (@uuid) ausente — CTA não retargetado.', [
+      '@uuid' => $uuid,
+    ]);
+  }
+
+  /** @var \Drupal\node\NodeInterface $node */
+  $node = reset($found);
+  if (!$node->hasField('field_link') || $node->get('field_link')->isEmpty()) {
+    return (string) t('Banner Estudantes: field_link vazio — seed fill-if-empty posterior.');
+  }
+
+  $item = $node->get('field_link')->first();
+  $value = $item->getValue();
+  $uri = (string) ($value['uri'] ?? '');
+  $options = is_array($value['options'] ?? NULL) ? $value['options'] : [];
+  $fragment = (string) ($options['fragment'] ?? '');
+  $title = (string) ($value['title'] ?? '');
+
+  $uri_ok = (bool) preg_match('#^internal:/(para-)?estudantes$#', $uri);
+  if (!$uri_ok) {
+    return (string) t('Banner Estudantes: field_link editorial (@uri) preservado.', [
+      '@uri' => $uri,
+    ]);
+  }
+
+  $known_fragments = ['', 'main-content', 'vagas-hero-search'];
+  if (!in_array($fragment, $known_fragments, TRUE)) {
+    return (string) t('Banner Estudantes: fragment editorial (@frag) preservado.', [
+      '@frag' => $fragment,
+    ]);
+  }
+
+  $needs_uri = $uri !== 'internal:/estudantes';
+  $needs_frag = $fragment !== 'vagas-hero-search';
+  if (!$needs_uri && !$needs_frag) {
+    return (string) t('Banner Estudantes: CTA já aponta para /estudantes#vagas-hero-search.');
+  }
+
+  $options['fragment'] = 'vagas-hero-search';
+  $node->set('field_link', [
+    'uri' => 'internal:/estudantes',
+    'title' => $title !== '' ? $title : 'Encontrar minha vaga',
+    'options' => $options,
+  ]);
+  $node->save();
+
+  return (string) t('Banner Estudantes: CTA retargetado para /estudantes#vagas-hero-search.');
 }
 

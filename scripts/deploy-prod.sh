@@ -6,6 +6,7 @@
 # Agente de IA NÃO deve executar este script via SSH.
 
 set -euo pipefail
+umask 077
 
 readonly DEFAULT_DRUPAL_ROOT="/var/www/html"
 DRUPAL_ROOT_SET_BY_ENV=0
@@ -15,7 +16,11 @@ else
   DRUPAL_ROOT="$DEFAULT_DRUPAL_ROOT"
 fi
 
-MODE="deploy"   # deploy | dry-run | rollback
+# Override opcional da origem pública (HTTPS). Capturado antes de reutilizar o nome internamente.
+SITE_BASE_URL_FROM_ENV="${SITE_BASE_URL:-}"
+SITE_BASE_URL=""
+
+MODE="deploy"   # deploy | dry-run | rollback | self-test
 ASSUME_YES=0
 TIMESTAMP="$(date +%Y%m%d_%H%M%S)"
 
@@ -25,26 +30,31 @@ STATE_FILE=""
 LOG_FILE=""
 ROLLBACK_HASH=""
 BACKUP_FILE=""
-SITE_BASE_URL=""
+LOCK_FD=""
 
 usage() {
   cat <<'EOF'
 Uso: ./scripts/deploy-prod.sh [--dry-run | --rollback] [--yes]
+     ./scripts/deploy-prod.sh --self-test
 
   (sem flags)   Esteira completa: backup → git → composer → cim → updb → cim → cr → verify
   --dry-run     Só pré-voo; não altera código/banco
   --rollback    Restaura código+banco do último deploy (deploy-last-state.env)
   --yes         Confirma rollback sem prompt interativo
+  --self-test   Testes locais de parse/flags/estado (sem Drupal/VPS)
 
 Variáveis:
-  DRUPAL_ROOT   Default: /var/www/html
+  DRUPAL_ROOT     Default: /var/www/html
+  SITE_BASE_URL   Origem pública HTTPS (obrigatória se drush uri for vazio/http://default)
 EOF
 }
 
 log() {
   local msg="[$(date '+%Y-%m-%d %H:%M:%S')] $*"
   echo "$msg"
-  if [[ -n "${LOG_FILE}" && -w "$(dirname "$LOG_FILE")" ]]; then
+  if [[ -n "${LOG_FILE}" && -f "$LOG_FILE" && -w "$LOG_FILE" ]]; then
+    echo "$msg" >>"$LOG_FILE" || true
+  elif [[ -n "${LOG_FILE}" && -n "${BACKUPS_DIR}" && -w "${BACKUPS_DIR}" ]]; then
     echo "$msg" >>"$LOG_FILE" || true
   fi
 }
@@ -52,6 +62,12 @@ log() {
 die() {
   log "ERRO: $*"
   exit 1
+}
+
+harden_file() {
+  local f="$1"
+  [[ -f "$f" ]] || return 0
+  chmod 600 "$f" 2>/dev/null || true
 }
 
 print_rollback_hint() {
@@ -66,26 +82,30 @@ print_rollback_hint() {
 
 acquire_lock() {
   mkdir -p "$BACKUPS_DIR"
-  if [[ -f "$LOCK_FILE" ]]; then
-    local old_pid
-    old_pid="$(cat "$LOCK_FILE" 2>/dev/null || true)"
-    if [[ -n "$old_pid" ]] && kill -0 "$old_pid" 2>/dev/null; then
-      die "Outro deploy em andamento (PID $old_pid). Lock: $LOCK_FILE"
-    fi
-    log "Lock órfão removido (PID $old_pid inativo)."
-    rm -f "$LOCK_FILE"
+  chmod 700 "$BACKUPS_DIR" 2>/dev/null || true
+
+  # FD fixo + flock exclusivo (evita TOCTOU do lock só por PID).
+  exec 200>"$LOCK_FILE"
+  LOCK_FD=200
+  if ! flock -n 200; then
+    local holder
+    holder="$(tr -d '\r\n' <"$LOCK_FILE" 2>/dev/null || echo '?')"
+    die "Outro deploy em andamento (lock holder: ${holder:-?}). Lock: $LOCK_FILE"
   fi
-  echo $$ >"$LOCK_FILE"
+  # Reescreve PID para inspeção humana; o flock permanece no inode via FD 200.
+  printf '%s\n' "$$" >"$LOCK_FILE"
+  harden_file "$LOCK_FILE"
   trap 'release_lock' EXIT INT TERM
 }
 
 release_lock() {
+  if [[ -n "${LOCK_FD:-}" ]]; then
+    flock -u 200 2>/dev/null || true
+    exec 200>&- 2>/dev/null || true
+    LOCK_FD=""
+  fi
   if [[ -n "${LOCK_FILE}" && -f "$LOCK_FILE" ]]; then
-    local lock_pid
-    lock_pid="$(cat "$LOCK_FILE" 2>/dev/null || true)"
-    if [[ "$lock_pid" == "$$" ]]; then
-      rm -f "$LOCK_FILE"
-    fi
+    rm -f "$LOCK_FILE"
   fi
 }
 
@@ -118,7 +138,9 @@ resolve_paths() {
   STATE_FILE="$BACKUPS_DIR/deploy-last-state.env"
   LOG_FILE="$BACKUPS_DIR/deploy_${TIMESTAMP}.log"
   mkdir -p "$BACKUPS_DIR"
+  chmod 700 "$BACKUPS_DIR" 2>/dev/null || true
   : >>"$LOG_FILE"
+  harden_file "$LOG_FILE"
 }
 
 check_config_sync_directory() {
@@ -153,7 +175,25 @@ check_config_sync_directory() {
   die "config_sync_directory='$sync_dir' (esperado config/sync). Corrija settings.php antes do deploy."
 }
 
+resolve_site_base_url() {
+  local uri=""
+  if [[ -n "$SITE_BASE_URL_FROM_ENV" ]]; then
+    uri="$SITE_BASE_URL_FROM_ENV"
+    log "OK SITE_BASE_URL via ambiente"
+  else
+    uri="$(drush status --fields=uri --format=string 2>/dev/null | tr -d '\r' || true)"
+  fi
+
+  if [[ -z "$uri" || "$uri" == "http://default" ]]; then
+    die "SITE_BASE_URL não resolvida (drush uri vazio/http://default). Exporte SITE_BASE_URL=https://<host-publico>."
+  fi
+
+  SITE_BASE_URL="${uri%/}"
+  log "OK site URI: $SITE_BASE_URL"
+}
+
 preflight() {
+  local context="${1:-continuar}"
   log "=== Pré-voo ==="
   log "Drupal root: $DRUPAL_ROOT"
   log "Backups:     $BACKUPS_DIR"
@@ -163,6 +203,7 @@ preflight() {
   command -v php >/dev/null || die "php não encontrado"
   command -v gzip >/dev/null || die "gzip não encontrado"
   command -v curl >/dev/null || die "curl não encontrado"
+  command -v flock >/dev/null || die "flock não encontrado"
 
   [[ -f vendor/bin/drush.php ]] || die "vendor/bin/drush.php ausente — rode composer install antes"
 
@@ -175,49 +216,72 @@ preflight() {
   if [[ -n "$dirty" ]]; then
     log "Working tree sujo:"
     echo "$dirty"
-    die "Working tree deve estar limpo antes do deploy"
+    die "Working tree deve estar limpo antes de ${context}"
   fi
   log "OK git working tree limpo"
 
   check_config_sync_directory
 
   if ! drush status --fields=drupal-version -n >/dev/null 2>&1; then
-    # status pode falhar por bootstrap; tentar versão mínima
     if ! drush --version >/dev/null 2>&1; then
       die "Drush não invocável (php vendor/bin/drush.php)"
     fi
   fi
   log "OK Drush invocável"
 
-  # Base URL para verificação HTTP (melhor esforço)
-  SITE_BASE_URL="$(drush status --fields=uri --format=string 2>/dev/null | tr -d '\r' || true)"
-  if [[ -z "$SITE_BASE_URL" || "$SITE_BASE_URL" == "http://default" ]]; then
-    SITE_BASE_URL=""
-    log "AVISO: URI do site não resolvida via Drush; verificação usará curl relativo ao host se configurado."
-  else
-    log "OK site URI: $SITE_BASE_URL"
-  fi
+  resolve_site_base_url
 
   log "Pré-voo OK"
 }
 
 save_state() {
   ROLLBACK_HASH="$(git rev-parse HEAD)"
+  if [[ ! "$ROLLBACK_HASH" =~ ^[0-9a-f]{40}$ ]]; then
+    die "HEAD não é SHA-1 esperado: $ROLLBACK_HASH"
+  fi
   cat >"$STATE_FILE" <<EOF
 ROLLBACK_HASH=${ROLLBACK_HASH}
 BACKUP_FILE=${BACKUP_FILE}
 STARTED_AT=${TIMESTAMP}
 EOF
+  harden_file "$STATE_FILE"
   log "Estado gravado: $STATE_FILE (hash=$ROLLBACK_HASH)"
 }
 
+# Lê KEY=value sem source (evita injeção via deploy-last-state.env).
 load_state() {
   [[ -f "$STATE_FILE" ]] || die "Estado não encontrado: $STATE_FILE (nada a reverter)"
-  # shellcheck disable=SC1090
-  source "$STATE_FILE"
-  [[ -n "${ROLLBACK_HASH:-}" ]] || die "ROLLBACK_HASH ausente em $STATE_FILE"
-  [[ -n "${BACKUP_FILE:-}" ]] || die "BACKUP_FILE ausente em $STATE_FILE"
+  harden_file "$STATE_FILE"
+
+  local key value line
+  ROLLBACK_HASH=""
+  BACKUP_FILE=""
+  local started_at=""
+
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+    [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
+    if [[ ! "$line" =~ ^[A-Z_][A-Z0-9_]*= ]]; then
+      die "Linha inválida em $STATE_FILE (parse seguro): $line"
+    fi
+    key="${line%%=*}"
+    value="${line#*=}"
+    case "$key" in
+      ROLLBACK_HASH) ROLLBACK_HASH="$value" ;;
+      BACKUP_FILE) BACKUP_FILE="$value" ;;
+      STARTED_AT) started_at="$value" ;;
+      *) die "Chave desconhecida em $STATE_FILE: $key" ;;
+    esac
+  done <"$STATE_FILE"
+
+  [[ -n "$ROLLBACK_HASH" ]] || die "ROLLBACK_HASH ausente em $STATE_FILE"
+  [[ "$ROLLBACK_HASH" =~ ^[0-9a-f]{40}$ ]] || die "ROLLBACK_HASH inválido (esperado SHA-1 40 hex): $ROLLBACK_HASH"
+  [[ -n "$BACKUP_FILE" ]] || die "BACKUP_FILE ausente em $STATE_FILE"
+  [[ "$BACKUP_FILE" == /* ]] || die "BACKUP_FILE deve ser caminho absoluto: $BACKUP_FILE"
+  [[ "$BACKUP_FILE" == "$BACKUPS_DIR"/* ]] || die "BACKUP_FILE fora de $BACKUPS_DIR: $BACKUP_FILE"
+  [[ "$BACKUP_FILE" == *.sql.gz ]] || die "BACKUP_FILE deve terminar em .sql.gz: $BACKUP_FILE"
   [[ -f "$BACKUP_FILE" ]] || die "Arquivo de backup inexistente: $BACKUP_FILE"
+  [[ -n "$started_at" ]] || log "AVISO: STARTED_AT ausente em $STATE_FILE"
 }
 
 do_backup() {
@@ -228,6 +292,7 @@ do_backup() {
   drush sql-dump --result-file="$result_base" --gzip
 
   [[ -f "$BACKUP_FILE" ]] || die "Dump não criado: $BACKUP_FILE"
+  harden_file "$BACKUP_FILE"
   local size
   size="$(stat -c%s "$BACKUP_FILE" 2>/dev/null || stat -f%z "$BACKUP_FILE" 2>/dev/null || echo 0)"
   [[ "$size" -gt 0 ]] || die "Dump vazio: $BACKUP_FILE"
@@ -264,28 +329,24 @@ do_drupal_pipeline() {
 
 http_check() {
   local path="$1"
-  local url
-  if [[ -n "$SITE_BASE_URL" ]]; then
-    url="${SITE_BASE_URL%/}${path}"
-  else
-    # Fallback: tentar via drush php-eval / curl localhost — preferir falha explícita se sem URI
-    log "AVISO: sem SITE_BASE_URL; pulando curl para $path (use drush para smoke)."
-    return 0
+  if [[ -z "$SITE_BASE_URL" ]]; then
+    die "SITE_BASE_URL vazia — verificação HTTP obrigatória (FR-011). Exporte SITE_BASE_URL=https://<host>."
   fi
+  local url="${SITE_BASE_URL%/}${path}"
 
   local code
+  # Sem -L: exige 200 no URL canônico (sem aceitar redirect como sucesso).
   code="$(curl -sI -o /dev/null -w '%{http_code}' --max-time 15 "$url" || echo "000")"
-  if [[ "$code" != "200" && "$code" != "301" && "$code" != "302" ]]; then
-    die "Verificação HTTP falhou: $url → $code"
+  if [[ "$code" != "200" ]]; then
+    die "Verificação HTTP falhou: $url → $code (exigido 200)"
   fi
   log "OK HTTP $code $url"
 }
 
 do_verify() {
   log "=== Verificação ==="
-  # Preferir URI do Drush; se vazia, tentar status novamente pós-cr
   if [[ -z "$SITE_BASE_URL" ]]; then
-    SITE_BASE_URL="$(drush status --fields=uri --format=string 2>/dev/null | tr -d '\r' || true)"
+    resolve_site_base_url
   fi
   http_check "/"
   http_check "/quem-somos"
@@ -298,15 +359,15 @@ do_verify() {
 print_plan() {
   cat <<EOF
 Plano da esteira (não executado no dry-run):
-  1. Backup gzip → $BACKUPS_DIR/backup_eu_sou_estagio_<ts>.sql.gz
-  2. Gravar estado → $STATE_FILE
+  1. Backup gzip → $BACKUPS_DIR/backup_eu_sou_estagio_<ts>.sql.gz (chmod 600)
+  2. Gravar estado → $STATE_FILE (parse seguro; chmod 600)
   3. git fetch + checkout main + pull --ff-only origin main
   4. composer install --no-dev --optimize-autoloader
   5. drush config:import -y
   6. drush updatedb -y
   7. drush config:import -y
   8. drush cache:rebuild
-  9. Verificar HTTP / e /quem-somos
+  9. Verificar HTTP 200 em / e /quem-somos (SITE_BASE_URL=$SITE_BASE_URL)
 EOF
 }
 
@@ -355,7 +416,7 @@ do_rollback() {
 
 do_deploy() {
   acquire_lock
-  preflight
+  preflight "deploy"
   do_backup
   save_state
 
@@ -378,19 +439,107 @@ do_deploy() {
   log "Log: $LOG_FILE"
 }
 
+# --- Self-test (sem Drupal / sem VPS) -----------------------------------------
+
+assert_eq() {
+  local label="$1" expected="$2" actual="$3"
+  if [[ "$expected" != "$actual" ]]; then
+    echo "FAIL: $label (esperado=$expected atual=$actual)" >&2
+    return 1
+  fi
+  echo "OK: $label"
+}
+
+run_self_tests() {
+  local script_path rc tmp state backup
+  script_path="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/deploy-prod.sh"
+  rc=0
+
+  echo "=== self-test: flags ==="
+  set +e
+  "$script_path" --dry-run --rollback >/dev/null 2>&1
+  assert_eq "flags conflitantes → exit 2" "2" "$?" || rc=1
+  "$script_path" --bogus >/dev/null 2>&1
+  assert_eq "flag inválida → exit 2" "2" "$?" || rc=1
+  "$script_path" --help >/dev/null 2>&1
+  assert_eq "--help → exit 0" "0" "$?" || rc=1
+  set -e
+
+  echo "=== self-test: parse seguro de estado ==="
+  tmp="$(mktemp -d)"
+  BACKUPS_DIR="$tmp"
+  STATE_FILE="$tmp/deploy-last-state.env"
+  backup="$tmp/backup_eu_sou_estagio_test.sql.gz"
+  printf 'x' | gzip -c >"$backup"
+  chmod 600 "$backup"
+
+  cat >"$STATE_FILE" <<EOF
+ROLLBACK_HASH=0123456789abcdef0123456789abcdef01234567
+BACKUP_FILE=${backup}
+STARTED_AT=20261129_120000
+EOF
+  load_state
+  assert_eq "ROLLBACK_HASH carregado" "0123456789abcdef0123456789abcdef01234567" "$ROLLBACK_HASH" || rc=1
+  assert_eq "BACKUP_FILE carregado" "$backup" "$BACKUP_FILE" || rc=1
+
+  cat >"$STATE_FILE" <<'EOF'
+ROLLBACK_HASH=0123456789abcdef0123456789abcdef01234567
+BACKUP_FILE=/tmp/x.sql.gz
+STARTED_AT=x
+evil=$(touch /tmp/pwned)
+EOF
+  set +e
+  ( load_state ) >/dev/null 2>&1
+  assert_eq "rejeita linha injetável" "1" "$?" || rc=1
+  set -e
+
+  cat >"$STATE_FILE" <<EOF
+ROLLBACK_HASH=not-a-hash
+BACKUP_FILE=${backup}
+STARTED_AT=x
+EOF
+  set +e
+  ( load_state ) >/dev/null 2>&1
+  assert_eq "rejeita SHA inválido" "1" "$?" || rc=1
+  set -e
+
+  SITE_BASE_URL=""
+  set +e
+  ( http_check "/" ) >/dev/null 2>&1
+  assert_eq "http_check sem URL → falha" "1" "$?" || rc=1
+  set -e
+
+  rm -rf "$tmp"
+
+  if [[ $rc -eq 0 ]]; then
+    echo "=== self-test OK ==="
+  else
+    echo "=== self-test FALHOU ===" >&2
+  fi
+  return "$rc"
+}
+
 parse_args() {
+  local saw_dry=0
+  local saw_rollback=0
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --dry-run)
+        saw_dry=1
         MODE="dry-run"
         shift
         ;;
       --rollback)
+        saw_rollback=1
         MODE="rollback"
         shift
         ;;
       --yes)
         ASSUME_YES=1
+        shift
+        ;;
+      --self-test)
+        MODE="self-test"
         shift
         ;;
       -h|--help)
@@ -403,21 +552,38 @@ parse_args() {
         ;;
     esac
   done
+  if [[ "$saw_dry" -eq 1 && "$saw_rollback" -eq 1 ]]; then
+    echo "ERRO: flags conflitantes --dry-run e --rollback" >&2
+    usage
+    exit 2
+  fi
+  if [[ "$MODE" == "self-test" && ( "$saw_dry" -eq 1 || "$saw_rollback" -eq 1 || "$ASSUME_YES" -eq 1 ) ]]; then
+    echo "ERRO: --self-test não combina com outras flags" >&2
+    usage
+    exit 2
+  fi
 }
 
 main() {
   parse_args "$@"
+
+  if [[ "$MODE" == "self-test" ]]; then
+    run_self_tests
+    exit $?
+  fi
+
   resolve_paths
   log "Modo: $MODE | log: $LOG_FILE"
 
   case "$MODE" in
     dry-run)
-      preflight
+      preflight "dry-run"
       print_plan
       log "Dry-run OK (nada alterado)"
       ;;
     rollback)
       acquire_lock
+      preflight "rollback"
       do_rollback
       ;;
     deploy)

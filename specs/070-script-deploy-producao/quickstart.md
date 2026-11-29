@@ -1,13 +1,14 @@
 # Quickstart: Script de deploy em produção
 
-**Feature**: [spec.md](spec.md) | **Contrato**: [contracts/deploy-script.md](contracts/deploy-script.md)
+**Feature**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md) | **Contrato**: [contracts/deploy-script.md](contracts/deploy-script.md)
 
 ## Pré-requisitos
 
 1. SSH do operador (`EUSOU_SSH_HOST` / `EUSOU_SSH_KEY` só no ambiente local).
 2. Workdir `/var/www/html`; `settings.php` com `config_sync_directory = 'config/sync'`.
 3. Release já em `origin/main`.
-4. Script presente no servidor (após o primeiro pull que o inclui):
+4. Origem pública resolvível: Drush URI **ou** `export SITE_BASE_URL=https://<host>` (obrigatório se URI for `http://default`).
+5. Script presente no servidor (após o primeiro pull que o inclui):
 
 ```bash
 cd /var/www/html
@@ -15,12 +16,23 @@ git fetch origin && git checkout main && git pull --ff-only origin main
 chmod +x scripts/deploy-prod.sh
 ```
 
+## Self-test local (sem VPS)
+
+```bash
+./scripts/deploy-prod.sh --self-test
+```
+
+Valida flags conflitantes, parse seguro do estado e falha de verify sem `SITE_BASE_URL`.
+
 ## Uso
 
 ```bash
 cd /var/www/html
 
-# Pré-voo (não altera nada)
+# Se necessário (Drush URI = http://default):
+# export SITE_BASE_URL=https://seu-dominio.com.br
+
+# Pré-voo (não altera código/banco; exige SITE_BASE_URL resolvível)
 ./scripts/deploy-prod.sh --dry-run
 
 # Deploy completo
@@ -30,12 +42,12 @@ cd /var/www/html
 ./scripts/deploy-prod.sh --rollback
 ```
 
-Logs e dumps: `/var/www/backups/` (`../backups` a partir do Drupal root).
+Logs e dumps: `/var/www/backups/` (`../backups` a partir do Drupal root), permissões `700`/`600`.
 
 ## Verificação
 
 - Exit code 0.
-- `curl -sI https://<host>/` e `/quem-somos` → HTTP 200.
+- `curl -sI https://<host>/` e `/quem-somos` → **HTTP 200** (redirect sozinho não basta).
 - Log recente em `../backups/deploy_*.log`.
 
 ## Referência manual

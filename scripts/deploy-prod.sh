@@ -193,6 +193,28 @@ resolve_site_base_url() {
   log "OK site URI: $SITE_BASE_URL"
 }
 
+# Remove ruído recorrente de deploys anteriores (não toca arquivos rastreados).
+scrub_deploy_noise() {
+  # Composer sem plugins deixa pacotes Drupal em vendor/drupal/<pkg> (errado;
+  # o certo é modules/contrib|themes/contrib|core). Só scaffold é versionado ali.
+  if [[ -d vendor/drupal ]]; then
+    local cleaned
+    cleaned="$(git clean -fd -- vendor/drupal 2>&1 || true)"
+    if [[ -n "$cleaned" ]]; then
+      log "OK scrub leftovers untracked em vendor/drupal"
+    fi
+  fi
+  if [[ -f index.nginx-debian.html ]]; then
+    rm -f index.nginx-debian.html
+    log "OK removido index.nginx-debian.html"
+  fi
+}
+
+# Descarta só diffs de modo/+x nos bins do Drush (conteúdo = HEAD).
+restore_drush_bin_modes() {
+  git checkout -- vendor/bin vendor/drush/drush/drush 2>/dev/null || true
+}
+
 preflight() {
   local context="${1:-continuar}"
   log "=== Pré-voo ==="
@@ -211,6 +233,10 @@ preflight() {
   if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     die "Não é um repositório git"
   fi
+
+  scrub_deploy_noise
+  # chmod da esteira anterior marca bins como M; restaura modo do índice.
+  restore_drush_bin_modes
 
   local dirty
   dirty="$(git status --porcelain)"
@@ -439,9 +465,14 @@ do_deploy() {
   local rc=$?
   set -e
   if [[ $rc -ne 0 ]]; then
+    # Evita que chmod/+x e leftovers do composer sujem o próximo pré-voo.
+    restore_drush_bin_modes
+    scrub_deploy_noise
     print_rollback_hint
     exit 1
   fi
+  restore_drush_bin_modes
+  scrub_deploy_noise
   log "=== Deploy concluído com sucesso ==="
   log "Log: $LOG_FILE"
 }

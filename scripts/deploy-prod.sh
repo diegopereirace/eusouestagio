@@ -355,7 +355,8 @@ do_verify() {
     resolve_site_base_url
   fi
   http_check "/"
-  http_check "/quem-somos"
+  # Canônico pós-rename de landings (/quem-somos → 301 /sobre-nos).
+  http_check "/sobre-nos"
 
   log "Watchdog recente (informativo):"
   drush watchdog:show --severity=3 --count=5 2>/dev/null || log "(watchdog indisponível)"
@@ -373,7 +374,7 @@ Plano da esteira (não executado no dry-run):
   6. drush updatedb -y
   7. drush config:import -y
   8. drush cache:rebuild
-  9. Verificar HTTP 200 em / e /quem-somos (SITE_BASE_URL=$SITE_BASE_URL)
+  9. Verificar HTTP 200 em / e /sobre-nos (SITE_BASE_URL=$SITE_BASE_URL)
 EOF
 }
 

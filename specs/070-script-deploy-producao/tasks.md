@@ -45,14 +45,14 @@
 
 **Story goal**: Operador em `/var/www/html` executa `./scripts/deploy-prod.sh` e conclui backup → git ff-only → composer → cim/updb/cim/cr → verify com fail-fast.
 
-**Independent test**: na VPS, com `main` consolidada e tree limpa, um único comando exit 0; `/` e `/quem-somos` HTTP 200; log em `../backups/deploy_*.log`.
+**Independent test**: na VPS, com `main` consolidada e tree limpa, um único comando exit 0; `/` e `/sobre-nos` HTTP 200; log em `../backups/deploy_*.log`.
 
 ### Implementation
 
 - [x] T008 [US1] Implementar backup portão (`drush sql-dump` gzip + size > 0 + `gzip -t`) e gravação de `deploy-last-state.env` (`ROLLBACK_HASH`, `BACKUP_FILE`, `STARTED_AT`) antes de mutar código em `scripts/deploy-prod.sh`
 - [x] T009 [US1] Implementar release de código (`git fetch` → `checkout main` → `pull --ff-only origin main`) e `composer install --no-dev --optimize-autoloader` em `scripts/deploy-prod.sh`
 - [x] T010 [US1] Implementar pipeline Drupal (`config:import -y` → `updatedb -y` → `config:import -y` → `cache:rebuild`) com fail-fast e hint de `--rollback` em `scripts/deploy-prod.sh`
-- [x] T011 [US1] Implementar verificação mínima HTTP 200 em `/` e `/quem-somos` (`curl -sI`) e liberação do lock ao fim em `scripts/deploy-prod.sh`
+- [x] T011 [US1] Implementar verificação mínima HTTP 200 em `/` e `/sobre-nos` (`curl -sI`) e liberação do lock ao fim em `scripts/deploy-prod.sh`
 
 ### Validation (operador — sem SSH pelo agente)
 

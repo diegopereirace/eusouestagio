@@ -47,7 +47,7 @@ Logs e dumps: `/var/www/backups/` (`../backups` a partir do Drupal root), permis
 ## Verificação
 
 - Exit code 0.
-- `curl -sI https://<host>/` e `/quem-somos` → **HTTP 200** (redirect sozinho não basta).
+- `curl -sI https://<host>/` e `/sobre-nos` → **HTTP 200** (redirect sozinho não basta; `/quem-somos` é 301 legado).
 - Log recente em `../backups/deploy_*.log`.
 
 ## Referência manual

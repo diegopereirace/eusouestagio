@@ -88,7 +88,7 @@ Spec sem `[NEEDS CLARIFICATION]`. Decisões abaixo resolvem o Technical Context 
 
 ## R9 — Verificação pós-esteira mínima (HTTP 200 obrigatório)
 
-**Decision**: após sucesso da esteira (ou rollback), `curl -sI` (sem `-L`) em `/` e `/quem-somos` exige **exatamente** HTTP 200. Base URL: `SITE_BASE_URL` (env) ou `drush status --fields=uri`; se vazio/`http://default` ⇒ **abort** (nunca skip). 301/302 não contam como sucesso.
+**Decision**: após sucesso da esteira (ou rollback), `curl -sI` (sem `-L`) em `/` e `/sobre-nos` exige **exatamente** HTTP 200. Base URL: `SITE_BASE_URL` (env) ou `drush status --fields=uri`; se vazio/`http://default` ⇒ **abort** (nunca skip). 301/302 não contam como sucesso (`/quem-somos` → 301 para `/sobre-nos` é esperado).
 
 **Rationale**: FR-011 / SC-004; skip silencioso e aceite de redirect mascaravam site quebrado (achado de review).
 

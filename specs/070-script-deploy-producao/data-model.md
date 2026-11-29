@@ -77,7 +77,7 @@ Cada passo exige exit 0; falha ⇒ parar + hint de rollback (sem loop de `updb`)
 | Rota | Critério |
 |------|----------|
 | `/` | HTTP **200** apenas (`curl -sI`, sem `-L`) |
-| `/quem-somos` | HTTP **200** apenas |
+| `/sobre-nos` | HTTP **200** apenas (canônico; `/quem-somos` → 301) |
 
 Base: `SITE_BASE_URL` ou URI Drush; ausente/`http://default` ⇒ abort (sem skip).  
 Aplicado ao fim de `deploy` e `rollback` bem-sucedidos; preflight de rollback também resolve a URI.

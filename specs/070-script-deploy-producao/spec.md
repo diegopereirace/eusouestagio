@@ -26,7 +26,7 @@
 
 ### US1 — Deploy em um comando (P1)
 
-**Given** o operador com SSH na VPS em `/var/www/html` e `main` já consolidada no remote, **When** executa `./scripts/deploy-prod.sh`, **Then** backup, código, composer, cim/updb/cim/cr e verificação mínima concluem em sequência com fail-fast; em sucesso as rotas `/` e `/quem-somos` respondem HTTP 200.
+**Given** o operador com SSH na VPS em `/var/www/html` e `main` já consolidada no remote, **When** executa `./scripts/deploy-prod.sh`, **Then** backup, código, composer, cim/updb/cim/cr e verificação mínima concluem em sequência com fail-fast; em sucesso as rotas `/` e `/sobre-nos` respondem HTTP 200.
 
 ### US2 — Pré-voo sem alterar (P1)
 
@@ -52,7 +52,7 @@
 - **FR-008**: Dependências via `composer install --no-dev --optimize-autoloader`.
 - **FR-009**: Drupal: `config:import -y` → `updatedb -y` → `config:import -y` → `cache:rebuild`.
 - **FR-010**: Cada passo exige exit 0; falha ⇒ parar, imprimir hash/dump e instrução de `--rollback`; não reexecutar `updb` em loop.
-- **FR-011**: Verificação mínima: **somente** HTTP 200 em `/` e `/quem-somos` (sem skip; 301/302 não bastam). Base URL via Drush ou `SITE_BASE_URL` (HTTPS); URI ausente/`http://default` ⇒ abort.
+- **FR-011**: Verificação mínima: **somente** HTTP 200 em `/` e `/sobre-nos` (sem skip; 301/302 não bastam; `/quem-somos` é legado e responde 301). Base URL via Drush ou `SITE_BASE_URL` (HTTPS); URI ausente/`http://default` ⇒ abort.
 - **FR-012**: `--rollback` roda preflight, lê o estado com parse seguro, exige confirmação (ou `--yes`) e restaura código + banco + cache.
 - **FR-013**: `--dry-run` não muta sistema.
 - **FR-014**: Log em `../backups/deploy_<timestamp>.log` além do stdout; artefatos sensíveis com `umask 077` / `chmod 600` (dir backups `700`).

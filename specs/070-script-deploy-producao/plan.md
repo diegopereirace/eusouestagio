@@ -19,7 +19,7 @@ Entregar e formalizar `scripts/deploy-prod.sh` (Bash, `set -euo pipefail`) que e
 **Testing**: checklist do [quickstart.md](quickstart.md) executado pelo operador na VPS; dry-run local contra produção **impossível** pelo agente (regra VPS)  
 **Target Platform**: VPS Apache + HTTPS; app em `/var/www/html`; acesso SSH exclusivo do operador (`EUSOU_SSH_*` só no ambiente local)  
 **Project Type**: automação operacional (script Bash versionado) sobre codebase Drupal 11  
-**Performance Goals**: RTO de rollback ≤ 15 min (contrato 016); verificação mínima HTTP 200 em `/` e `/quem-somos`  
+**Performance Goals**: RTO de rollback ≤ 15 min (contrato 016); verificação mínima HTTP 200 em `/` e `/sobre-nos`  
 **Constraints**: fail-fast; sem rollback automático; sem `--force` no git; sem editar `.env` / `settings.php` / `core/`; sem merge de `dev` no servidor; sem CI/CD nesta entrega; pt-BR na documentação  
 **Scale/Scope**: 1 script, 1 contrato CLI, ponte no runbook 016, 4 user stories (deploy / dry-run / rollback / abort no backup)
 

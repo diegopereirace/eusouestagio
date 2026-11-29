@@ -54,7 +54,7 @@ Permissões: diretório `0700`; dump, state e log `0600` (`umask 077`).
 8. `drush updatedb -y`  
 9. `drush config:import -y`  
 10. `drush cache:rebuild`  
-11. Verificar **HTTP 200** (somente) em `/` e `/quem-somos` — sem skip se URI ausente; redirects **não** contam como sucesso  
+11. Verificar **HTTP 200** (somente) em `/` e `/sobre-nos` — sem skip se URI ausente; redirects **não** contam como sucesso  
 12. Liberar lock  
 
 Falha em qualquer passo após o estado gravado ⇒ imprimir instrução `./scripts/deploy-prod.sh --rollback` e exit ≠ 0.

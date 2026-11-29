@@ -147,10 +147,11 @@ check_config_sync_directory() {
   local settings="$DRUPAL_ROOT/sites/default/settings.php"
   [[ -f "$settings" ]] || die "settings.php não encontrado: $settings"
 
+  # Só atribuições ativas (ignora bloco de comentário do default.settings.php).
   local sync_dir
   sync_dir="$(
-    grep -E "settings\[['\"]config_sync_directory['\"]\]" "$settings" \
-      | head -n1 \
+    grep -E "^[[:space:]]*\$settings\[['\"]config_sync_directory['\"]\][[:space:]]*=" "$settings" \
+      | tail -n1 \
       | sed -E "s/.*=\s*['\"]([^'\"]+)['\"].*/\1/" \
       || true
   )"
@@ -311,7 +312,12 @@ do_git() {
 
 do_composer() {
   log "=== Composer ==="
+  # VPS roda a esteira como root; sem isto o Composer desativa plugins
+  # (installer-paths/scaffold) e o Drush cai em EmptyBoot.
+  export COMPOSER_ALLOW_SUPERUSER=1
   composer install --no-dev --optimize-autoloader --no-interaction
+  # updatedb spawna vendor/bin/drush → …/drush/drush → drush.php; bits +x vêm 100644 no git.
+  chmod +x vendor/bin/* vendor/drush/drush/drush 2>/dev/null || true
   log "OK composer install"
 }
 

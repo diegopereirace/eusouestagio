@@ -29,6 +29,8 @@ final class CustomConfigsTwigExtension extends AbstractExtension {
       new TwigFunction('ese_whatsapp_tel_digits', [$this, 'whatsappTelDigits']),
       new TwigFunction('ese_whatsapp_link_uri', [$this, 'whatsappLinkUri']),
       new TwigFunction('ese_link_href', [$this, 'linkHref']),
+      new TwigFunction('ese_is_site_whatsapp_link', [$this, 'isSiteWhatsappLink']),
+      new TwigFunction('ese_whatsapp_link_attrs', [$this, 'whatsappLinkAttrs'], ['is_safe' => ['html']]),
     ];
   }
 
@@ -69,6 +71,15 @@ final class CustomConfigsTwigExtension extends AbstractExtension {
     catch (\Exception) {
       return '';
     }
+  }
+
+  public function isSiteWhatsappLink(?string $uri): bool {
+    return $this->whatsappNumber->isSiteWhatsappLinkUri($uri);
+  }
+
+  public function whatsappLinkAttrs(?string $uri): string {
+    $href = $this->linkHref($uri);
+    return $this->whatsappNumber->getNewTabAttributes($uri, $href !== '' ? $href : NULL);
   }
 
 }

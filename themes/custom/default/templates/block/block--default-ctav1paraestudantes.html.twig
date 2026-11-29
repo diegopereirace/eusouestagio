@@ -47,10 +47,12 @@
             {% if has_actions %}
               <div class="cta-v1__actions d-grid gap-2 d-md-flex justify-content-md-center gap-md-3">
                 {% if has_primary %}
-                  <a class="cta-v1__btn cta-v1__btn--primary" href="{{ primary_item.getUrl().toString() }}">{{ primary_item.title }}</a>
+                  {% set primary_uri = primary_item.uri|default('') %}
+                  <a class="cta-v1__btn cta-v1__btn--primary" href="{{ ese_link_href(primary_uri) }}"{{ ese_whatsapp_link_attrs(primary_uri)|raw }}>{{ primary_item.title }}</a>
                 {% endif %}
                 {% if has_secondary %}
-                  <a class="cta-v1__btn cta-v1__btn--secondary" href="{{ secondary_item.getUrl().toString() }}">{{ secondary_item.title }}</a>
+                  {% set secondary_uri = secondary_item.uri|default('') %}
+                  <a class="cta-v1__btn cta-v1__btn--secondary" href="{{ ese_link_href(secondary_uri) }}"{{ ese_whatsapp_link_attrs(secondary_uri)|raw }}>{{ secondary_item.title }}</a>
                 {% endif %}
               </div>
             {% endif %}

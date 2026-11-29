@@ -1,0 +1,7 @@
+whatsapp_links:
+  version: 1.x
+  js:
+    js/whatsapp-links.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

@@ -11,7 +11,7 @@
 
 - Novos fields no CT `banners` (reuso de storages `node` + storages novos `field_text_simple_2`, `field_link`, `field_link_2` em `node`).
 - Twig/preprocess Quem Somos lendo copy/CTAs do node.
-- Twig/preprocess PE e Estudantes lendo H1 a11y + 2 CTAs do **primeiro** slide (menor `field_peso`).
+- Twig/preprocess PE e Estudantes: H1 a11y do **primeiro** slide (menor `field_peso`); botões lidos do **próprio node** de cada slide.
 - Seed fill-if-empty via `custom_configs_update_11097` nos UUIDs canônicos.
 - `drush cex` + deploy `cim` → `updb` → `cim` → `cr`.
 - Atualização cirúrgica do PRD §3.6.
@@ -28,9 +28,9 @@
 
 **Given** o node Banner com local Quem Somos, **When** o editor altera tag/título/lead/botões e salva, **Then** `/sobre-nos` reflete os valores sem deploy de código.
 
-### US2 — Editor altera CTAs de PE e Estudantes (P1)
+### US2 — Editor altera os botões de cada banner do carrossel (P1)
 
-**Given** o primeiro banner de cada local, **When** o editor altera H1 a11y ou links dos botões, **Then** o overlay em `/para-sua-empresa` e `/estudantes` usa esses valores.
+**Given** um node Banner de Para Empresas ou Para Estudantes, **When** o editor altera os links dos botões e salva, **Then** somente o slide daquele node em `/para-sua-empresa` ou `/estudantes` usa esses valores. Os demais slides mantêm os botões do próprio node. Slide sem link omite o botão. O H1 a11y da página continua no primeiro slide.
 
 ### US3 — Deploy sem passos manuais (P1)
 
@@ -40,6 +40,6 @@
 
 - **FR-001**: Fields no bundle `banners`: `field_text_simple` (Tag), `field_titulo` (Título/H1), `field_text_simple_2` (destaque), `field_text_simple_long` (Lead), `field_link`, `field_link_2`.
 - **FR-002**: QS Twig sem strings `|t` de marketing; omit CTA se link vazio.
-- **FR-003**: PE/Estudantes leem copy do 1º row da View; slides seguintes podem deixar copy vazia.
+- **FR-003**: Cada slide do carrossel PE/Estudantes lê `field_link` e `field_link_2` do próprio node. Link vazio omite o botão. O H1 a11y da página permanece no 1º slide (menor `field_peso`).
 - **FR-004**: Seed UUIDs: QS `e9f0a1b2-…`, PE 1º `a1b2c3d4-…`, Estudantes `c3d4e5f6-…`.
 - **FR-005**: Deploy destino documentado; zero admin manual em produção.

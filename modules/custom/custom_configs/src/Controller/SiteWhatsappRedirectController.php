@@ -6,9 +6,9 @@ namespace Drupal\custom_configs\Controller;
 
 use Drupal\custom_configs\WhatsappNumber;
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Routing\TrustedRedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpFoundation\TrustedRedirectResponse;
 
 /**
  * Redireciona /go/whatsapp para o wa.me configurado no site.

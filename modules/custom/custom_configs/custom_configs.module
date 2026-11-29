@@ -12,11 +12,24 @@ use Drupal\Core\Site\Settings;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FormatterInterface;
 use Drupal\Core\Url;
+use Drupal\custom_configs\Render\WhatsappLinkPreRender;
 use Drupal\custom_configs\WhatsappNumber;
 use Drupal\node\NodeInterface;
 use Drupal\views\Plugin\views\query\QueryPluginBase;
 use Drupal\views\Plugin\views\query\Sql;
 use Drupal\views\ViewExecutable;
+
+/**
+ * Implements hook_element_info_alter().
+ *
+ * Garante target="_blank" em qualquer render element #type link de WhatsApp.
+ */
+function custom_configs_element_info_alter(array &$types): void {
+  if (!isset($types['link']['#pre_render'])) {
+    return;
+  }
+  array_unshift($types['link']['#pre_render'], [WhatsappLinkPreRender::class, 'preRender']);
+}
 
 /**
  * Implements hook_preprocess_block().
@@ -52,12 +65,12 @@ function custom_configs_field_formatter_view_alter(array &$build, FieldItemListI
     if (!isset($build[$delta]) || !is_array($build[$delta])) {
       continue;
     }
-    $build[$delta]['#url'] = Url::fromUri($external_url, [
-      'attributes' => [
-        'target' => '_blank',
-        'rel' => 'noopener noreferrer',
-      ],
-    ]);
+    $build[$delta]['#url'] = Url::fromUri($external_url);
+    $build[$delta]['#options'] = ($build[$delta]['#options'] ?? []) + ['attributes' => []];
+    $build[$delta]['#options']['attributes']['target'] = '_blank';
+    $build[$delta]['#options']['attributes']['rel'] = 'noopener noreferrer';
+    $build[$delta]['#attributes']['target'] = '_blank';
+    $build[$delta]['#attributes']['rel'] = 'noopener noreferrer';
   }
   $build['#cache']['tags'][] = 'config:custom_configs.settings';
 }
@@ -116,6 +129,8 @@ function _custom_configs_strip_captcha_elements(array &$element): void {
  * Feature 061: remove metatag Generator (identificação pública do CMS).
  */
 function custom_configs_page_attachments_alter(array &$attachments): void {
+  $attachments['#attached']['library'][] = 'custom_configs/whatsapp_links';
+
   if (empty($attachments['#attached']['html_head']) || !is_array($attachments['#attached']['html_head'])) {
     return;
   }

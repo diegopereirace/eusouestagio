@@ -98,7 +98,8 @@
               {% endif %}
 
               {% if has_cta %}
-                <a class="pd-cta btn" href="{{ cta_item.getUrl().toString() }}">{{ cta_item.title }}</a>
+                {% set cta_uri = cta_item.uri|default('') %}
+                <a class="pd-cta btn" href="{{ ese_link_href(cta_uri) }}"{{ ese_whatsapp_link_attrs(cta_uri)|raw }}>{{ cta_item.title }}</a>
               {% endif %}
             </div>
           </div>

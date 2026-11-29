@@ -56,6 +56,8 @@ _chave/
 .deploy-backups/
 
 .github/*
+!.github/workflows/
+!.github/workflows/**
 
 # Pastas locais geradas no host (configs versionadas ficam em docker/apache e docker/php)
 docker/ssl/

@@ -152,7 +152,7 @@ check_config_sync_directory() {
   sync_dir="$(
     grep -E "^[[:space:]]*\$settings\[['\"]config_sync_directory['\"]\][[:space:]]*=" "$settings" \
       | tail -n1 \
-      | sed -E "s/.*=\s*['\"]([^'\"]+)['\"].*/\1/" \
+      | sed -E "s/.*=[[:space:]]*['\"]([^'\"]+)['\"].*/\1/" \
       || true
   )"
 

@@ -5,8 +5,14 @@ dependencies:
   config:
     - field.field.node.banners.field_imagem_desktop
     - field.field.node.banners.field_imagem_mobile
+    - field.field.node.banners.field_link
+    - field.field.node.banners.field_link_2
     - field.field.node.banners.field_local_exibicao
     - field.field.node.banners.field_peso
+    - field.field.node.banners.field_text_simple
+    - field.field.node.banners.field_text_simple_2
+    - field.field.node.banners.field_text_simple_long
+    - field.field.node.banners.field_titulo
     - node.type.banners
   module:
     - image
@@ -61,4 +67,10 @@ content:
     weight: 100
     region: content
 hidden:
+  field_link: true
+  field_link_2: true
+  field_text_simple: true
+  field_text_simple_2: true
+  field_text_simple_long: true
+  field_titulo: true
   langcode: true

@@ -166,6 +166,11 @@ function default_preprocess_views_view__banners__block_home(array &$variables): 
 function default_preprocess_views_view__banners__block_para_empresas(array &$variables): void
 {
   $variables['banner_slides'] = [];
+  $variables['banner_heading'] = '';
+  $variables['banner_ctas'] = [
+    'primary' => NULL,
+    'secondary' => NULL,
+  ];
 
   /** @var \Drupal\views\ViewExecutable|null $view */
   $view = $variables['view'] ?? NULL;
@@ -175,6 +180,7 @@ function default_preprocess_views_view__banners__block_para_empresas(array &$var
 
   $file_url_generator = \Drupal::service('file_url_generator');
   $slides = [];
+  $first_node = NULL;
 
   foreach ($view->result as $row) {
     /** @var \Drupal\node\NodeInterface|null $node */
@@ -199,6 +205,10 @@ function default_preprocess_views_view__banners__block_para_empresas(array &$var
       }
     }
 
+    if ($first_node === NULL) {
+      $first_node = $node;
+    }
+
     $slides[] = [
       'desktop' => $file_url_generator->generateString($desktop_uri),
       'mobile' => $file_url_generator->generateString($mobile_uri),
@@ -207,6 +217,10 @@ function default_preprocess_views_view__banners__block_para_empresas(array &$var
   }
 
   $variables['banner_slides'] = $slides;
+  if ($first_node) {
+    $variables['banner_heading'] = _default_banner_plain_value($first_node, 'field_titulo');
+    $variables['banner_ctas'] = _default_banner_ctas_from_node($first_node);
+  }
 }
 
 /**
@@ -218,6 +232,7 @@ function default_preprocess_views_view__banners__block_para_empresas(array &$var
 function default_preprocess_views_view_unformatted__banners__block_quem_somos(array &$variables): void
 {
   $variables['banner_media'] = NULL;
+  $variables['banner_copy'] = NULL;
 
   /** @var \Drupal\views\ViewExecutable|null $view */
   $view = $variables['view'] ?? NULL;
@@ -246,6 +261,16 @@ function default_preprocess_views_view_unformatted__banners__block_quem_somos(ar
     'desktop' => $file_url_generator->generateString($desktop_uri),
     'alt' => (string) ($desktop_item->alt ?? $node->label()),
   ];
+
+  $ctas = _default_banner_ctas_from_node($node);
+  $variables['banner_copy'] = [
+    'tag' => _default_banner_plain_value($node, 'field_text_simple'),
+    'title_dark' => _default_banner_plain_value($node, 'field_titulo'),
+    'title_orange' => _default_banner_plain_value($node, 'field_text_simple_2'),
+    'lead' => _default_banner_plain_value($node, 'field_text_simple_long'),
+    'cta_primary' => $ctas['primary'],
+    'cta_secondary' => $ctas['secondary'],
+  ];
 }
 
 /**
@@ -257,6 +282,11 @@ function default_preprocess_views_view_unformatted__banners__block_quem_somos(ar
 function default_preprocess_views_view__banners__block_para_estudantes(array &$variables): void
 {
   $variables['banner_slides'] = [];
+  $variables['banner_heading'] = '';
+  $variables['banner_ctas'] = [
+    'primary' => NULL,
+    'secondary' => NULL,
+  ];
 
   /** @var \Drupal\views\ViewExecutable|null $view */
   $view = $variables['view'] ?? NULL;
@@ -266,6 +296,7 @@ function default_preprocess_views_view__banners__block_para_estudantes(array &$v
 
   $file_url_generator = \Drupal::service('file_url_generator');
   $slides = [];
+  $first_node = NULL;
 
   foreach ($view->result as $row) {
     /** @var \Drupal\node\NodeInterface|null $node */
@@ -290,6 +321,10 @@ function default_preprocess_views_view__banners__block_para_estudantes(array &$v
       }
     }
 
+    if ($first_node === NULL) {
+      $first_node = $node;
+    }
+
     // ?v=mtime: files públicos saem com cache de 1 ano. Sem isto o navegador
     // continua no placeholder 1200×433 mesmo com o hero.png já restaurado.
     $slides[] = [
@@ -300,6 +335,62 @@ function default_preprocess_views_view__banners__block_para_estudantes(array &$v
   }
 
   $variables['banner_slides'] = $slides;
+  if ($first_node) {
+    $variables['banner_heading'] = _default_banner_plain_value($first_node, 'field_titulo');
+    $variables['banner_ctas'] = _default_banner_ctas_from_node($first_node);
+  }
+}
+
+/**
+ * Valor string simples de um field do banner (ou string vazia).
+ */
+function _default_banner_plain_value(\Drupal\node\NodeInterface $node, string $field_name): string {
+  if (!$node->hasField($field_name) || $node->get($field_name)->isEmpty()) {
+    return '';
+  }
+  return trim((string) $node->get($field_name)->value);
+}
+
+/**
+ * Extrai CTAs primary/secondary ({url, title}) de um node banners.
+ *
+ * @return array{primary: ?array{url: string, title: string}, secondary: ?array{url: string, title: string}}
+ */
+function _default_banner_ctas_from_node(\Drupal\node\NodeInterface $node): array {
+  return [
+    'primary' => _default_banner_link_item($node, 'field_link'),
+    'secondary' => _default_banner_link_item($node, 'field_link_2'),
+  ];
+}
+
+/**
+ * Monta um item de link a partir de um field Link do node.
+ *
+ * @return array{url: string, title: string}|null
+ */
+function _default_banner_link_item(\Drupal\node\NodeInterface $node, string $field_name): ?array {
+  if (!$node->hasField($field_name) || $node->get($field_name)->isEmpty()) {
+    return NULL;
+  }
+  /** @var \Drupal\link\Plugin\Field\FieldType\LinkItem|null $item */
+  $item = $node->get($field_name)->first();
+  if (!$item) {
+    return NULL;
+  }
+  try {
+    $url = $item->getUrl()->toString();
+  }
+  catch (\Exception $e) {
+    return NULL;
+  }
+  $title = trim((string) ($item->title ?? ''));
+  if ($url === '' || $title === '') {
+    return NULL;
+  }
+  return [
+    'url' => $url,
+    'title' => $title,
+  ];
 }
 
 /**

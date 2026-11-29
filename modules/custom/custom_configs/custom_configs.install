@@ -19131,3 +19131,343 @@ function _custom_configs_ensure_cta_v1_phone_wpp(): string {
   return implode(' ', $parts);
 }
 
+/**
+ * Banners: copy/CTAs editáveis (QS + PE + Estudantes) — feature 067.
+ *
+ * Ensure storages/instances/form display no CT banners + fill-if-empty
+ * dos seeds canônicos. Destino: cim → updb → cim → cr.
+ */
+function custom_configs_update_11097(): string {
+  $messages = [
+    _custom_configs_ensure_banners_copy_fields(),
+    _custom_configs_seed_banners_copy_quem_somos(),
+    _custom_configs_seed_banners_copy_para_empresas(),
+    _custom_configs_seed_banners_copy_para_estudantes(),
+  ];
+  return implode(' ', array_filter($messages));
+}
+
+/**
+ * Garante storages novos + instances + form display de copy/CTAs em banners.
+ */
+function _custom_configs_ensure_banners_copy_fields(): string {
+  $parts = [];
+
+  if (!\Drupal\field\Entity\FieldStorageConfig::loadByName('node', 'field_text_simple_2')) {
+    \Drupal\field\Entity\FieldStorageConfig::create([
+      'field_name' => 'field_text_simple_2',
+      'entity_type' => 'node',
+      'type' => 'string',
+      'settings' => [
+        'max_length' => 255,
+        'case_sensitive' => FALSE,
+        'is_ascii' => FALSE,
+      ],
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+    $parts[] = (string) t('Storage node.field_text_simple_2 criado.');
+  }
+
+  if (!\Drupal\field\Entity\FieldStorageConfig::loadByName('node', 'field_link')) {
+    \Drupal\field\Entity\FieldStorageConfig::create([
+      'field_name' => 'field_link',
+      'entity_type' => 'node',
+      'type' => 'link',
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+    $parts[] = (string) t('Storage node.field_link criado.');
+  }
+
+  if (!\Drupal\field\Entity\FieldStorageConfig::loadByName('node', 'field_link_2')) {
+    \Drupal\field\Entity\FieldStorageConfig::create([
+      'field_name' => 'field_link_2',
+      'entity_type' => 'node',
+      'type' => 'link',
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+    $parts[] = (string) t('Storage node.field_link_2 criado.');
+  }
+
+  $bundle_fields = [
+    'field_text_simple' => [
+      'label' => 'Tag',
+      'description' => 'Badge acima do título (ex.: banner Quem Somos). Em carrosséis PE/Estudantes pode ficar vazio.',
+      'required' => FALSE,
+      'settings' => [],
+    ],
+    'field_titulo' => [
+      'label' => 'Título',
+      'description' => 'Quem Somos: parte escura do título. PE/Estudantes: H1 acessível (visually-hidden) — usar no 1º slide do local.',
+      'required' => FALSE,
+      'settings' => [],
+    ],
+    'field_text_simple_2' => [
+      'label' => 'Destaque do título',
+      'description' => 'Quem Somos: parte laranja do título. Nos demais locais pode ficar vazio.',
+      'required' => FALSE,
+      'settings' => [],
+    ],
+    'field_text_simple_long' => [
+      'label' => 'Texto de apoio',
+      'description' => 'Parágrafo/lead do banner Quem Somos.',
+      'required' => FALSE,
+      'settings' => [],
+    ],
+    'field_link' => [
+      'label' => 'Botão primário',
+      'description' => 'Em carrosséis (PE/Estudantes), o overlay lê os botões do 1º banner do local (menor peso).',
+      'required' => FALSE,
+      'settings' => [
+        'title' => 2,
+        'link_type' => 17,
+      ],
+    ],
+    'field_link_2' => [
+      'label' => 'Botão secundário',
+      'description' => 'Em carrosséis (PE/Estudantes), o overlay lê os botões do 1º banner do local (menor peso).',
+      'required' => FALSE,
+      'settings' => [
+        'title' => 2,
+        'link_type' => 17,
+      ],
+    ],
+  ];
+
+  foreach ($bundle_fields as $field_name => $definition) {
+    if (\Drupal\field\Entity\FieldConfig::loadByName('node', 'banners', $field_name)) {
+      continue;
+    }
+    $storage = \Drupal\field\Entity\FieldStorageConfig::loadByName('node', $field_name);
+    if (!$storage) {
+      $parts[] = (string) t('Storage node.@field ausente — rode drush cim -y.', [
+        '@field' => $field_name,
+      ]);
+      continue;
+    }
+    \Drupal\field\Entity\FieldConfig::create([
+      'field_storage' => $storage,
+      'bundle' => 'banners',
+      'label' => $definition['label'],
+      'description' => $definition['description'],
+      'required' => $definition['required'],
+      'settings' => $definition['settings'],
+      'translatable' => FALSE,
+    ])->save();
+    $parts[] = (string) t('Instance node.banners.@field criada.', [
+      '@field' => $field_name,
+    ]);
+  }
+
+  $parts[] = _custom_configs_ensure_banners_copy_form_display();
+
+  if (!$parts) {
+    $parts[] = (string) t('Estrutura copy/CTAs do CT banners já presente.');
+  }
+
+  return implode(' ', array_filter($parts));
+}
+
+/**
+ * Garante componentes de copy/CTAs no form display default de banners.
+ */
+function _custom_configs_ensure_banners_copy_form_display(): string {
+  $form_storage = \Drupal::entityTypeManager()->getStorage('entity_form_display');
+  /** @var \Drupal\Core\Entity\Display\EntityFormDisplayInterface|null $form_display */
+  $form_display = $form_storage->load('node.banners.default');
+  if (!$form_display) {
+    return (string) t('Form display node.banners.default ausente.');
+  }
+
+  $components = [
+    'field_text_simple' => [
+      'type' => 'string_textfield',
+      'weight' => 3,
+      'settings' => ['size' => 60, 'placeholder' => ''],
+    ],
+    'field_titulo' => [
+      'type' => 'string_textfield',
+      'weight' => 4,
+      'settings' => ['size' => 60, 'placeholder' => ''],
+    ],
+    'field_text_simple_2' => [
+      'type' => 'string_textfield',
+      'weight' => 5,
+      'settings' => ['size' => 60, 'placeholder' => ''],
+    ],
+    'field_text_simple_long' => [
+      'type' => 'string_textarea',
+      'weight' => 6,
+      'settings' => ['rows' => 3, 'placeholder' => ''],
+    ],
+    'field_link' => [
+      'type' => 'link_default',
+      'weight' => 7,
+      'settings' => [
+        'placeholder_url' => '',
+        'placeholder_title' => '',
+      ],
+    ],
+    'field_link_2' => [
+      'type' => 'link_default',
+      'weight' => 8,
+      'settings' => [
+        'placeholder_url' => '',
+        'placeholder_title' => '',
+      ],
+    ],
+  ];
+
+  $changed = FALSE;
+  foreach ($components as $name => $component) {
+    if ($form_display->getComponent($name)) {
+      continue;
+    }
+    $form_display->setComponent($name, [
+      'type' => $component['type'],
+      'weight' => $component['weight'],
+      'region' => 'content',
+      'settings' => $component['settings'],
+      'third_party_settings' => [],
+    ]);
+    $changed = TRUE;
+  }
+
+  if (!$changed) {
+    return (string) t('Form display banners: copy/CTAs já visíveis.');
+  }
+
+  $form_display->save();
+  return (string) t('Form display banners: copy/CTAs adicionados.');
+}
+
+/**
+ * Fill-if-empty da copy/CTAs do banner Quem Somos.
+ */
+function _custom_configs_seed_banners_copy_quem_somos(): string {
+  return _custom_configs_seed_banner_copy_fields(
+    'e9f0a1b2-c3d4-4e5f-8690-1234567890ab',
+    'Banner Quem Somos',
+    [
+      'field_text_simple' => 'QUEM SOMOS',
+      'field_titulo' => 'Mais que conectar',
+      'field_text_simple_2' => 'desenvolvemos futuros.',
+      'field_text_simple_long' => 'Somos especialistas em unir empresas e estudantes de forma estratégica, promovendo experiências de estágio que geram aprendizado, crescimento e resultados para todos.',
+      'field_link' => [
+        'uri' => 'internal:/estudantes',
+        'title' => 'Conheça nossas vagas',
+      ],
+      'field_link_2' => [
+        'uri' => 'internal:/cadastro/candidato',
+        'title' => 'Cadastre-se',
+      ],
+    ]
+  );
+}
+
+/**
+ * Fill-if-empty H1/CTAs do 1º banner Para Empresas.
+ */
+function _custom_configs_seed_banners_copy_para_empresas(): string {
+  return _custom_configs_seed_banner_copy_fields(
+    'a1b2c3d4-e5f6-4789-a012-34567890abcd',
+    'Banner Para Empresas 1',
+    [
+      'field_titulo' => 'Encontre os melhores talentos para sua empresa.',
+      'field_link' => [
+        'uri' => 'internal:/cadastro/empresa',
+        'title' => 'Cadastrar Empresa',
+      ],
+      'field_link_2' => [
+        'uri' => 'internal:/painel/empresa/vagas/nova',
+        'title' => 'Contrate o Estágio Certo',
+      ],
+    ]
+  );
+}
+
+/**
+ * Fill-if-empty H1/CTAs do banner Para Estudantes.
+ */
+function _custom_configs_seed_banners_copy_para_estudantes(): string {
+  return _custom_configs_seed_banner_copy_fields(
+    'c3d4e5f6-a7b8-4901-c234-567890abcdef',
+    'Banner Para Estudantes',
+    [
+      'field_titulo' => 'Seu futuro profissional começa aqui.',
+      'field_link' => [
+        'uri' => 'internal:/estudantes',
+        'title' => 'Encontrar minha vaga',
+      ],
+      'field_link_2' => [
+        'uri' => 'internal:/cadastro/candidato',
+        'title' => 'Criar meu perfil',
+      ],
+    ],
+    TRUE
+  );
+}
+
+/**
+ * Fill-if-empty genérico de campos de copy em um node banners por UUID.
+ *
+ * @param string $uuid
+ *   UUID fixo do node.
+ * @param string $fallback_title
+ *   Título admin para loadByProperties se UUID ausente.
+ * @param array $values
+ *   Mapa field_name => valor escalar ou array link.
+ * @param bool $primary_with_fragment
+ *   Se TRUE, anexa options fragment main-content ao field_link.
+ */
+function _custom_configs_seed_banner_copy_fields(string $uuid, string $fallback_title, array $values, bool $primary_with_fragment = FALSE): string {
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $found = $storage->loadByProperties(['uuid' => $uuid]);
+  if (!$found) {
+    $found = $storage->loadByProperties([
+      'type' => 'banners',
+      'title' => $fallback_title,
+    ]);
+  }
+  if (!$found) {
+    return (string) t('Banner @title (@uuid) ausente — rode hooks de seed anteriores.', [
+      '@title' => $fallback_title,
+      '@uuid' => $uuid,
+    ]);
+  }
+
+  /** @var \Drupal\node\NodeInterface $node */
+  $node = reset($found);
+  $changed = FALSE;
+  $filled = [];
+
+  foreach ($values as $field_name => $value) {
+    if (!$node->hasField($field_name)) {
+      continue;
+    }
+    if (!$node->get($field_name)->isEmpty()) {
+      continue;
+    }
+    if ($field_name === 'field_link' && $primary_with_fragment && is_array($value)) {
+      $value['options'] = ['fragment' => 'main-content'];
+    }
+    $node->set($field_name, $value);
+    $changed = TRUE;
+    $filled[] = $field_name;
+  }
+
+  if (!$changed) {
+    return (string) t('Copy/CTAs de @title já preenchidos — seed ignorado.', [
+      '@title' => $fallback_title,
+    ]);
+  }
+
+  $node->save();
+  return (string) t('Copy/CTAs fill-if-empty em @title: @fields.', [
+    '@title' => $fallback_title,
+    '@fields' => implode(', ', $filled),
+  ]);
+}
+

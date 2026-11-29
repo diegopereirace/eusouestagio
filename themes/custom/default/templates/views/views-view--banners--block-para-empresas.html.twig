@@ -36,7 +36,9 @@
     <div class="banner-para-empresas-wrapper">
       <div class="banner-para-empresas__inner">
         <section class="banner-para-empresas" aria-label="{{ 'Para empresas'|t }}">
-          <h1 class="visually-hidden">{{ 'Encontre os melhores talentos para sua empresa.'|t }}</h1>
+          {% if banner_heading %}
+            <h1 class="visually-hidden">{{ banner_heading }}</h1>
+          {% endif %}
 
           <div
             id="{{ carousel_id }}"
@@ -83,10 +85,17 @@
             {% endif %}
           </div>
 
-          <div class="banner-para-empresas__ctas d-flex gap-3 flex-wrap">
-            <a class="banner-para-empresas__btn banner-para-empresas__btn--primary" href="/cadastro/empresa">{{ 'Cadastrar Empresa'|t }}</a>
-            <a class="banner-para-empresas__btn banner-para-empresas__btn--secondary" href="/painel/empresa/vagas/nova">{{ 'Contrate o Estágio Certo'|t }}</a>
-          </div>
+          {% set ctas = banner_ctas|default({}) %}
+          {% if ctas.primary or ctas.secondary %}
+            <div class="banner-para-empresas__ctas d-flex gap-3 flex-wrap">
+              {% if ctas.primary %}
+                <a class="banner-para-empresas__btn banner-para-empresas__btn--primary" href="{{ ctas.primary.url|e('html_attr') }}">{{ ctas.primary.title }}</a>
+              {% endif %}
+              {% if ctas.secondary %}
+                <a class="banner-para-empresas__btn banner-para-empresas__btn--secondary" href="{{ ctas.secondary.url|e('html_attr') }}">{{ ctas.secondary.title }}</a>
+              {% endif %}
+            </div>
+          {% endif %}
         </section>
       </div>
     </div>

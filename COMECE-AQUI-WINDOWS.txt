@@ -2,16 +2,32 @@
   Eu Sou Estagio — ambiente Windows
 ========================================
 
+REPOSITORIO
+  https://github.com/diegopereirace/eusouestagio.git
+
+  git clone https://github.com/diegopereirace/eusouestagio.git EuSouEstagio
+  cd EuSouEstagio
+
+BRANCH DE TRABALHO (CSS / estilo)
+  feat/ajustes-estilo
+
+  Apos clonar:
+    git fetch origin
+    git checkout feat/ajustes-estilo
+
 PRE-REQUISITO
   1. Instale o Docker Desktop:
      https://www.docker.com/products/docker-desktop/
   2. Abra o Docker Desktop e espere ficar "Running".
+  3. Confirme _db/dump_vps.sql na pasta do projeto.
+  4. Para CSS: Node.js >= 20 (https://nodejs.org/)
 
 SUBIR O SITE (primeira vez e dias seguintes)
-  1. Abra a pasta do projeto no Explorer.
-  2. De duplo clique em:  dev-up.bat
-  3. Espere a mensagem "Pronto."
-  4. Abra no Chrome/Edge:
+  1. Confirme que esta no branch feat/ajustes-estilo.
+  2. Abra a pasta do projeto no Explorer.
+  3. De duplo clique em:  dev-up.bat
+  4. Espere a mensagem "Pronto."
+  5. Abra no Chrome/Edge:
      http://localhost:8082
      (ou use "Open with browser" no container Drupal do Docker Desktop)
 
@@ -23,10 +39,12 @@ OBSERVACOES
   - Na primeira vez o script importa o banco automaticamente
     (pode demorar alguns minutos) a partir de _db/dump_vps.sql.
   - Nao precisa instalar PHP, Composer nem Postgres na maquina.
-  - Para trabalhar CSS do tema, veja: GUIA-COLABORADOR-CSS.md
-    (precisa Node.js >= 20 para npm run watch / build).
+  - Guia completo (CSS, Vite, padroes, Git):
+    GUIA-COLABORADOR-CSS.md
 
 PROBLEMAS COMUNS
+  - Branch errado
+    -> git checkout feat/ajustes-estilo
   - "Docker nao esta rodando"
     -> Abra o Docker Desktop e tente de novo.
   - Porta 8082 ocupada

@@ -63,7 +63,8 @@
                       {% endif %}
                     {% endif %}
                     {% if has_secondary %}
-                      <a class="cta-v1__btn cta-v1__btn--secondary" href="{{ secondary_item.getUrl().toString() }}">{{ secondary_item.title }}</a>
+                      {% set secondary_uri = secondary_item.uri|default('') %}
+                      <a class="cta-v1__btn cta-v1__btn--secondary" href="{{ ese_link_href(secondary_uri) }}"{{ ese_whatsapp_link_attrs(secondary_uri)|raw }}>{{ secondary_item.title }}</a>
                     {% endif %}
                   </div>
                 {% endif %}

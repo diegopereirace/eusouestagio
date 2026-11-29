@@ -56,7 +56,7 @@
                 {% endif %}
               {% endif %}
               {% if show_secondary %}
-                <a class="cta-v1__btn cta-v1__btn--secondary" href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer">{{ whatsapp_label }}</a>
+                <a class="cta-v1__btn cta-v1__btn--secondary" href="{{ whatsapp_url }}"{{ ese_whatsapp_link_attrs(ese_whatsapp_link_uri())|raw }}>{{ whatsapp_label }}</a>
               {% endif %}
             </div>
           {% endif %}

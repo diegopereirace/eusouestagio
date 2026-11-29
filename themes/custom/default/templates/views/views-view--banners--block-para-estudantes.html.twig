@@ -3,8 +3,8 @@
  * @file
  * Hero Para Estudantes (View banners / block_para_estudantes).
  *
- * Mesmo formato de Para Empresas: carrossel full-bleed + 2 CTAs em overlay.
- * Variáveis: banner_slides (default.theme).
+ * Mesmo formato de Para Empresas: carrossel full-bleed + CTAs do próprio node.
+ * Variáveis: banner_slides (default.theme). Cada slide traz slide.ctas.
  * Omite markup quando zero slides.
  */
 #}
@@ -57,6 +57,17 @@
                       {% if loop.first %}fetchpriority="high" loading="eager"{% else %}loading="lazy"{% endif %}
                     >
                   </picture>
+                  {% set ctas = slide.ctas|default({}) %}
+                  {% if ctas.primary or ctas.secondary %}
+                    <div class="banner-para-estudantes__ctas d-flex gap-3 flex-wrap">
+                      {% if ctas.primary %}
+                        <a class="banner-para-estudantes__btn banner-para-estudantes__btn--primary" href="{{ ctas.primary.url|e('html_attr') }}">{{ ctas.primary.title }}</a>
+                      {% endif %}
+                      {% if ctas.secondary %}
+                        <a class="banner-para-estudantes__btn banner-para-estudantes__btn--secondary" href="{{ ctas.secondary.url|e('html_attr') }}">{{ ctas.secondary.title }}</a>
+                      {% endif %}
+                    </div>
+                  {% endif %}
                 </div>
               {% endfor %}
             </div>
@@ -84,18 +95,6 @@
               </div>
             {% endif %}
           </div>
-
-          {% set ctas = banner_ctas|default({}) %}
-          {% if ctas.primary or ctas.secondary %}
-            <div class="banner-para-estudantes__ctas d-flex gap-3 flex-wrap">
-              {% if ctas.primary %}
-                <a class="banner-para-estudantes__btn banner-para-estudantes__btn--primary" href="{{ ctas.primary.url|e('html_attr') }}">{{ ctas.primary.title }}</a>
-              {% endif %}
-              {% if ctas.secondary %}
-                <a class="banner-para-estudantes__btn banner-para-estudantes__btn--secondary" href="{{ ctas.secondary.url|e('html_attr') }}">{{ ctas.secondary.title }}</a>
-              {% endif %}
-            </div>
-          {% endif %}
         </section>
       </div>
     </div>

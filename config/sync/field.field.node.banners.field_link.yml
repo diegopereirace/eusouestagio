@@ -12,7 +12,7 @@ field_name: field_link
 entity_type: node
 bundle: banners
 label: 'Botão primário'
-description: 'Em carrosséis (PE/Estudantes), o overlay lê os botões do 1º banner do local (menor peso).'
+description: 'Botão deste banner. No carrossel, cada slide usa os links do próprio node.'
 required: false
 translatable: false
 default_value: {  }

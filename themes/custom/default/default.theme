@@ -162,15 +162,12 @@ function default_preprocess_views_view__banners__block_home(array &$variables): 
  * Implements hook_preprocess_HOOK() for View banners block_para_empresas.
  *
  * Monta banner_slides (URI crua — preserva alpha PNG) a partir dos nodes.
+ * Cada slide leva os CTAs do próprio node (field_link / field_link_2).
  */
 function default_preprocess_views_view__banners__block_para_empresas(array &$variables): void
 {
   $variables['banner_slides'] = [];
   $variables['banner_heading'] = '';
-  $variables['banner_ctas'] = [
-    'primary' => NULL,
-    'secondary' => NULL,
-  ];
 
   /** @var \Drupal\views\ViewExecutable|null $view */
   $view = $variables['view'] ?? NULL;
@@ -213,13 +210,13 @@ function default_preprocess_views_view__banners__block_para_empresas(array &$var
       'desktop' => $file_url_generator->generateString($desktop_uri),
       'mobile' => $file_url_generator->generateString($mobile_uri),
       'alt' => (string) ($desktop_item->alt ?? $node->label()),
+      'ctas' => _default_banner_ctas_from_node($node),
     ];
   }
 
   $variables['banner_slides'] = $slides;
   if ($first_node) {
     $variables['banner_heading'] = _default_banner_plain_value($first_node, 'field_titulo');
-    $variables['banner_ctas'] = _default_banner_ctas_from_node($first_node);
   }
 }
 
@@ -277,16 +274,12 @@ function default_preprocess_views_view_unformatted__banners__block_quem_somos(ar
  * Implements hook_preprocess_HOOK() for View banners block_para_estudantes.
  *
  * Monta banner_slides (URI crua — preserva alpha PNG) a partir dos nodes.
- * Mesmo contrato de block_para_empresas (carrossel full-bleed).
+ * Mesmo contrato de block_para_empresas: CTAs independentes por node.
  */
 function default_preprocess_views_view__banners__block_para_estudantes(array &$variables): void
 {
   $variables['banner_slides'] = [];
   $variables['banner_heading'] = '';
-  $variables['banner_ctas'] = [
-    'primary' => NULL,
-    'secondary' => NULL,
-  ];
 
   /** @var \Drupal\views\ViewExecutable|null $view */
   $view = $variables['view'] ?? NULL;
@@ -331,13 +324,13 @@ function default_preprocess_views_view__banners__block_para_estudantes(array &$v
       'desktop' => _default_banner_file_url($file_url_generator, $desktop_uri),
       'mobile' => _default_banner_file_url($file_url_generator, $mobile_uri),
       'alt' => (string) ($desktop_item->alt ?? $node->label()),
+      'ctas' => _default_banner_ctas_from_node($node),
     ];
   }
 
   $variables['banner_slides'] = $slides;
   if ($first_node) {
     $variables['banner_heading'] = _default_banner_plain_value($first_node, 'field_titulo');
-    $variables['banner_ctas'] = _default_banner_ctas_from_node($first_node);
   }
 }
 

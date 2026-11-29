@@ -74,7 +74,7 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 	object-position: center;
 }
 
-/* CTAs sobre a área do carrossel (esquerda inferior). */
+/* CTAs do próprio slide (esquerda inferior). O item tem line-height:0 por causa da arte. */
 .banner-para-estudantes-wrapper .banner-para-estudantes__ctas {
 	position: absolute;
 	z-index: 3;
@@ -82,6 +82,7 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 	bottom: 2.75rem;
 	align-items: center;
 	max-width: calc(100% - 6rem);
+	line-height: 1.2;
 	pointer-events: none;
 }
 
@@ -232,8 +233,29 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 	}
 }
 
-/* Mobile / Figma: CTAs fora do overlay com larguras iguais (paridade PE). */
+/* Mobile / Figma: CTAs do slide ativo, abaixo da arte, com larguras iguais (paridade PE). */
 @media (max-width: 767.98px) {
+	.banner-para-estudantes-wrapper .banner-para-estudantes__carousel .carousel-inner {
+		aspect-ratio: auto;
+		height: auto;
+	}
+
+	.banner-para-estudantes-wrapper .banner-para-estudantes__carousel .carousel-item {
+		height: auto;
+		overflow: visible;
+	}
+
+	.banner-para-estudantes-wrapper .banner-para-estudantes__carousel picture {
+		display: block;
+		height: auto;
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+	}
+
+	.banner-para-estudantes-wrapper .banner-para-estudantes__img {
+		aspect-ratio: 16 / 10;
+	}
+
 	.banner-para-estudantes-wrapper .banner-para-estudantes__ctas {
 		position: static;
 		display: flex;

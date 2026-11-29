@@ -70,7 +70,8 @@
 
             {% if has_cta %}
               <div class="be-cta">
-                <a class="be-cta__btn" href="{{ cta_item.getUrl().toString() }}">
+                {% set cta_uri = cta_item.uri|default('') %}
+                <a class="be-cta__btn" href="{{ ese_link_href(cta_uri) }}"{{ ese_whatsapp_link_attrs(cta_uri)|raw }}>
                   <span class="be-cta__label">{{ cta_item.title }}</span>
                   <span class="be-cta__arrow" aria-hidden="true"></span>
                 </a>

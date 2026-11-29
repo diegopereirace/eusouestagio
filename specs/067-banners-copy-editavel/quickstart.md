@@ -5,7 +5,7 @@
 1. Após fields criados: `docker compose exec -T drupal vendor/bin/drush cex -y`
 2. `docker compose exec -T drupal vendor/bin/drush updb -y` (roda `11097`)
 3. `docker compose exec -T drupal vendor/bin/drush cr`
-4. Smoke: editar Banner Quem Somos / 1º PE / Estudantes e conferir `/sobre-nos`, `/para-sua-empresa`, `/estudantes`.
+4. Smoke: editar Banner Quem Somos e conferir `/sobre-nos`. Em `/para-sua-empresa` e `/estudantes`, alterar os botões de um slide e confirmar que o outro slide não muda.
 
 ## Destino (produção)
 

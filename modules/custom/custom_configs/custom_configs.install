@@ -19218,7 +19218,7 @@ function _custom_configs_ensure_banners_copy_fields(): string {
     ],
     'field_link' => [
       'label' => 'Botão primário',
-      'description' => 'Em carrosséis (PE/Estudantes), o overlay lê os botões do 1º banner do local (menor peso).',
+      'description' => 'Botão deste banner. No carrossel, cada slide usa os links do próprio node.',
       'required' => FALSE,
       'settings' => [
         'title' => 2,
@@ -19227,7 +19227,7 @@ function _custom_configs_ensure_banners_copy_fields(): string {
     ],
     'field_link_2' => [
       'label' => 'Botão secundário',
-      'description' => 'Em carrosséis (PE/Estudantes), o overlay lê os botões do 1º banner do local (menor peso).',
+      'description' => 'Botão deste banner. No carrossel, cada slide usa os links do próprio node.',
       'required' => FALSE,
       'settings' => [
         'title' => 2,

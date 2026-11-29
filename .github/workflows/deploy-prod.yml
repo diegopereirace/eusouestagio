@@ -30,5 +30,7 @@ jobs:
           script: |
             set -euo pipefail
             cd /var/www/html
-            chmod +x scripts/deploy-prod.sh
-            ./scripts/deploy-prod.sh
+            export SITE_BASE_URL=https://eusouestagio.com.br
+            export COMPOSER_ALLOW_SUPERUSER=1
+            # bash evita chmod local (suja o git: script ainda 100644 em clones antigos)
+            bash scripts/deploy-prod.sh

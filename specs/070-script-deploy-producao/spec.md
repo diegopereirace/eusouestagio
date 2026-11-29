@@ -43,28 +43,30 @@
 ## Requirements
 
 - **FR-001**: Script exige workdir `/var/www/html` (ou `DRUPAL_ROOT` documentado) e aborta fora dele.
-- **FR-002**: Lock em `../backups/deploy.lock` impede deploys concorrentes.
+- **FR-002**: Lock em `../backups/deploy.lock` via `flock` impede deploys concorrentes (sem TOCTOU de PID-only).
 - **FR-003**: Working tree git limpa (porcelain vazio) é pré-condição; senão abort.
 - **FR-004**: Pré-voo valida que `config_sync_directory` resolve para `config/sync`.
 - **FR-005**: Backup gzipado em `../backups/` é portão: existência, size > 0, `gzip -t`; falha ⇒ abort antes de git/composer/drush mutáveis.
-- **FR-006**: Estado `ROLLBACK_HASH`, `BACKUP_FILE`, `STARTED_AT` gravado em `../backups/deploy-last-state.env` antes de alterar código.
+- **FR-006**: Estado `ROLLBACK_HASH`, `BACKUP_FILE`, `STARTED_AT` gravado em `../backups/deploy-last-state.env` antes de alterar código; leitura no rollback por parse seguro (sem `source`).
 - **FR-007**: Código via `git fetch` + `checkout main` + `pull --ff-only origin main` (sem merge de `dev` no servidor; sem `--force`).
 - **FR-008**: Dependências via `composer install --no-dev --optimize-autoloader`.
 - **FR-009**: Drupal: `config:import -y` → `updatedb -y` → `config:import -y` → `cache:rebuild`.
 - **FR-010**: Cada passo exige exit 0; falha ⇒ parar, imprimir hash/dump e instrução de `--rollback`; não reexecutar `updb` em loop.
-- **FR-011**: Verificação mínima: HTTP 200 em `/` e `/quem-somos`.
-- **FR-012**: `--rollback` lê o estado, exige confirmação (ou `--yes`) e restaura código + banco + cache.
+- **FR-011**: Verificação mínima: **somente** HTTP 200 em `/` e `/quem-somos` (sem skip; 301/302 não bastam). Base URL via Drush ou `SITE_BASE_URL` (HTTPS); URI ausente/`http://default` ⇒ abort.
+- **FR-012**: `--rollback` roda preflight, lê o estado com parse seguro, exige confirmação (ou `--yes`) e restaura código + banco + cache.
 - **FR-013**: `--dry-run` não muta sistema.
-- **FR-014**: Log em `../backups/deploy_<timestamp>.log` além do stdout.
+- **FR-014**: Log em `../backups/deploy_<timestamp>.log` além do stdout; artefatos sensíveis com `umask 077` / `chmod 600` (dir backups `700`).
 - **FR-015**: Não edita `.env`, `settings.php`, `core/` nem altera `vendor/` fora do composer install.
+- **FR-016**: `--self-test` valida parse de flags/estado e falha de verify sem URL, sem mutar produção.
 
 ## Success Criteria
 
 - **SC-001**: Operador conclui deploy padrão com um único comando após SSH.
 - **SC-002**: Falha de backup aborta com zero alterações de release.
 - **SC-003**: Falha pós-alteração deixa instruções claras de rollback e estado recuperável em ≤ 15 min (RTO do contrato 016).
-- **SC-004**: Reexecução bem-sucedida deixa site com rotas críticas HTTP 200.
+- **SC-004**: Reexecução bem-sucedida deixa site com rotas críticas HTTP 200 (verify não pode ser skipada).
 - **SC-005**: `--dry-run` não cria arquivos de dump nem muda HEAD/banco.
+- **SC-006**: `--self-test` exit 0 no ambiente de desenvolvimento (flags + parse seguro).
 
 ## Assumptions
 

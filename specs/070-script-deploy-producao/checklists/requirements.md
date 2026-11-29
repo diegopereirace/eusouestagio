@@ -29,3 +29,4 @@
 
 - Numeração da feature: **070** (069 já reservada a `069-hardening-backup-drp`).
 - Natureza operacional: comandos aparecem no contrato CLI por solicitação explícita do stakeholder (mesmo padrão da 016).
+- Pós-review (2026-11-29): FR-011 endurecido (HTTP 200 sem skip); FR-016 `--self-test`; lock `flock`; parse seguro do state; `SITE_BASE_URL`; permissões 700/600.

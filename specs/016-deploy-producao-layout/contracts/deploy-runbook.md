@@ -8,6 +8,20 @@
 
 Contrato operacional estável para deploys deste codebase: mesma sequência, mesmos gates, mesmas saídas esperadas. Não é API HTTP nem contrato visual. Validado em produção em 2026-09-23.
 
+## Caminho preferido (a partir de 2026-11-29)
+
+Para deploys rotineiros, preferir o script versionado:
+
+```bash
+cd /var/www/html
+./scripts/deploy-prod.sh --dry-run   # pré-voo
+./scripts/deploy-prod.sh             # esteira completa
+./scripts/deploy-prod.sh --rollback  # só sob decisão explícita
+```
+
+Contrato CLI: [`specs/070-script-deploy-producao/contracts/deploy-script.md`](../../070-script-deploy-producao/contracts/deploy-script.md).  
+Diferença consciente vs. este runbook histórico: o script faz `git pull --ff-only origin main` (sem merge de `dev` no servidor). A sequência manual abaixo permanece como referência e fallback.
+
 ## Pré-condições (inputs obrigatórios)
 
 | # | Item | Verificação |

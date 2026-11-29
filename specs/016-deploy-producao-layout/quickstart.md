@@ -4,6 +4,18 @@
 
 Guia de validação ponta a ponta do release (Home + Quem Somos). Contrato normativo da esteira: [contracts/deploy-runbook.md](contracts/deploy-runbook.md). Modelo de artefatos: [data-model.md](data-model.md).
 
+## Caminho preferido — script (feature 070)
+
+```bash
+cd /var/www/html
+chmod +x scripts/deploy-prod.sh   # uma vez, se necessário
+./scripts/deploy-prod.sh --dry-run
+./scripts/deploy-prod.sh
+```
+
+Quickstart do script: [`../070-script-deploy-producao/quickstart.md`](../070-script-deploy-producao/quickstart.md).  
+As seções A–E abaixo são o **fallback manual** equivalente.
+
 ## Pré-requisitos
 
 1. Acesso SSH pelas variáveis locais `EUSOU_SSH_KEY` e `EUSOU_SSH_HOST` (fora do Git); workdir `/var/www/html`.

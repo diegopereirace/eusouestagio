@@ -1,0 +1,6 @@
+custom_configs.settings:
+  title: 'Eu Sou Estágio'
+  description: 'Número de WhatsApp e ajustes do site.'
+  parent: system.admin_config_system
+  route_name: custom_configs.settings
+  weight: 50

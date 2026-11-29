@@ -5,13 +5,77 @@
  * Custom site configuration hooks.
  */
 
+use Drupal\block_content\BlockContentInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Element;
 use Drupal\Core\Site\Settings;
+use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Field\FormatterInterface;
+use Drupal\Core\Url;
+use Drupal\custom_configs\WhatsappNumber;
 use Drupal\node\NodeInterface;
 use Drupal\views\Plugin\views\query\QueryPluginBase;
 use Drupal\views\Plugin\views\query\Sql;
 use Drupal\views\ViewExecutable;
+
+/**
+ * Implements hook_preprocess_block().
+ *
+ * Invalida render quando o número WhatsApp central mudar.
+ */
+function custom_configs_preprocess_block(array &$variables): void {
+  $variables['#cache']['tags'][] = 'config:custom_configs.settings';
+  if (isset($variables['elements']) && is_array($variables['elements'])) {
+    $variables['elements']['#cache']['tags'][] = 'config:custom_configs.settings';
+  }
+}
+
+/**
+ * Implements hook_field_formatter_view_alter().
+ *
+ * Campos Link com URI internal:/go/whatsapp → wa.me do config central.
+ */
+function custom_configs_field_formatter_view_alter(array &$build, FieldItemListInterface $items, FormatterInterface $formatter): void {
+  if ($items->getFieldDefinition()->getType() !== 'link') {
+    return;
+  }
+  /** @var \Drupal\custom_configs\WhatsappNumber $whatsapp */
+  $whatsapp = \Drupal::service('custom_configs.whatsapp_number');
+  $external_url = $whatsapp->getUrl();
+  if ($external_url === '') {
+    return;
+  }
+  foreach ($items as $delta => $item) {
+    if (!$whatsapp->isSiteWhatsappLinkUri($item->uri ?? '')) {
+      continue;
+    }
+    if (!isset($build[$delta]) || !is_array($build[$delta])) {
+      continue;
+    }
+    $build[$delta]['#url'] = Url::fromUri($external_url, [
+      'attributes' => [
+        'target' => '_blank',
+        'rel' => 'noopener noreferrer',
+      ],
+    ]);
+  }
+  $build['#cache']['tags'][] = 'config:custom_configs.settings';
+}
+
+/**
+ * Implements hook_field_widget_single_element_form_alter().
+ */
+function custom_configs_field_widget_single_element_form_alter(array &$element, FormStateInterface $form_state, array $context): void {
+  if (($context['items']->getFieldDefinition()->getType() ?? '') !== 'link') {
+    return;
+  }
+  if (!isset($element['uri']['#type']) || $element['uri']['#type'] !== 'uri') {
+    return;
+  }
+  $existing = trim((string) ($element['uri']['#description'] ?? ''));
+  $hint = t('Para usar o WhatsApp do site, informe o caminho <code>/go/whatsapp</code> (título = texto do link). O número é definido em Configuração → Sistema → Eu Sou Estágio.');
+  $element['uri']['#description'] = $existing === '' ? $hint : $existing . ' ' . $hint;
+}
 
 /**
  * Implements hook_form_alter().
@@ -277,6 +341,7 @@ function custom_configs_webform_submission_form_alter(array &$form, FormStateInt
     return;
   }
   $form['#attached']['library'][] = 'default/masks';
+  $form['#cache']['tags'][] = 'config:custom_configs.settings';
 
   $node = \Drupal::routeMatch()->getParameter('node');
   if (!$node instanceof NodeInterface || $node->bundle() !== 'contato') {
@@ -288,14 +353,10 @@ function custom_configs_webform_submission_form_alter(array &$form, FormStateInt
     $email = trim((string) $node->get('field_email')->value);
   }
 
-  $phone_raw = '';
-  if ($node->hasField('field_phone_wpp') && !$node->get('field_phone_wpp')->isEmpty()) {
-    $phone_raw = trim((string) $node->get('field_phone_wpp')->value);
-  }
-  $digits = preg_replace('/\D/', '', $phone_raw) ?? '';
-  if (strlen($digits) === 10 || strlen($digits) === 11) {
-    $digits = '55' . $digits;
-  }
+  /** @var \Drupal\custom_configs\WhatsappNumber $whatsapp */
+  $whatsapp = \Drupal::service('custom_configs.whatsapp_number');
+  $phone_raw = $whatsapp->getDisplay();
+  $digits = $whatsapp->getWaMeDigits();
 
   if ($email === '' && $digits === '') {
     return;
@@ -350,12 +411,56 @@ function _custom_configs_cta_pe_whatsapp_form(array &$form, object $entity): voi
     return;
   }
 
+  $form['field_phone_wpp']['#access'] = FALSE;
+
   if ($entity->uuid() !== 'a7b8c9d0-e1f2-4345-a678-90abcdef0123') {
-    $form['field_phone_wpp']['#access'] = FALSE;
     return;
   }
 
   if (isset($form['field_link_2']['widget'][0])) {
-    $form['field_link_2']['widget'][0]['#description'] = t('O título é o texto do botão. Neste CTA o clique abre o WhatsApp do número abaixo; a URL não é usada na página.');
+    $form['field_link_2']['widget'][0]['#description'] = t('URL: <code>/go/whatsapp</code>. O título é o texto do botão; o destino wa.me vem da configuração central do site.');
   }
+}
+
+/**
+ * Número legado disperso nos blocos/nós (antes de custom_configs.settings).
+ */
+function _custom_configs_migrate_whatsapp_number_from_legacy(): string {
+  $storage = \Drupal::entityTypeManager()->getStorage('block_content');
+
+  $floating = $storage->loadByProperties(['type' => 'whatsapp']);
+  foreach ($floating as $candidate) {
+    if ($candidate instanceof BlockContentInterface
+      && $candidate->hasField('field_text_simple')
+      && !$candidate->get('field_text_simple')->isEmpty()) {
+      $phone = trim((string) $candidate->get('field_text_simple')->value);
+      if ($phone !== '') {
+        return $phone;
+      }
+    }
+  }
+
+  $footers = $storage->loadByProperties(['type' => 'footer']);
+  foreach ($footers as $footer) {
+    if ($footer instanceof BlockContentInterface
+      && $footer->hasField('field_phone_wpp')
+      && !$footer->get('field_phone_wpp')->isEmpty()) {
+      $phone = trim((string) $footer->get('field_phone_wpp')->value);
+      if ($phone !== '') {
+        return $phone;
+      }
+    }
+  }
+
+  $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadByProperties(['type' => 'contato']);
+  foreach ($nodes as $node) {
+    if ($node->hasField('field_phone_wpp') && !$node->get('field_phone_wpp')->isEmpty()) {
+      $phone = trim((string) $node->get('field_phone_wpp')->value);
+      if ($phone !== '') {
+        return $phone;
+      }
+    }
+  }
+
+  return '';
 }

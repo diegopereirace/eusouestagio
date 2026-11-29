@@ -24,10 +24,9 @@
   ]
 %}
 {% set footer_entity = content['#block_content'] %}
-{% set phone_digits = '' %}
-{% if footer_entity and footer_entity.field_phone_wpp.value %}
-  {% set phone_digits = footer_entity.field_phone_wpp.value|replace({' ': '', '(': '', ')': '', '-': '', '+': ''}) %}
-{% endif %}
+{% set whatsapp_url = ese_whatsapp_url() %}
+{% set phone_display = ese_whatsapp_display() %}
+{% set phone_tel_digits = ese_whatsapp_tel_digits() %}
 {% set institucional_links = [
   {'label': 'Sobre Nós', 'href': '/sobre-nos'},
   {'label': 'Política de Privacidade', 'href': '/politica-de-privacidade'},
@@ -84,8 +83,8 @@
                   <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
                 </a>
               {% endif %}
-              {% if phone_digits %}
-                <a href="https://wa.me/{{ phone_digits }}" target="_blank" rel="noopener noreferrer" class="footer-social-link footer-social-link--whatsapp" title="{{ 'WhatsApp'|t }}" aria-label="{{ 'WhatsApp'|t }}">
+              {% if whatsapp_url %}
+                <a href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="footer-social-link footer-social-link--whatsapp" title="{{ 'WhatsApp'|t }}" aria-label="{{ 'WhatsApp'|t }}">
                   <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
                 </a>
               {% endif %}
@@ -174,9 +173,9 @@
                   <a href="mailto:{{ footer_entity.field_email.value }}" class="footer-contact-link">{{ footer_entity.field_email.value }}</a>
                 </li>
               {% endif %}
-              {% if footer_entity.field_phone_wpp.value and phone_digits %}
+              {% if phone_display and phone_tel_digits %}
                 <li class="footer-contact-item">
-                  <a href="tel:{{ phone_digits }}" class="footer-contact-link">{{ footer_entity.field_phone_wpp.value }}</a>
+                  <a href="tel:{{ phone_tel_digits }}" class="footer-contact-link">{{ phone_display }}</a>
                 </li>
               {% endif %}
             </ul>

@@ -1,0 +1,34 @@
+# Dispara deploy na VPS ao atualizar main.
+# Pré-requisito: secrets DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY.
+# A esteira real continua em scripts/deploy-prod.sh (feature 070).
+
+name: Deploy produção
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: SSH → deploy-prod.sh
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Executar esteira na VPS
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script_stop: true
+          command_timeout: 40m
+          script: |
+            set -euo pipefail
+            cd /var/www/html
+            chmod +x scripts/deploy-prod.sh
+            ./scripts/deploy-prod.sh

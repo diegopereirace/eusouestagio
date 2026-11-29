@@ -12,7 +12,7 @@ dependencies:
 id: default_oportunidadesestudantes
 theme: default
 region: content_full
-weight: 0
+weight: 1
 provider: null
 plugin: 'block_content:c1d2e3f4-a5b6-4789-c012-3456789abcde'
 settings:

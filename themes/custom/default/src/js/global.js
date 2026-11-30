@@ -45,6 +45,10 @@
     return consentValue === CONSENT_REJECTED || consentValue === CONSENT_ACCEPTED;
   }
 
+  function isAuthenticatedUser() {
+    return !!(drupalSettings.user && Number(drupalSettings.user.uid) > 0);
+  }
+
   function hideBanner() {
     const banner = document.querySelector('#lgpd-cookie-banner');
     if (!banner) {
@@ -204,6 +208,12 @@
 
   Drupal.behaviors.defaultLgpdBanner = {
     attach(context) {
+      // Usuário autenticado: não exibe o banner (já está na área logada).
+      if (isAuthenticatedUser()) {
+        hideBanner();
+        return;
+      }
+
       ensureBannerMarkup();
 
       once('lgpd-cookie-accept-handler', '#btn-aceitar-cookies', context).forEach((acceptButton) => {

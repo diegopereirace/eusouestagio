@@ -3788,11 +3788,15 @@ function _custom_configs_seed_quem_somos_impact_numbers(): string {
 }
 
 /**
- * Garante placement default_impactnumbersquemsomos em content_full /quem-somos.
+ * Garante placement default_impactnumbersquemsomos em content_full /sobre-nos.
+ *
+ * Produto (2026-11): placement permanece DESABILITADO. Nunca reativa status.
+ * Visibilidade alinhada a config/sync (/quem-somos + /sobre-nos).
  */
 function _custom_configs_ensure_impact_numbers_placement(): string {
   $block_id = 'default_impactnumbersquemsomos';
   $plugin = 'custom_configs_impact_numbers_quem_somos';
+  $expected_pages = "/quem-somos\r\n/sobre-nos";
   $storage = \Drupal::entityTypeManager()->getStorage('block');
 
   /** @var \Drupal\block\BlockInterface|null $block */
@@ -3803,6 +3807,7 @@ function _custom_configs_ensure_impact_numbers_placement(): string {
       'theme' => 'default',
       'region' => 'content_full',
       'weight' => 11,
+      'status' => FALSE,
       'provider' => NULL,
       'plugin' => $plugin,
       'settings' => [
@@ -3815,12 +3820,13 @@ function _custom_configs_ensure_impact_numbers_placement(): string {
         'request_path' => [
           'id' => 'request_path',
           'negate' => FALSE,
-          'pages' => '/quem-somos',
+          'pages' => $expected_pages,
         ],
       ],
     ]);
+    $block->setStatus(FALSE);
     $block->save();
-    return (string) t('Placement default_impactnumbersquemsomos criado (após Diferenciais).');
+    return (string) t('Placement default_impactnumbersquemsomos criado DESABILITADO.');
   }
 
   $changed = FALSE;
@@ -3832,8 +3838,9 @@ function _custom_configs_ensure_impact_numbers_placement(): string {
     $block->setWeight(11);
     $changed = TRUE;
   }
-  if (!$block->status()) {
-    $block->setStatus(TRUE);
+  // Nunca reativar: produto manteve a faixa oculta (config sync status: false).
+  if ($block->status()) {
+    $block->setStatus(FALSE);
     $changed = TRUE;
   }
   $settings = $block->get('settings') ?: [];
@@ -3844,21 +3851,27 @@ function _custom_configs_ensure_impact_numbers_placement(): string {
   }
   $visibility = $block->getVisibility();
   $pages = (string) ($visibility['request_path']['pages'] ?? '');
-  if (trim($pages) !== '/quem-somos') {
+  $normalize_pages = static function (string $raw): string {
+    $parts = preg_split('/\R/', $raw) ?: [];
+    $parts = array_values(array_filter(array_map('trim', $parts), static fn($p) => $p !== ''));
+    sort($parts);
+    return implode("\n", $parts);
+  };
+  if ($normalize_pages($pages) !== $normalize_pages($expected_pages)) {
     $block->setVisibilityConfig('request_path', [
       'id' => 'request_path',
       'negate' => FALSE,
-      'pages' => '/quem-somos',
+      'pages' => $expected_pages,
     ]);
     $changed = TRUE;
   }
 
   if ($changed) {
     $block->save();
-    return (string) t('Placement default_impactnumbersquemsomos atualizado.');
+    return (string) t('Placement default_impactnumbersquemsomos atualizado (mantido desabilitado).');
   }
 
-  return (string) t('Placement default_impactnumbersquemsomos já ok.');
+  return (string) t('Placement default_impactnumbersquemsomos já ok (desabilitado).');
 }
 
 /**
@@ -19564,6 +19577,16 @@ function custom_configs_update_11100(): string {
  */
 function custom_configs_update_11101(): string {
   return _custom_configs_disable_impact_numbers_quem_somos();
+}
+
+/**
+ * Reforça Impact in Numbers desabilitado (ensure não pode mais reativar).
+ *
+ * Corrige regressão: _custom_configs_ensure_impact_numbers_placement() antigo
+ * forçava status TRUE e podia religar o bloco após disable manual/cim.
+ */
+function custom_configs_update_11102(): string {
+  return _custom_configs_ensure_impact_numbers_placement();
 }
 
 /**

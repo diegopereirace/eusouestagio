@@ -34,12 +34,24 @@ cd /var/www/html
 # Pré-voo (não altera código/banco; exige SITE_BASE_URL resolvível)
 ./scripts/deploy-prod.sh --dry-run
 
-# Deploy completo
+# Deploy completo — NÃO restaura banco (só grava backup + cim/updb)
 ./scripts/deploy-prod.sh
 
-# Se falhar após alterações
-./scripts/deploy-prod.sh --rollback
+# NÃO use rollback por 500 de permissão/vendor. Rollback É destrutivo:
+# restaura o dump e APAGA mudanças do cliente/editorial após o backup.
+# Confirmação interativa exige digitar: RESTAURAR-BANCO
+# ./scripts/deploy-prod.sh --rollback
 ```
+
+## Banco e config do cliente
+
+| Ação | Banco (nós, users, pedidos) | Config no admin (blocos, views…) |
+|------|-----------------------------|----------------------------------|
+| `deploy` (sem flags) | **Preservado** (só dump de segurança) | **Sobrescrita** pelo `config/sync` via `cim` |
+| `--dry-run` | Intocado | Intocado |
+| `--rollback` | **Restaurado** ao dump (perda pós-backup) | Volta ao estado do dump |
+
+Por isso: alterações estruturais feitas só no admin de produção **devem** estar em `config/sync` (via `drush cex` na origem) antes do próximo deploy — senão o `cim` as reverte. Ex.: desligar um bloco → `status: false` no YAML versionado + hook, não só clique em produção.
 
 Logs e dumps: `/var/www/backups/` (`../backups` a partir do Drupal root), permissões `700`/`600`.
 

@@ -1156,8 +1156,10 @@ display:
       defaults:
         access: false
         title: false
+        css_class: false
         filters: false
         filter_groups: false
+      css_class: 'container moderador-candidatos'
       display_description: ''
       display_extenders:
         metatag_display_extender:
@@ -1179,6 +1181,9 @@ display:
     display_plugin: page
     position: 3
     display_options:
+      defaults:
+        css_class: false
+      css_class: 'container moderador-candidatos'
       display_description: ''
       display_extenders:
         metatag_display_extender:

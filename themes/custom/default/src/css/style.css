@@ -2866,35 +2866,57 @@ a.vaga-share-btn:hover {
 /* ── Sidebar Painel (fora do container, fixa lateralmente) ──────────────── */
 
 :root {
-	--painel-sidebar-w: 220px;
+	--painel-sidebar-w: 240px;
+	--painel-sidebar-ink: #023c62;
+	--painel-sidebar-accent: #e55a24;
+	--painel-sidebar-muted: #f4f7fb;
+	--painel-sidebar-active: #e8f0f8;
+	--painel-sidebar-border: #e6edf4;
 }
 
 #sidebar-painel {
 	position: fixed;
 	left: 0 !important;
 	top: 100px; /* atualizado pelo JS com base na altura real do #header */
-	width: var(--painel-sidebar-w, 220px);
+	width: var(--painel-sidebar-w, 240px);
 	max-height: 80vh; /* fallback; atualizado pelo JS */
 	overflow-y: auto;
 	overflow-x: hidden;
 	z-index: 500;
 	background-color: #fff;
-	padding: 1rem 0;
+	padding: 1.25rem 0.75rem 1.5rem;
+	border-right: 1px solid var(--painel-sidebar-border);
+	box-shadow: 4px 0 24px rgb(2 60 98 / 4%);
 	visibility: hidden; /* JS define visible após calcular posição */
 	transition: top 0.1s ease, max-height 0.1s ease, left 0.1s ease;
 }
 
+#sidebar-painel .block-menu {
+	margin: 0;
+}
+
 #sidebar-painel .block-menu .nav {
 	flex-direction: column;
+	gap: 0.25rem;
+	padding: 0;
+	margin: 0;
+}
+
+#sidebar-painel .nav-item {
+	width: 100%;
 }
 
 #sidebar-painel .nav-link {
-	padding: 0.55rem 1.25rem;
-	color: #023c62;
-	font-size: 0.9rem;
+	display: block;
+	padding: 0.7rem 1rem;
+	color: var(--painel-sidebar-ink);
+	font-size: 0.9375rem;
 	font-weight: 500;
+	line-height: 1.35;
+	border-radius: 0.5rem;
 	border-left: 3px solid transparent;
-	transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+	text-decoration: none;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -2902,15 +2924,16 @@ a.vaga-share-btn:hover {
 
 #sidebar-painel .nav-link:hover,
 #sidebar-painel .nav-link:focus {
-	background-color: #f0f4f8;
-	border-left-color: #e55a24;
-	color: #e55a24;
+	background-color: var(--painel-sidebar-muted);
+	border-left-color: var(--painel-sidebar-accent);
+	color: var(--painel-sidebar-accent);
+	outline: none;
 }
 
 #sidebar-painel .nav-link.is-active {
-	background-color: #e8f0f8;
-	border-left-color: #023c62;
-	color: #023c62;
+	background-color: var(--painel-sidebar-active);
+	border-left-color: var(--painel-sidebar-ink);
+	color: var(--painel-sidebar-ink);
 	font-weight: 600;
 }
 
@@ -2933,8 +2956,8 @@ body.path-painel {
 }
 
 #page-wrapper.has-painel-sidebar #main {
-	margin-left: var(--painel-sidebar-w, 220px);
-	width: calc(100% - var(--painel-sidebar-w, 220px));
+	margin-left: var(--painel-sidebar-w, 240px);
+	width: calc(100% - var(--painel-sidebar-w, 240px));
 	padding-left: 0;
 	padding-right: 0;
 	box-sizing: border-box;

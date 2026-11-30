@@ -43,6 +43,7 @@ body.path-painel {
 
 .moderador-candidaturas,
 .moderador-candidatos,
+.moderador-vagas,
 .empresa-candidaturas,
 .vagas-salvas,
 .vagas-aplicadas {
@@ -54,7 +55,8 @@ body.path-painel {
   padding-left: 0;
 }
 
-.moderador-candidatos {
+.moderador-candidatos,
+.moderador-vagas {
   padding-left: 0;
 }
 
@@ -62,7 +64,8 @@ body.path-painel {
   padding-left: 0;
 }
 
-#page-wrapper.is-painel-page main .section:has(.moderador-candidatos) {
+#page-wrapper.is-painel-page main .section:has(.moderador-candidatos),
+#page-wrapper.is-painel-page main .section:has(.moderador-vagas) {
   padding-left: 0;
 }
 

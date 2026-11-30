@@ -45,7 +45,7 @@ Permissões: diretório `0700`; dump, state e log `0600` (`umask 077`).
 ## Sequência (modo deploy)
 
 1. Adquirir lock (`flock`)  
-2. Preflight (root, git limpo, settings sync dir, bins, **SITE_BASE_URL**)  
+2. Preflight (root; auto-restaura drift de `vendor/` + `scripts/deploy-prod.sh`; demais paths devem estar limpos; settings sync dir; bins; **SITE_BASE_URL**)  
 3. Backup + verificar gzip + `chmod 600`  
 4. Gravar estado (hash HEAD atual + dump)  
 5. `git fetch` → `checkout main` → `pull --ff-only origin main`  

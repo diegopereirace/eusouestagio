@@ -134,7 +134,7 @@ DeployRun (rollback)
 | Regra | Enforcement |
 |-------|-------------|
 | Workdir fixo | abort fora de `/var/www/html` (ou `DRUPAL_ROOT` documentado) |
-| Tree limpa | `git status --porcelain` vazio |
+| Tree limpa | `git status --porcelain` vazio após auto-restore de `vendor/` e `scripts/deploy-prod.sh` |
 | Sync dir | `config_sync_directory` resolve para `config/sync` |
 | Backup portão | sem mutação se gzip falhar |
 | Estado antes do pull | `deploy-last-state.env` pré-código |

@@ -108,7 +108,7 @@ Spec sem `[NEEDS CLARIFICATION]`. Decisões abaixo resolvem o Technical Context 
 
 ## R11 — Permissões dos artefatos off-webroot
 
-**Decision**: `umask 077` no script; `chmod 700` em `../backups/`; `chmod 600` em dump, state e log.
+**Decision**: `umask 022` no processo (código web legível); `umask 077` pontual + `chmod 700/600` só em `../backups/` (dump, state, log). Após `composer install`, `fix_web_readable_vendor` garante `a+rX` em `vendor/`.
 
 **Rationale**: dump contém dados de produção; reduz leitura por outros users no host.
 

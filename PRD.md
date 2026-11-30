@@ -51,7 +51,7 @@ Permitir que estudantes descubram e se candidatem a vagas de estágio, que empre
 | UC-10 | Acompanhar candidaturas (estudante) | Candidato | `/painel/estudante/vagas-aplicadas` |
 | UC-11 | Publicar / gerir vagas | Empresa / Admin | Node `vagas` vinculado a `field_empresa_u`; notificação a moderadores |
 | UC-12 | Ver candidaturas recebidas | Empresa | `/painel/empresa/candidaturas` (vagas da própria empresa) |
-| UC-13 | Triagem de candidaturas | Moderador / Admin | `/painel/moderador/candidaturas` + POST de status; link no menu `moderador` (sidebar) e em Admin → Conteúdo (`custom_panel.admin_candidaturas`); bloco sidebar também para `administrator` (`11053`) |
+| UC-13 | Triagem de candidaturas | Moderador / Admin | `/painel/moderador/candidaturas` + POST de status; menu `moderador` (sidebar): Candidaturas, Vagas, Estudantes, Empresas (feature **072** / `11104`); também Admin → Conteúdo (`custom_panel.admin_candidaturas`); bloco sidebar para `administrator` (`11053`) |
 | UC-14 | Alterar senha | Candidato / Empresa | Rotas dedicadas no painel |
 | UC-15 | Lookup de CEP | Formulários | `GET /api/cep/{cep}` (proxy ViaCEP, flood-limited) |
 | UC-16 | Páginas institucionais | Público | Nodes/páginas (`sobre-nos`, `para-sua-empresa`, `estudantes`) e blocos/banners |
@@ -524,6 +524,9 @@ Pergunta padrão: *“Essa alteração estrutural exige atualização no PRD.md?
 | `/painel/empresa/alterar-senha` | empresa |
 | `/painel/empresa/candidaturas` | empresa |
 | `/painel/moderador/candidaturas` | moderador+admin |
+| `/painel/moderador/vagas/lista` | moderador+admin — listagem operacional (feature **072**; menu sidebar) |
+| `/painel/moderador/candidatos/lista` | moderador+admin — View estudantes (menu sidebar **072**) |
+| `/painel/moderador/empresas/lista` | moderador+admin — View empresas (menu sidebar **072**) |
 | `/vaga/apply/{node}` | candidato POST |
 | `/api/cep/{cep}` | público GET |
 | `/api/cursos/autocomplete` | público GET (`access content`) — params opcionais `cidade`/`estado` (feature **041**) |

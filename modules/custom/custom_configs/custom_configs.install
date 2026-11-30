@@ -19719,3 +19719,386 @@ function _custom_configs_retarget_estudantes_banner_cta_fragment(): string {
   return (string) t('Banner Estudantes: CTA retargetado para /estudantes#vagas-hero-search.');
 }
 
+/**
+ * Feature 072: menu lateral moderador (4 links) + listagem de vagas.
+ *
+ * Destino: updb → cim → updb → cim → cr (prod com config_ignore=*).
+ */
+function custom_configs_update_11104(): string {
+  $messages = [
+    _custom_configs_ensure_vagas_moderador_lista_display(),
+    _custom_configs_seed_moderador_panel_menu_links(),
+  ];
+  return implode(' ', array_filter($messages));
+}
+
+/**
+ * Garante display page_3 da View vagas em /painel/moderador/vagas/lista.
+ */
+function _custom_configs_ensure_vagas_moderador_lista_display(): string {
+  /** @var \Drupal\views\Entity\View|null $view */
+  $view = \Drupal\views\Entity\View::load('vagas');
+  if (!$view) {
+    return (string) t('View vagas ausente — rode drush cim -y antes do updb.');
+  }
+
+  $displays = $view->get('display');
+  $target_path = 'painel/moderador/vagas/lista';
+  $target_title = 'Vagas';
+  $target_css = 'css-vagas-moderador container moderador-vagas';
+  $target_roles = [
+    'moderador' => 'moderador',
+    'administrator' => 'administrator',
+  ];
+
+  $changed = FALSE;
+  if (!isset($displays['page_3'])) {
+    if (!isset($displays['page_2'])) {
+      return (string) t('Display page_2 ausente — não foi possível clonar page_3 moderador.');
+    }
+    $displays['page_3'] = $displays['page_2'];
+    $displays['page_3']['id'] = 'page_3';
+    $displays['page_3']['display_title'] = 'P. Vagas - Moderador';
+    $displays['page_3']['position'] = 6;
+    $changed = TRUE;
+  }
+
+  $options = &$displays['page_3']['display_options'];
+
+  if (($displays['page_3']['display_title'] ?? '') !== 'P. Vagas - Moderador') {
+    $displays['page_3']['display_title'] = 'P. Vagas - Moderador';
+    $changed = TRUE;
+  }
+  if (($displays['page_3']['id'] ?? '') !== 'page_3') {
+    $displays['page_3']['id'] = 'page_3';
+    $changed = TRUE;
+  }
+
+  if (($options['title'] ?? '') !== $target_title) {
+    $options['title'] = $target_title;
+    $options['defaults']['title'] = FALSE;
+    $changed = TRUE;
+  }
+
+  if (($options['path'] ?? '') !== $target_path) {
+    $options['path'] = $target_path;
+    $changed = TRUE;
+  }
+
+  if (($options['css_class'] ?? '') !== $target_css) {
+    $options['css_class'] = $target_css;
+    $options['defaults']['css_class'] = FALSE;
+    $changed = TRUE;
+  }
+
+  $access = $options['access'] ?? [];
+  $roles = $access['options']['role'] ?? [];
+  ksort($roles);
+  $expected = $target_roles;
+  ksort($expected);
+  if (($access['type'] ?? '') !== 'role' || $roles !== $expected) {
+    $options['access'] = [
+      'type' => 'role',
+      'options' => ['role' => $target_roles],
+    ];
+    $options['defaults']['access'] = FALSE;
+    $changed = TRUE;
+  }
+
+  // Sem filtro por empresa do usuário atual.
+  if (!empty($options['arguments'])) {
+    $options['arguments'] = [];
+    $options['defaults']['arguments'] = FALSE;
+    $changed = TRUE;
+  }
+  elseif (!isset($options['defaults']['arguments']) || $options['defaults']['arguments'] !== FALSE) {
+    $options['arguments'] = [];
+    $options['defaults']['arguments'] = FALSE;
+    $changed = TRUE;
+  }
+
+  // Todas as vagas (publicadas e não publicadas).
+  $filters = $options['filters'] ?? [];
+  $type_ok = (($filters['type']['value']['vagas'] ?? '') === 'vagas');
+  $status_gone = !isset($filters['status']);
+  $filters_overridden = isset($options['defaults']['filters']) && $options['defaults']['filters'] === FALSE;
+  if (!$type_ok || !$status_gone || !$filters_overridden || count($filters) !== 1) {
+    $options['filters'] = [
+      'type' => [
+        'id' => 'type',
+        'table' => 'node_field_data',
+        'field' => 'type',
+        'entity_type' => 'node',
+        'entity_field' => 'type',
+        'plugin_id' => 'bundle',
+        'value' => ['vagas' => 'vagas'],
+        'group' => 1,
+        'expose' => ['operator' => ''],
+      ],
+    ];
+    $options['defaults']['filters'] = FALSE;
+    $changed = TRUE;
+  }
+
+  // Garante colunas operacionais + status.
+  $fields = $options['fields'] ?? [];
+  if (!isset($fields['status'])) {
+    $status_field = [
+      'id' => 'status',
+      'table' => 'node_field_data',
+      'field' => 'status',
+      'relationship' => 'none',
+      'group_type' => 'group',
+      'admin_label' => '',
+      'entity_type' => 'node',
+      'entity_field' => 'status',
+      'plugin_id' => 'field',
+      'label' => 'Status',
+      'exclude' => FALSE,
+      'alter' => [
+        'alter_text' => FALSE,
+        'text' => '',
+        'make_link' => FALSE,
+        'path' => '',
+        'absolute' => FALSE,
+        'external' => FALSE,
+        'replace_spaces' => FALSE,
+        'path_case' => 'none',
+        'trim_whitespace' => FALSE,
+        'alt' => '',
+        'rel' => '',
+        'link_class' => '',
+        'prefix' => '',
+        'suffix' => '',
+        'target' => '',
+        'nl2br' => FALSE,
+        'max_length' => 0,
+        'word_boundary' => TRUE,
+        'ellipsis' => TRUE,
+        'more_link' => FALSE,
+        'more_link_text' => '',
+        'more_link_path' => '',
+        'strip_tags' => FALSE,
+        'trim' => FALSE,
+        'preserve_tags' => '',
+        'html' => FALSE,
+      ],
+      'element_type' => '',
+      'element_class' => '',
+      'element_label_type' => '',
+      'element_label_class' => '',
+      'element_label_colon' => TRUE,
+      'element_wrapper_type' => '',
+      'element_wrapper_class' => '',
+      'element_default_classes' => TRUE,
+      'empty' => '',
+      'hide_empty' => FALSE,
+      'empty_zero' => FALSE,
+      'hide_alter_empty' => TRUE,
+      'click_sort_column' => 'value',
+      'type' => 'boolean',
+      'settings' => [
+        'format' => 'custom',
+        'format_custom_false' => 'Não publicado',
+        'format_custom_true' => 'Publicado',
+      ],
+      'group_column' => 'value',
+      'group_columns' => [],
+      'group_rows' => TRUE,
+      'delta_limit' => 0,
+      'delta_offset' => 0,
+      'delta_reversed' => FALSE,
+      'delta_first_last' => FALSE,
+      'multi_type' => 'separator',
+      'separator' => ', ',
+      'field_api_classes' => FALSE,
+    ];
+    // Inserir status antes de operations quando possível.
+    $new_fields = [];
+    foreach ($fields as $key => $field) {
+      if ($key === 'operations') {
+        $new_fields['status'] = $status_field;
+      }
+      $new_fields[$key] = $field;
+    }
+    if (!isset($new_fields['status'])) {
+      $new_fields['status'] = $status_field;
+    }
+    $options['fields'] = $new_fields;
+    $options['defaults']['fields'] = FALSE;
+    $changed = TRUE;
+  }
+
+  if (isset($options['fields']['title']) && ($options['fields']['title']['label'] ?? '') === '') {
+    $options['fields']['title']['label'] = 'Título';
+    $options['defaults']['fields'] = FALSE;
+    $changed = TRUE;
+  }
+
+  if (!isset($options['defaults']['style']) || $options['defaults']['style'] !== FALSE) {
+    $options['defaults']['style'] = FALSE;
+    $changed = TRUE;
+  }
+  if (!isset($options['defaults']['row']) || $options['defaults']['row'] !== FALSE) {
+    $options['defaults']['row'] = FALSE;
+    $changed = TRUE;
+  }
+  if (!isset($options['defaults']['pager']) || $options['defaults']['pager'] !== FALSE) {
+    $options['defaults']['pager'] = FALSE;
+    $changed = TRUE;
+  }
+  if (!isset($options['defaults']['header']) || $options['defaults']['header'] !== FALSE) {
+    $options['defaults']['header'] = FALSE;
+    $options['header'] = [];
+    $changed = TRUE;
+  }
+  if (!isset($options['defaults']['footer']) || $options['defaults']['footer'] !== FALSE) {
+    $options['defaults']['footer'] = FALSE;
+    $options['footer'] = [];
+    $changed = TRUE;
+  }
+
+  if (!$changed) {
+    return (string) t('View vagas page_3 (moderador) já alinhada.');
+  }
+
+  $view->set('display', $displays);
+  $view->save();
+  return (string) t('View vagas page_3 garantida em /@path.', ['@path' => $target_path]);
+}
+
+/**
+ * Seed dos 4 links canônicos do menu Painel Moderador.
+ */
+function _custom_configs_seed_moderador_panel_menu_links(): string {
+  $links = [
+    [
+      'uuid' => '689df8cb-99b9-4979-a90e-423d03cf9bf0',
+      'title' => 'Candidaturas',
+      'uri' => 'internal:/painel/moderador/candidaturas',
+      'weight' => 0,
+    ],
+    [
+      'uuid' => 'a1b2c3d4-e5f6-4a70-8b91-0c1d2e3f4a50',
+      'title' => 'Vagas',
+      'uri' => 'internal:/painel/moderador/vagas/lista',
+      'weight' => 10,
+    ],
+    [
+      'uuid' => 'a1b2c3d4-e5f6-4a70-8b91-0c1d2e3f4a51',
+      'title' => 'Estudantes',
+      'uri' => 'internal:/painel/moderador/candidatos/lista',
+      'weight' => 20,
+    ],
+    [
+      'uuid' => 'a1b2c3d4-e5f6-4a70-8b91-0c1d2e3f4a52',
+      'title' => 'Empresas',
+      'uri' => 'internal:/painel/moderador/empresas/lista',
+      'weight' => 30,
+    ],
+  ];
+
+  $messages = [];
+  foreach ($links as $link) {
+    $messages[] = _custom_configs_seed_menu_link_content(
+      'moderador',
+      $link['uuid'],
+      $link['title'],
+      $link['uri'],
+      $link['weight'],
+    );
+  }
+  return implode(' ', array_filter($messages));
+}
+
+/**
+ * Seed/alinhavar um menu_link_content (idempotente por UUID ou URI no menu).
+ */
+function _custom_configs_seed_menu_link_content(
+  string $menu_name,
+  string $uuid,
+  string $title,
+  string $uri,
+  int $weight = 0,
+): string {
+  $storage = \Drupal::entityTypeManager()->getStorage('menu_link_content');
+
+  $by_uuid = $storage->loadByProperties(['uuid' => $uuid]);
+  if ($by_uuid) {
+    /** @var \Drupal\menu_link_content\MenuLinkContentInterface $link */
+    $link = reset($by_uuid);
+    $changed = FALSE;
+    if (!$link->isEnabled()) {
+      $link->set('enabled', TRUE);
+      $changed = TRUE;
+    }
+    if ($link->getTitle() !== $title) {
+      $link->set('title', $title);
+      $changed = TRUE;
+    }
+    if (($link->link->uri ?? '') !== $uri) {
+      $link->set('link', ['uri' => $uri]);
+      $changed = TRUE;
+    }
+    if ((int) $link->getWeight() !== $weight) {
+      $link->set('weight', $weight);
+      $changed = TRUE;
+    }
+    if ($link->getMenuName() !== $menu_name) {
+      $link->set('menu_name', $menu_name);
+      $changed = TRUE;
+    }
+    if ($changed) {
+      $link->save();
+      return (string) t('Link @title (@uuid) alinhado.', [
+        '@title' => $title,
+        '@uuid' => $uuid,
+      ]);
+    }
+    return (string) t('Link @title (@uuid) já existe — seed ignorado.', [
+      '@title' => $title,
+      '@uuid' => $uuid,
+    ]);
+  }
+
+  $by_uri = $storage->loadByProperties([
+    'menu_name' => $menu_name,
+    'link__uri' => $uri,
+  ]);
+  if ($by_uri) {
+    /** @var \Drupal\menu_link_content\MenuLinkContentInterface $existing */
+    $existing = reset($by_uri);
+    $existing->set('title', $title);
+    $existing->set('enabled', TRUE);
+    $existing->set('weight', $weight);
+    $existing->save();
+    return (string) t('Link @title existente no menu @menu alinhavado (uuid=@uuid).', [
+      '@title' => $title,
+      '@menu' => $menu_name,
+      '@uuid' => $existing->uuid(),
+    ]);
+  }
+
+  if (!\Drupal::entityTypeManager()->getStorage('menu')->load($menu_name)) {
+    return (string) t('Menu @menu ausente — rode drush cim -y antes do updb.', [
+      '@menu' => $menu_name,
+    ]);
+  }
+
+  $storage->create([
+    'uuid' => $uuid,
+    'menu_name' => $menu_name,
+    'title' => $title,
+    'link' => ['uri' => $uri],
+    'weight' => $weight,
+    'enabled' => TRUE,
+    'expanded' => FALSE,
+  ])->save();
+
+  return (string) t('Link @title criado no menu @menu (@uuid).', [
+    '@title' => $title,
+    '@menu' => $menu_name,
+    '@uuid' => $uuid,
+  ]);
+}
+

@@ -19558,6 +19558,34 @@ function custom_configs_update_11100(): string {
 }
 
 /**
+ * Desativa placement Impact in Numbers em /sobre-nos.
+ *
+ * Deploy destino: cim → updb → cim → cr.
+ */
+function custom_configs_update_11101(): string {
+  return _custom_configs_disable_impact_numbers_quem_somos();
+}
+
+/**
+ * Desativa placement default_impactnumbersquemsomos.
+ */
+function _custom_configs_disable_impact_numbers_quem_somos(): string {
+  /** @var \Drupal\block\BlockInterface|null $block */
+  $block = \Drupal::entityTypeManager()
+    ->getStorage('block')
+    ->load('default_impactnumbersquemsomos');
+  if (!$block) {
+    return (string) t('Placement default_impactnumbersquemsomos ausente.');
+  }
+  if (!$block->status()) {
+    return (string) t('Placement default_impactnumbersquemsomos já desativado.');
+  }
+  $block->setStatus(FALSE);
+  $block->save();
+  return (string) t('Placement default_impactnumbersquemsomos desativado.');
+}
+
+/**
  * Pages canônicas dual-path das landings de estudantes (legado + atual).
  */
 function _custom_configs_estudantes_landing_pages(): string {

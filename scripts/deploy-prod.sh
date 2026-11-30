@@ -416,6 +416,41 @@ do_git() {
   log "OK HEAD=$(git rev-parse --short HEAD)"
 }
 
+# Se o script em disco mudou após o pull, o bash já carregou a versão antiga
+# (funções em memória). Reinicia o processo com a esteira nova — evita cim
+# antes de updb e regressão de config (ex.: WhatsApp).
+maybe_reexec_after_script_update() {
+  local before="$1"
+  local after
+  after="$(sha256sum scripts/deploy-prod.sh 2>/dev/null | awk '{print $1}')"
+  if [[ -z "$before" || -z "$after" || "$before" == "$after" ]]; then
+    return 0
+  fi
+  if [[ "${DEPLOY_SCRIPT_REEXEC:-0}" == "1" ]]; then
+    log "AVISO: scripts/deploy-prod.sh mudou de novo após reexec — seguindo sem novo restart"
+    return 0
+  fi
+  log "scripts/deploy-prod.sh atualizado no pull — reiniciando esteira com a versão nova"
+  export DEPLOY_SCRIPT_REEXEC=1
+  # shellcheck disable=SC2086
+  exec bash scripts/deploy-prod.sh ${DEPLOY_ORIG_ARGS:-}
+}
+
+# Gate 071: não importar config se ignore=* ainda não estiver ativo (protege admin).
+assert_config_ignore_ready_for_cim() {
+  local enabled ignored
+  enabled="$(drush pm:list --status=enabled --filter=config_ignore --format=list 2>/dev/null | tr -d '\r' || true)"
+  if [[ -z "$enabled" ]]; then
+    die "config_ignore não está habilitado — abortando cim para não sobrescrever config de prod. Rode updb (11103) antes."
+  fi
+  ignored="$(drush config:get config_ignore.settings ignored_config_entities --format=string 2>/dev/null | tr -d '\r' || true)"
+  # Aceita listagens que contenham *
+  if ! echo "$ignored" | grep -q '\*'; then
+    die "config_ignore sem ignored=['*'] (atual: ${ignored:-vazio}) — abortando cim. Rode updb 11103 / _custom_configs_ensure_config_ignore_all."
+  fi
+  log "OK config_ignore ativo com ignore=*"
+}
+
 # Garante que o PHP do Apache leia o código gerado pelo Composer (root + umask errado = 500).
 fix_web_readable_vendor() {
   umask 022
@@ -480,11 +515,15 @@ do_drupal_pipeline() {
   log "=== updatedb (antes do cim — prod-owned / config_ignore) ==="
   fix_web_readable_vendor
   drush updatedb -y
+  # Reforço idempotente (schema já aplicado sem ignore, ou 11103 falhou parcialmente).
+  drush php:eval 'module_load_include("install", "custom_configs"); echo _custom_configs_ensure_config_ignore_all();'
+  assert_config_ignore_ready_for_cim
   log "=== Config import (1ª passada; no-op se ignore=*) ==="
   drush config:import -y
   log "=== updatedb (2ª passada; hooks que dependam de allowlist futura) ==="
   fix_web_readable_vendor
   drush updatedb -y
+  assert_config_ignore_ready_for_cim
   log "=== Config import (2ª passada) ==="
   drush config:import -y
   log "=== cache rebuild ==="
@@ -598,6 +637,16 @@ do_rollback() {
 }
 
 do_deploy() {
+  # Atualiza código cedo e reinicia se o próprio script mudou (Actions/SSH com script velho).
+  local script_hash_before=""
+  if [[ "${DEPLOY_SCRIPT_REEXEC:-0}" != "1" ]]; then
+    script_hash_before="$(sha256sum scripts/deploy-prod.sh 2>/dev/null | awk '{print $1}')"
+    scrub_deploy_noise
+    restore_expected_deploy_drift
+    do_git
+    maybe_reexec_after_script_update "$script_hash_before"
+  fi
+
   acquire_lock
   preflight "deploy"
   do_backup
@@ -607,6 +656,7 @@ do_deploy() {
   set +e
   (
     set -euo pipefail
+    # Pull já feito no início (ou reexec); reforça ff-only por segurança.
     do_git
     do_composer
     smoke_http_after_composer
@@ -753,6 +803,10 @@ parse_args() {
 }
 
 main() {
+  # Preserva args para reexec após git pull atualizar este arquivo.
+  DEPLOY_ORIG_ARGS=$(printf '%q ' "$@")
+  export DEPLOY_ORIG_ARGS
+
   parse_args "$@"
 
   if [[ "$MODE" == "self-test" ]]; then

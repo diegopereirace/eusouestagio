@@ -22,6 +22,8 @@ Assim a lista de ignore usada no `cim` é a da config ativa (hook `11103`), não
 
 ## Deploy
 
+O workflow GitHub **puxa `main` antes** de invocar o script (evita bash carregar esteira antiga com `cim` antes de `updb`). O script também se reinicia se `deploy-prod.sh` mudar no pull.
+
 ```bash
 cd /var/www/html
 export SITE_BASE_URL=https://eusouestagio.com.br
@@ -30,6 +32,14 @@ bash scripts/deploy-prod.sh
 ```
 
 Não use `--rollback` só porque um número/bloco “sumiu” no passado — isso restaura **banco** e apaga editorial.
+
+### Se o WhatsApp voltou ao número do sync
+
+O deploy antigo (script em memória antes do pull) pode ter importado `custom_configs.settings` do Git. Depois do fix:
+
+1. Confirme ignore: `drush config:get config_ignore.settings ignored_config_entities`
+2. Salve de novo o número em `/admin/config/system/ese`
+3. Rode `drush cim -y` — o valor **deve permanecer**
 
 ## Verificar após o 1º deploy com 071
 

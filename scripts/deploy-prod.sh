@@ -220,11 +220,30 @@ scrub_deploy_noise() {
   fi
 }
 
+# Remove .git/index.lock órfão (crash de git/deploy anterior). Nunca remove se
+# algum processo ainda mantém o arquivo aberto.
+clear_stale_git_index_lock() {
+  local lock="$DRUPAL_ROOT/.git/index.lock"
+  [[ -e "$lock" ]] || return 0
+
+  if command -v fuser >/dev/null 2>&1 && fuser "$lock" >/dev/null 2>&1; then
+    die "Git index.lock em uso por outro processo ($lock). Finalize o outro git/deploy e tente de novo."
+  fi
+  if command -v lsof >/dev/null 2>&1 && lsof "$lock" >/dev/null 2>&1; then
+    die "Git index.lock em uso por outro processo ($lock). Finalize o outro git/deploy e tente de novo."
+  fi
+
+  log "Removendo .git/index.lock órfão ($lock)"
+  rm -f "$lock" || die "Não foi possível remover $lock"
+}
+
 # Drift operacional esperado após composer install / chmod na VPS.
 # vendor/ é reescrito pela esteira; o bit +x do próprio script não é release.
 # Qualquer outra sujeira continua bloqueando o pré-voo.
 restore_expected_deploy_drift() {
   local vendor_dirty script_dirty
+  clear_stale_git_index_lock
+
   vendor_dirty="$(git status --porcelain -- vendor 2>/dev/null || true)"
   if [[ -n "$vendor_dirty" ]]; then
     log "Restaurando drift operacional em vendor/ (composer/chmod da esteira anterior)..."

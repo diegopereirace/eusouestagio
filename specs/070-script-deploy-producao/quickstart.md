@@ -48,6 +48,22 @@ Logs e dumps: `/var/www/backups/` (`../backups` a partir do Drupal root), permis
 - Exit code 0.
 - `curl -sI https://<host>/` e `/sobre-nos` → **HTTP 200** (redirect sozinho não basta; `/quem-somos` é 301 legado).
 - Log recente em `../backups/deploy_*.log`.
+- `su -s /bin/bash www-data -c 'test -r /var/www/html/vendor/autoload.php && echo OK'` → `OK`.
+
+## Se o site cair em 500 (Permission denied em autoload)
+
+Causa típica: `vendor/` criado como root com umask restritivo. Recuperação imediata:
+
+```bash
+cd /var/www/html
+find vendor -type d -exec chmod a+rx {} +
+find vendor -type f -exec chmod a+r {} +
+chmod a+rx vendor/bin vendor/bin/* vendor/drush/drush/drush 2>/dev/null || true
+php vendor/bin/drush.php cr
+curl -sI https://<host>/ | head -n 5
+```
+
+O script atual já aplica esse gate após Composer e aborta o deploy se o smoke HTTP falhar **antes** de `cim`/`updb`.
 
 ## Referência manual
 

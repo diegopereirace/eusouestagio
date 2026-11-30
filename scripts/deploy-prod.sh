@@ -220,11 +220,6 @@ scrub_deploy_noise() {
   fi
 }
 
-# Descarta só diffs de modo/+x nos bins do Drush (conteúdo = HEAD).
-restore_drush_bin_modes() {
-  git checkout -- vendor/bin vendor/drush/drush/drush 2>/dev/null || true
-}
-
 # Drift operacional esperado após composer install / chmod na VPS.
 # vendor/ é reescrito pela esteira; o bit +x do próprio script não é release.
 # Qualquer outra sujeira continua bloqueando o pré-voo.
@@ -246,11 +241,12 @@ restore_expected_deploy_drift() {
   fi
 }
 
-# Limpa drift pós-composer para o próximo pré-voo não falhar.
+# Pós-esteira: NÃO faz git checkout de vendor/ (isso remove +x dos bins e pode
+# reintroduzir 500). Drift de vendor fica para o próximo pré-voo auto-restaurar.
+# Sempre reafirma permissões legíveis pelo Apache.
 cleanup_after_pipeline() {
-  restore_drush_bin_modes
-  restore_expected_deploy_drift
   scrub_deploy_noise
+  fix_web_readable_vendor
 }
 
 preflight() {
@@ -274,15 +270,22 @@ preflight() {
 
   scrub_deploy_noise
   restore_expected_deploy_drift
+  # git checkout de vendor/ no passo acima remove +x dos bins — reaplicar já no pré-voo.
+  fix_web_readable_vendor
 
   local dirty
   dirty="$(git status --porcelain)"
   if [[ -n "$dirty" ]]; then
-    log "Working tree sujo (fora do drift operacional esperado):"
-    echo "$dirty"
-    die "Working tree deve estar limpo antes de ${context} (apenas vendor/ e scripts/deploy-prod.sh são auto-restaurados)"
+    # Aceita sujeira exclusivamente sob vendor/ (ex.: modo +x pós-fix de permissões).
+    if echo "$dirty" | grep -qv ' vendor/'; then
+      log "Working tree sujo (fora do drift operacional esperado):"
+      echo "$dirty"
+      die "Working tree deve estar limpo antes de ${context} (apenas vendor/ e scripts/deploy-prod.sh são auto-restaurados)"
+    fi
+    log "OK working tree só com drift de modo em vendor/ (aceitável pós-fix de permissões)"
+  else
+    log "OK git working tree limpo"
   fi
-  log "OK git working tree limpo"
 
   check_config_sync_directory
 
@@ -294,6 +297,16 @@ preflight() {
   log "OK Drush invocável"
 
   resolve_site_base_url
+
+  # Baseline: site deve estar no ar antes de mutar (senão o operador corrige primeiro).
+  if [[ "$context" == "deploy" || "$context" == "rollback" ]]; then
+    local baseline
+    baseline="$(curl -sI -o /dev/null -w '%{http_code}' --max-time 15 "${SITE_BASE_URL%/}/" || echo "000")"
+    if [[ "$baseline" != "200" ]]; then
+      die "Site já responde $baseline em ${SITE_BASE_URL%/}/ — recuse deploy/rollback até restaurar HTTP 200"
+    fi
+    log "OK baseline HTTP 200 ${SITE_BASE_URL%/}/"
+  fi
 
   log "Pré-voo OK"
 }
@@ -380,23 +393,48 @@ do_git() {
 
 # Garante que o PHP do Apache leia o código gerado pelo Composer (root + umask errado = 500).
 fix_web_readable_vendor() {
+  umask 022
   # Arquivos: r-- para group/other; dirs: r-x. Não altera ownership (root ok se world-readable).
   find vendor -type d -exec chmod a+rx {} + 2>/dev/null || true
   find vendor -type f -exec chmod a+r {} + 2>/dev/null || true
-  chmod +x vendor/bin/* vendor/drush/drush/drush 2>/dev/null || true
-  if [[ ! -r vendor/autoload.php ]]; then
-    die "vendor/autoload.php ilegível após composer — Apache retornará 500"
-  fi
-  # Simula leitura pelo usuário do Apache quando disponível.
+  # updatedb spawna vendor/bin/drush → …/drush/drush → drush.php (precisa +x).
+  chmod a+rx vendor/bin vendor/bin/* 2>/dev/null || true
+  chmod a+rx vendor/drush/drush/drush 2>/dev/null || true
+
+  [[ -f vendor/autoload.php ]] || die "vendor/autoload.php ausente"
+  [[ -r vendor/autoload.php ]] || die "vendor/autoload.php ilegível (root) — Apache retornará 500"
+  [[ -x vendor/bin/drush.php ]] || die "vendor/bin/drush.php sem +x — updatedb falhará (exit 126)"
+  [[ -x vendor/bin/drush ]] || die "vendor/bin/drush sem +x — updatedb falhará (exit 126)"
+
+  # Gate duro: www-data precisa ler o autoload (causa real do HTTP 500 em produção).
   if id www-data >/dev/null 2>&1; then
-    if ! su -s /bin/bash www-data -c 'test -r /var/www/html/vendor/autoload.php' 2>/dev/null; then
-      # Path pode diferir se DRUPAL_ROOT override; testa relativo ao CWD.
-      if ! su -s /bin/bash www-data -c "test -r '$DRUPAL_ROOT/vendor/autoload.php'" 2>/dev/null; then
-        log "AVISO: www-data pode não ler vendor/autoload.php — confira permissões/ACL"
-      fi
+    if ! su -s /bin/bash www-data -c "test -r '${DRUPAL_ROOT}/vendor/autoload.php'" 2>/dev/null; then
+      die "www-data não lê ${DRUPAL_ROOT}/vendor/autoload.php — corrigindo permissões falhou; abortando para não deixar o site em 500"
     fi
+    log "OK www-data lê vendor/autoload.php"
+  else
+    log "AVISO: usuário www-data inexistente — pulando gate de leitura Apache"
   fi
   log "OK vendor/ legível pelo web server"
+}
+
+# Smoke HTTP após Composer (antes de cim/updb): falha cedo se o front já quebrou.
+smoke_http_after_composer() {
+  log "=== Smoke HTTP pós-composer ==="
+  if [[ -z "$SITE_BASE_URL" ]]; then
+    resolve_site_base_url
+  fi
+  local code
+  code="$(curl -sI -o /dev/null -w '%{http_code}' --max-time 15 "${SITE_BASE_URL%/}/" || echo "000")"
+  if [[ "$code" != "200" ]]; then
+    log "Smoke falhou ($code) — reaplicando permissões de vendor/ e retentando..."
+    fix_web_readable_vendor
+    code="$(curl -sI -o /dev/null -w '%{http_code}' --max-time 15 "${SITE_BASE_URL%/}/" || echo "000")"
+  fi
+  if [[ "$code" != "200" ]]; then
+    die "Smoke HTTP pós-composer: ${SITE_BASE_URL%/}/ → $code (exigido 200). Abortando antes de cim/updb."
+  fi
+  log "OK smoke HTTP $code ${SITE_BASE_URL%/}/"
 }
 
 do_composer() {
@@ -407,7 +445,6 @@ do_composer() {
   # Garante umask legível mesmo se o shell do operador tiver umask restritivo.
   umask 022
   composer install --no-dev --optimize-autoloader --no-interaction
-  # updatedb spawna vendor/bin/drush → …/drush/drush → drush.php; bits +x vêm 100644 no git.
   fix_web_readable_vendor
   log "OK composer install"
 }
@@ -416,11 +453,15 @@ do_drupal_pipeline() {
   log "=== Config import (1ª passada) ==="
   drush config:import -y
   log "=== updatedb ==="
+  # Garante +x nos wrappers que o updatedb reapawna (evita exit 126).
+  fix_web_readable_vendor
   drush updatedb -y
   log "=== Config import (2ª passada) ==="
   drush config:import -y
   log "=== cache rebuild ==="
   drush cache:rebuild
+  # Reafirma permissões após hooks que possam tocar vendor/ indirectly.
+  fix_web_readable_vendor
   log "OK pipeline Drupal"
 }
 
@@ -460,12 +501,13 @@ Plano da esteira (não executado no dry-run):
   1. Backup gzip → $BACKUPS_DIR/backup_eu_sou_estagio_<ts>.sql.gz (chmod 600)
   2. Gravar estado → $STATE_FILE (parse seguro; chmod 600)
   3. git fetch + checkout main + pull --ff-only origin main
-  4. composer install --no-dev --optimize-autoloader
-  5. drush config:import -y
-  6. drush updatedb -y
-  7. drush config:import -y
-  8. drush cache:rebuild
-  9. Verificar HTTP 200 em / e /sobre-nos (SITE_BASE_URL=$SITE_BASE_URL)
+  4. composer install --no-dev --optimize-autoloader + permissões vendor/ (www-data)
+  5. Smoke HTTP 200 em / (abort se 500 — evita cim/updb com site quebrado)
+  6. drush config:import -y
+  7. drush updatedb -y
+  8. drush config:import -y
+  9. drush cache:rebuild + reafirma permissões vendor/
+ 10. Verificar HTTP 200 em / e /sobre-nos (SITE_BASE_URL=$SITE_BASE_URL)
 EOF
 }
 
@@ -495,17 +537,20 @@ do_rollback() {
     log "Revertendo código → $ROLLBACK_HASH"
     git reset --hard "$ROLLBACK_HASH"
     do_composer
+    smoke_http_after_composer
 
     log "Restaurando banco ← $BACKUP_FILE"
     gunzip -c "$BACKUP_FILE" | drush sql-cli
 
     log "cache rebuild"
     drush cache:rebuild
+    fix_web_readable_vendor
     do_verify
     log "Rollback concluído"
   )
   local rc=$?
   set -e
+  fix_web_readable_vendor || true
   if [[ $rc -ne 0 ]]; then
     log "Rollback falhou (exit $rc)"
     exit 3
@@ -524,14 +569,16 @@ do_deploy() {
     set -euo pipefail
     do_git
     do_composer
+    smoke_http_after_composer
     do_drupal_pipeline
     do_verify
   )
   local rc=$?
   set -e
+  # Sempre tenta deixar o front legível, mesmo em falha (mitiga 500 residual).
+  fix_web_readable_vendor || true
   if [[ $rc -ne 0 ]]; then
-    # Evita que chmod/+x e leftovers do composer sujem o próximo pré-voo.
-    cleanup_after_pipeline
+    scrub_deploy_noise || true
     print_rollback_hint
     exit 1
   fi

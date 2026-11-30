@@ -45,17 +45,19 @@ Permissões: diretório `0700`; dump, state e log `0600` (`umask 077` **só** ne
 ## Sequência (modo deploy)
 
 1. Adquirir lock (`flock`)  
-2. Preflight (root; auto-restaura drift de `vendor/` + `scripts/deploy-prod.sh`; demais paths devem estar limpos; settings sync dir; bins; **SITE_BASE_URL**)  
+2. Preflight (root; auto-restaura drift de `vendor/` + `scripts/deploy-prod.sh`; `fix_web_readable_vendor`; baseline HTTP 200; sync dir; bins; **SITE_BASE_URL**)  
 3. Backup + verificar gzip + `chmod 600`  
 4. Gravar estado (hash HEAD atual + dump)  
 5. `git fetch` → `checkout main` → `pull --ff-only origin main`  
-6. `composer install --no-dev --optimize-autoloader`  
-7. `drush config:import -y`  
-8. `drush updatedb -y`  
-9. `drush config:import -y`  
-10. `drush cache:rebuild`  
-11. Verificar **HTTP 200** (somente) em `/` e `/sobre-nos` — sem skip se URI ausente; redirects **não** contam como sucesso  
-12. Liberar lock  
+6. `composer install --no-dev --optimize-autoloader` + `fix_web_readable_vendor` (gate `www-data` lê `autoload.php`)  
+7. Smoke HTTP 200 em `/` (retry 1× com re-fix de permissões; abort antes de cim/updb se falhar)  
+8. `drush config:import -y`  
+9. `drush updatedb -y` (com `+x` garantido em `vendor/bin/drush*`)  
+10. `drush config:import -y`  
+11. `drush cache:rebuild` + re-fix de permissões  
+12. Verificar **HTTP 200** (somente) em `/` e `/sobre-nos` — sem skip se URI ausente; redirects **não** contam como sucesso  
+13. Cleanup: scrub de ruído + `fix_web_readable_vendor` (**sem** `git checkout vendor/`, para não remover `+x`)  
+14. Liberar lock  
 
 Falha em qualquer passo após o estado gravado ⇒ imprimir instrução `./scripts/deploy-prod.sh --rollback` e exit ≠ 0.
 

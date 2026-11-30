@@ -53,7 +53,8 @@
 - **FR-009**: Drupal: `config:import -y` → `updatedb -y` → `config:import -y` → `cache:rebuild`.
 - **FR-010**: Cada passo exige exit 0; falha ⇒ parar, imprimir hash/dump e instrução de `--rollback`; não reexecutar `updb` em loop.
 - **FR-011**: Verificação mínima: **somente** HTTP 200 em `/` e `/sobre-nos` (sem skip; 301/302 não bastam; `/quem-somos` é legado e responde 301). Base URL via Drush ou `SITE_BASE_URL` (HTTPS); URI ausente/`http://default` ⇒ abort.
-- **FR-012**: `--rollback` roda preflight, lê o estado com parse seguro, exige confirmação (ou `--yes`) e restaura código + banco + cache.
+- **FR-012**: `--rollback` roda preflight, lê o estado com parse seguro, exige confirmação explícita `RESTAURAR-BANCO` (ou `--yes`) e restaura código + banco + cache. Aviso obrigatório de perda de dados pós-backup. O modo `deploy` **nunca** restaura banco.
+- **FR-018**: `config:import` no deploy sobrescreve config ativa com `config/sync` (ex.: status de blocos). Conteúdo editorial em entidades não é revertido pelo deploy normal; alterações de config só no admin de produção sem `cex` serão perdidas no próximo `cim`.
 - **FR-013**: `--dry-run` não muta sistema.
 - **FR-014**: Log em `../backups/deploy_<timestamp>.log` além do stdout; artefatos sensíveis com `umask 077` / `chmod 600` (dir backups `700`). `umask 077` **não** se aplica a `vendor/`/código web — após Composer, arquivos devem ser legíveis pelo usuário do Apache.
 - **FR-017**: Após Composer, smoke HTTP 200 na home antes de `cim`/`updb`; se falhar, re-fix de permissões + 1 retry; ainda falhando ⇒ abort (sem mutar config/banco). Em falha ou sucesso, `fix_web_readable_vendor` deve deixar `www-data` lendo `autoload.php` e `vendor/bin/drush*` com `+x`.

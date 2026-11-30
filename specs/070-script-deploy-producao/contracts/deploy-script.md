@@ -8,12 +8,14 @@
 
 ```bash
 cd /var/www/html
-./scripts/deploy-prod.sh              # esteira completa
+./scripts/deploy-prod.sh              # esteira completa (NÃO restaura banco)
 ./scripts/deploy-prod.sh --dry-run    # pré-voo apenas
-./scripts/deploy-prod.sh --rollback   # restaura último estado
+./scripts/deploy-prod.sh --rollback   # DESTRUTIVO: código + banco do dump
 ./scripts/deploy-prod.sh --rollback --yes
 ./scripts/deploy-prod.sh --self-test  # testes locais (parse/flags; sem VPS)
 ```
+
+**Banco:** o modo `deploy` apenas executa `drush sql-dump` (backup). Restore via `gunzip | drush sql-cli` existe **somente** em `--rollback`. Confirmação interativa do rollback exige a frase `RESTAURAR-BANCO` (ou `--yes`).
 
 Variáveis opcionais:
 

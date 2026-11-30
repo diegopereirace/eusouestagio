@@ -40,8 +40,10 @@ Uso: ./scripts/deploy-prod.sh [--dry-run | --rollback] [--yes]
      ./scripts/deploy-prod.sh --self-test
 
   (sem flags)   Esteira completa: backup → git → composer → cim → updb → cim → cr → verify
+                NÃO restaura banco. Backup só é gravado (portão de segurança).
   --dry-run     Só pré-voo; não altera código/banco
-  --rollback    Restaura código+banco do último deploy (deploy-last-state.env)
+  --rollback    DESTRUTIVO: restaura código+banco do backup do último deploy
+                (perde alterações do cliente feitas após o dump). Só sob decisão explícita.
   --yes         Confirma rollback sem prompt interativo
   --self-test   Testes locais de parse/flags/estado (sem Drupal/VPS)
 
@@ -77,7 +79,11 @@ print_rollback_hint() {
   log "Deploy interrompido. Estado gravado (se existir):"
   log "  Hash:   ${ROLLBACK_HASH:-'(não definido)'}"
   log "  Backup: ${BACKUP_FILE:-'(não definido)'}"
-  log "Para reverter explicitamente:"
+  log "ATENÇÃO: o deploy NORMAL NÃO restaura banco. Só --rollback faz isso."
+  log "ATENÇÃO: --rollback APAGA no banco tudo que o cliente alterou DEPOIS do backup"
+  log "  (conteúdo, configs no admin, usuários, etc.). Use só se o site estiver irrecuperável."
+  log "Antes de rollback: tente permissões de vendor/, drush cr, logs Apache."
+  log "Rollback explícito (destrutivo):"
   log "  ./scripts/deploy-prod.sh --rollback"
   log "---"
 }
@@ -518,30 +524,39 @@ print_plan() {
   cat <<EOF
 Plano da esteira (não executado no dry-run):
   1. Backup gzip → $BACKUPS_DIR/backup_eu_sou_estagio_<ts>.sql.gz (chmod 600)
+     ↑ só GRAVA dump — NÃO restaura banco neste modo
   2. Gravar estado → $STATE_FILE (parse seguro; chmod 600)
   3. git fetch + checkout main + pull --ff-only origin main
   4. composer install --no-dev --optimize-autoloader + permissões vendor/ (www-data)
   5. Smoke HTTP 200 em / (abort se 500 — evita cim/updb com site quebrado)
   6. drush config:import -y
+     ↑ sobrescreve CONFIG ativa com config/sync (blocos/views/fields versionados)
+     ↑ NÃO apaga nós/usuários/conteúdo editorial do banco
   7. drush updatedb -y
   8. drush config:import -y
   9. drush cache:rebuild + reafirma permissões vendor/
  10. Verificar HTTP 200 em / e /sobre-nos (SITE_BASE_URL=$SITE_BASE_URL)
+
+  Restore de banco SOMENTE com: ./scripts/deploy-prod.sh --rollback (destrutivo)
 EOF
 }
 
 confirm_rollback() {
+  log "=== AVISO DE PERDA DE DADOS ==="
+  log "Rollback vai: git reset --hard + composer + RESTAURAR O BANCO do dump."
+  log "Tudo que o cliente/editorial mudou no admin DEPOIS de ${BACKUP_FILE} será perdido."
+  log "O deploy normal (sem --rollback) NUNCA restaura banco — só importa config/sync (cim)."
   if [[ "$ASSUME_YES" -eq 1 ]]; then
-    log "Confirmação --yes: seguindo com rollback"
+    log "Confirmação --yes: seguindo com rollback DESTRUTIVO"
     return 0
   fi
   if [[ ! -t 0 ]]; then
     die "Rollback exige TTY ou --yes"
   fi
-  echo -n "Confirma rollback para ${ROLLBACK_HASH} com backup ${BACKUP_FILE}? Digite yes: "
+  echo -n "Confirma PERDA de dados pós-backup e restore de ${BACKUP_FILE}? Digite exactly RESTAURAR-BANCO: "
   local answer
   read -r answer
-  [[ "$answer" == "yes" ]] || die "Rollback cancelado"
+  [[ "$answer" == "RESTAURAR-BANCO" ]] || die "Rollback cancelado (confirmação não confere)"
 }
 
 do_rollback() {

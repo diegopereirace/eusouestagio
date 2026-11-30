@@ -32,5 +32,12 @@ jobs:
             cd /var/www/html
             export SITE_BASE_URL=https://eusouestagio.com.br
             export COMPOSER_ALLOW_SUPERUSER=1
-            # bash evita chmod local (suja o git: script ainda 100644 em clones antigos)
+            # Pull ANTES de invocar o script: senão o bash carrega a esteira antiga
+            # (cim antes de updb) e sobrescreve config de prod antes do config_ignore.
+            git fetch origin
+            git checkout main
+            git pull --ff-only origin main
+            # Restaura drift de vendor para o pré-voo do script não abortar.
+            git checkout -- vendor/ 2>/dev/null || true
+            git clean -fd -- vendor/ >/dev/null 2>&1 || true
             bash scripts/deploy-prod.sh

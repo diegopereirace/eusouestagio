@@ -43,15 +43,15 @@ cd /var/www/html
 # ./scripts/deploy-prod.sh --rollback
 ```
 
-## Banco e config do cliente
+## Banco e config do cliente (071)
 
-| Ação | Banco (nós, users, pedidos) | Config no admin (blocos, views…) |
-|------|-----------------------------|----------------------------------|
-| `deploy` (sem flags) | **Preservado** (só dump de segurança) | **Sobrescrita** pelo `config/sync` via `cim` |
+| Ação | Banco (nós, users…) | Config no admin (blocos, WhatsApp, views…) |
+|------|---------------------|--------------------------------------------|
+| `deploy` (sem flags) | **Preservado** (só dump) | **Preservada** (`config_ignore=*`; `cim` não reverte) |
 | `--dry-run` | Intocado | Intocado |
 | `--rollback` | **Restaurado** ao dump (perda pós-backup) | Volta ao estado do dump |
 
-Por isso: alterações estruturais feitas só no admin de produção **devem** estar em `config/sync` (via `drush cex` na origem) antes do próximo deploy — senão o `cim` as reverte. Ex.: desligar um bloco → `status: false` no YAML versionado + hook, não só clique em produção.
+Feature nova em prod = `hook_update_N` (não depender do `cim`). Detalhe: [specs/071-config-prod-owned/quickstart.md](../071-config-prod-owned/quickstart.md).
 
 Logs e dumps: `/var/www/backups/` (`../backups` a partir do Drupal root), permissões `700`/`600`.
 

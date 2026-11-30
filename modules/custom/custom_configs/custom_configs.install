@@ -3788,10 +3788,11 @@ function _custom_configs_seed_quem_somos_impact_numbers(): string {
 }
 
 /**
- * Garante placement default_impactnumbersquemsomos em content_full /sobre-nos.
+ * Garante placement default_impactnumbersquemsomos (desabilitado).
  *
- * Produto (2026-11): placement permanece DESABILITADO. Nunca reativa status.
- * Visibilidade alinhada a config/sync (/quem-somos + /sobre-nos).
+ * Produto / 071: se o placement já existe desabilitado em prod, NÃO regrava
+ * region/weight/visibility (preserva estado operacional). Só cria se ausente;
+ * só desliga se ainda estiver ativo. Nunca reativa.
  */
 function _custom_configs_ensure_impact_numbers_placement(): string {
   $block_id = 'default_impactnumbersquemsomos';
@@ -3829,49 +3830,14 @@ function _custom_configs_ensure_impact_numbers_placement(): string {
     return (string) t('Placement default_impactnumbersquemsomos criado DESABILITADO.');
   }
 
-  $changed = FALSE;
-  if ($block->getRegion() !== 'content_full') {
-    $block->setRegion('content_full');
-    $changed = TRUE;
-  }
-  if ((int) $block->getWeight() !== 11) {
-    $block->setWeight(11);
-    $changed = TRUE;
-  }
-  // Nunca reativar: produto manteve a faixa oculta (config sync status: false).
-  if ($block->status()) {
-    $block->setStatus(FALSE);
-    $changed = TRUE;
-  }
-  $settings = $block->get('settings') ?: [];
-  if (($settings['label_display'] ?? NULL) !== '0') {
-    $settings['label_display'] = '0';
-    $block->set('settings', $settings);
-    $changed = TRUE;
-  }
-  $visibility = $block->getVisibility();
-  $pages = (string) ($visibility['request_path']['pages'] ?? '');
-  $normalize_pages = static function (string $raw): string {
-    $parts = preg_split('/\R/', $raw) ?: [];
-    $parts = array_values(array_filter(array_map('trim', $parts), static fn($p) => $p !== ''));
-    sort($parts);
-    return implode("\n", $parts);
-  };
-  if ($normalize_pages($pages) !== $normalize_pages($expected_pages)) {
-    $block->setVisibilityConfig('request_path', [
-      'id' => 'request_path',
-      'negate' => FALSE,
-      'pages' => $expected_pages,
-    ]);
-    $changed = TRUE;
+  // Já desligado em prod: no-op sem save (071 — não mexer no que o admin definiu).
+  if (!$block->status()) {
+    return (string) t('Placement default_impactnumbersquemsomos já desativado — preservado.');
   }
 
-  if ($changed) {
-    $block->save();
-    return (string) t('Placement default_impactnumbersquemsomos atualizado (mantido desabilitado).');
-  }
-
-  return (string) t('Placement default_impactnumbersquemsomos já ok (desabilitado).');
+  $block->setStatus(FALSE);
+  $block->save();
+  return (string) t('Placement default_impactnumbersquemsomos desativado (estava ativo).');
 }
 
 /**
@@ -19580,13 +19546,67 @@ function custom_configs_update_11101(): string {
 }
 
 /**
- * Reforça Impact in Numbers desabilitado (ensure não pode mais reativar).
- *
- * Corrige regressão: _custom_configs_ensure_impact_numbers_placement() antigo
- * forçava status TRUE e podia religar o bloco após disable manual/cim.
+ * Reforça Impact in Numbers desabilitado sem regravar placement já off.
  */
 function custom_configs_update_11102(): string {
   return _custom_configs_ensure_impact_numbers_placement();
+}
+
+/**
+ * Feature 071: config_ignore com '*' — prod active config não é sobrescrita no cim.
+ *
+ * Deve rodar ANTES do config:import na esteira (deploy-prod.sh: updb → cim).
+ * Allowlist de exceções: vazia.
+ */
+function custom_configs_update_11103(): string {
+  return _custom_configs_ensure_config_ignore_all();
+}
+
+/**
+ * Instala config_ignore e define ignored_config_entities = ['*'] (idempotente).
+ */
+function _custom_configs_ensure_config_ignore_all(): string {
+  $messages = [];
+
+  $module_handler = \Drupal::moduleHandler();
+  if (!$module_handler->moduleExists('config_ignore')) {
+    if (!\Drupal::service('extension.list.module')->exists('config_ignore')) {
+      return (string) t('Módulo config_ignore ausente no código — rode composer require drupal/config_ignore.');
+    }
+    \Drupal::service('module_installer')->install(['config_ignore'], TRUE);
+    $messages[] = (string) t('Módulo config_ignore instalado.');
+  }
+  else {
+    $messages[] = (string) t('Módulo config_ignore já habilitado.');
+  }
+
+  $config = \Drupal::configFactory()->getEditable('config_ignore.settings');
+  $mode = (string) $config->get('mode');
+  $ignored = $config->get('ignored_config_entities');
+  if (!is_array($ignored)) {
+    $ignored = [];
+  }
+  $ignored = array_values(array_unique(array_map('strval', $ignored)));
+
+  $changed = FALSE;
+  if ($mode !== 'simple') {
+    $config->set('mode', 'simple');
+    $changed = TRUE;
+  }
+  if ($ignored !== ['*']) {
+    $config->set('ignored_config_entities', ['*']);
+    $changed = TRUE;
+  }
+
+  if ($changed) {
+    $config->save();
+    $messages[] = (string) t("config_ignore.settings: mode=simple, ignored=['*'].");
+  }
+  else {
+    $messages[] = (string) t('config_ignore.settings já ignora todas as configs (*).');
+  }
+
+  return implode(' ', $messages);
 }
 
 /**

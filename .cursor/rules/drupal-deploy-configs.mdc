@@ -12,8 +12,16 @@ Ao alterar estrutura (fields, block types, paragraphs, views, displays, placemen
 - **Todas** as alterações que impactem o banco de dados — novos blocos, tipos de conteúdo, campos, views, displays, ou instâncias/placements de blocos em regiões — **DEVEM OBRIGATORIAMENTE** ser feitas de forma automatizada para produção.
 - **Nunca espere o usuário pedir.** Sempre entregue, na mesma feature:
   1. `hook_update_N` idempotente (Entity API / config API) em `custom_configs.install` para popular/garantir dados e estrutura no destino;
-  2. instrução (e execução no ambiente de origem) de `drush cex` para exportar as configurações estruturais a `config/sync`.
-- Zero passos manuais no admin de produção para ativar a feature.
+  2. instrução (e execução no ambiente de origem) de `drush cex` para exportar as configurações estruturais a `config/sync` (documentação / bootstrap — ver prod-owned abaixo).
+- Zero passos manuais no admin de produção para **ativar** a feature (o cliente pode editar depois; isso não deve ser revertido pelo deploy).
+
+## Prod-owned (feature 071 — não negociável em destino)
+
+- Em **produção**, `config_ignore` com `ignored_config_entities: ['*']` faz o `drush config:import` **não** sobrescrever config ativa editada no admin (WhatsApp, blocos, views, settings, etc.).
+- **Fonte operacional em prod** = active config / admin. `config/sync` no Git = documentação + bootstrap de ambiente novo.
+- Feature nova sobe em prod **só** via `hook_update_N` (Entity API / `module_installer`). YAML sozinho **não** chega a prod após o ignore.
+- Esteira destino (`scripts/deploy-prod.sh`): `updb` **antes** do `cim` (para ativar ignore) → `cim` → `updb` → `cim` → `cr`.
+- Allowlist de exceções ao ignore: **vazia** por padrão; qualquer “Git deve ganhar sempre” exige spec explícita.
 
 ## Pré-requisito permanente (produção)
 
@@ -23,10 +31,11 @@ Ao alterar estrutura (fields, block types, paragraphs, views, displays, placemen
 
 ## Configuração estrutural (obrigatório)
 
-- Toda alteração estrutural (novos fields, block types, paragraph types, views, form/view displays, block placements) DEVE ser acompanhada de exportação com `drush cex` para `config/sync` e versionada no Git.
-- Em ambiente de destino (receita normativa validada): `git pull` → `drush cim -y` → `drush updb -y` → `drush cim -y` → `drush cr` (`cim` **antes** de `updb`; **2ª passada de `cim`** após `updb` para placements/displays que dependem de UUIDs seedados pelos hooks).
-- **Exceção — remoção de content type com nós legados** (ex.: `custom_configs_update_11028` / tipo `para_empresas`): `updb` **antes** do `cim` que apaga o tipo do sync; senão o import falha com conteúdo ainda no bundle. Detalhe: `specs/016-deploy-producao-layout/contracts/deploy-runbook.md` e quickstart da feature.
-- Não edite YAMLs de `config/sync` “na mão” para inventar config nova: altere via admin/API e exporte.
+- Toda alteração estrutural (novos fields, block types, paragraph types, views, form/view displays, block placements) DEVE ser acompanhada de `hook_update_N` + exportação com `drush cex` para `config/sync` (histórico/bootstrap) e versionada no Git.
+- Em **produção** (receita 071 + script): `git pull` → `composer` → **`drush updb -y` → `drush cim -y` → `drush updb -y` → `drush cim -y` → `drush cr`** (preferir `bash scripts/deploy-prod.sh`). Com `config_ignore=*`, o `cim` é no-op sobre active; o `updb` aplica a feature.
+- Bootstrap / ambiente zero (ainda sem ignore): pode usar `cim` clássico uma vez; depois o hook `11103` instala ignore `*`.
+- **Exceção histórica — remoção de content type com nós legados** (`11028`): ver runbook 016.
+- Não edite YAMLs de `config/sync` “na mão” para inventar config nova: altere via admin/API e exporte na origem.
 
 ## Seeds e instâncias de conteúdo (obrigatório)
 

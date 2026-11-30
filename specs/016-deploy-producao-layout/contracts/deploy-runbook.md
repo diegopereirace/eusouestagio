@@ -16,11 +16,11 @@ Para deploys rotineiros, preferir o script versionado:
 cd /var/www/html
 ./scripts/deploy-prod.sh --dry-run   # pré-voo
 ./scripts/deploy-prod.sh             # esteira completa
-./scripts/deploy-prod.sh --rollback  # só sob decisão explícita
+./scripts/deploy-prod.sh --rollback  # só sob decisão explícita (destrutivo)
 ```
 
 Contrato CLI: [`specs/070-script-deploy-producao/contracts/deploy-script.md`](../../070-script-deploy-producao/contracts/deploy-script.md).  
-Diferença consciente vs. este runbook histórico: o script faz `git pull --ff-only origin main` (sem merge de `dev` no servidor). A sequência manual abaixo permanece como referência e fallback.
+Diferença consciente vs. este runbook histórico: o script faz `git pull --ff-only origin main` (sem merge de `dev` no servidor). A partir da **071**, a esteira usa `updb` **antes** do `cim` e `config_ignore=*` — o import **não** sobrescreve config ativa de prod; features sobem via hooks. A sequência manual abaixo permanece como referência histórica (cim-first) e fallback só para bootstrap.
 
 ## Pré-condições (inputs obrigatórios)
 

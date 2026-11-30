@@ -39,8 +39,8 @@ usage() {
 Uso: ./scripts/deploy-prod.sh [--dry-run | --rollback] [--yes]
      ./scripts/deploy-prod.sh --self-test
 
-  (sem flags)   Esteira completa: backup → git → composer → cim → updb → cim → cr → verify
-                NÃO restaura banco. Backup só é gravado (portão de segurança).
+  (sem flags)   Esteira: backup → git → composer → updb → cim → updb → cim → cr → verify
+                NÃO restaura banco. cim não sobrescreve admin (config_ignore *).
   --dry-run     Só pré-voo; não altera código/banco
   --rollback    DESTRUTIVO: restaura código+banco do backup do último deploy
                 (perde alterações do cliente feitas após o dump). Só sob decisão explícita.
@@ -475,17 +475,20 @@ do_composer() {
 }
 
 do_drupal_pipeline() {
-  log "=== Config import (1ª passada) ==="
+  # Feature 071: updb ANTES do cim para ativar config_ignore('*').
+  # Assim o import não sobrescreve config ativa editada no admin de prod.
+  log "=== updatedb (antes do cim — prod-owned / config_ignore) ==="
+  fix_web_readable_vendor
+  drush updatedb -y
+  log "=== Config import (1ª passada; no-op se ignore=*) ==="
   drush config:import -y
-  log "=== updatedb ==="
-  # Garante +x nos wrappers que o updatedb reapawna (evita exit 126).
+  log "=== updatedb (2ª passada; hooks que dependam de allowlist futura) ==="
   fix_web_readable_vendor
   drush updatedb -y
   log "=== Config import (2ª passada) ==="
   drush config:import -y
   log "=== cache rebuild ==="
   drush cache:rebuild
-  # Reafirma permissões após hooks que possam tocar vendor/ indirectly.
   fix_web_readable_vendor
   log "OK pipeline Drupal"
 }
@@ -529,14 +532,17 @@ Plano da esteira (não executado no dry-run):
   3. git fetch + checkout main + pull --ff-only origin main
   4. composer install --no-dev --optimize-autoloader + permissões vendor/ (www-data)
   5. Smoke HTTP 200 em / (abort se 500 — evita cim/updb com site quebrado)
-  6. drush config:import -y
-     ↑ sobrescreve CONFIG ativa com config/sync (blocos/views/fields versionados)
+  6. drush updatedb -y
+     ↑ ativa config_ignore('*') e hooks one-shot (071: prod-owned)
+  7. drush config:import -y
+     ↑ com ignore=* NÃO sobrescreve config ativa do admin
      ↑ NÃO apaga nós/usuários/conteúdo editorial do banco
-  7. drush updatedb -y
-  8. drush config:import -y
-  9. drush cache:rebuild + reafirma permissões vendor/
- 10. Verificar HTTP 200 em / e /sobre-nos (SITE_BASE_URL=$SITE_BASE_URL)
+  8. drush updatedb -y (2ª)
+  9. drush config:import -y (2ª)
+ 10. drush cache:rebuild + reafirma permissões vendor/
+ 11. Verificar HTTP 200 em / e /sobre-nos (SITE_BASE_URL=$SITE_BASE_URL)
 
+  Estrutura nova em prod = hook_update_N (não depender do cim).
   Restore de banco SOMENTE com: ./scripts/deploy-prod.sh --rollback (destrutivo)
 EOF
 }

@@ -516,7 +516,7 @@ do_drupal_pipeline() {
   fix_web_readable_vendor
   drush updatedb -y
   # Reforço idempotente (schema já aplicado sem ignore, ou 11103 falhou parcialmente).
-  drush php:eval 'module_load_include("install", "custom_configs"); echo _custom_configs_ensure_config_ignore_all();'
+  drush php:eval '\Drupal::moduleHandler()->loadInclude("custom_configs", "install"); echo _custom_configs_ensure_config_ignore_all();'
   assert_config_ignore_ready_for_cim
   log "=== Config import (1ª passada; no-op se ignore=*) ==="
   drush config:import -y

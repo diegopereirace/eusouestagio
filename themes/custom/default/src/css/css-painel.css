@@ -164,6 +164,7 @@ body.path-painel {
   flex-wrap: wrap;
   gap: 1rem 1.25rem;
   align-items: flex-end;
+  margin-bottom: 1.25rem;
 }
 
 #page-wrapper.is-painel-page .view-id-user-admin-people .views-exposed-form .form-item,
@@ -177,8 +178,20 @@ body.path-painel {
 #page-wrapper.is-painel-page .view-id-user-admin-people .views-exposed-form .form-item-status,
 #page-wrapper.is-painel-page #views-exposed-form-user-admin-people-page-1 .form-item-user,
 #page-wrapper.is-painel-page #views-exposed-form-user-admin-people-page-1 .form-item-status {
-  flex: 1 1 240px;
-  min-width: 220px;
+  flex: 1 1 220px;
+  min-width: 200px;
+  max-width: 320px;
+}
+
+/* Papel / permissão: não esticar a linha inteira */
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-exposed-form .form-item-role,
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-exposed-form .form-item-permission,
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-exposed-form .form-item-roles-target-id,
+#page-wrapper.is-painel-page #views-exposed-form-user-admin-people-page-1 .form-item-role,
+#page-wrapper.is-painel-page #views-exposed-form-user-admin-people-page-1 .form-item-permission {
+  flex: 0 1 220px;
+  min-width: 180px;
+  max-width: 280px;
 }
 
 #page-wrapper.is-painel-page .view-id-user-admin-people .views-exposed-form label,
@@ -211,7 +224,9 @@ body.path-painel {
 #page-wrapper.is-painel-page #views-exposed-form-user-admin-people-page-1 .form-actions {
   margin: 0;
   padding: 0;
+  border-top: none;
   flex: 0 0 auto;
+  align-self: flex-end;
 }
 
 #page-wrapper.is-painel-page .view-id-user-admin-people .views-exposed-form .form-submit,
@@ -220,9 +235,72 @@ body.path-painel {
 #page-wrapper.is-painel-page #views-exposed-form-user-admin-people-page-1 .form-submit,
 #page-wrapper.is-painel-page #views-exposed-form-user-admin-people-page-1 input[type="submit"],
 #page-wrapper.is-painel-page #views-exposed-form-user-admin-people-page-1 button[type="submit"] {
+  width: auto;
+  min-width: 7rem;
   min-height: 48px;
   padding: 0.7rem 1.4rem;
   border-radius: 12px;
+}
+
+/* ── Bulk actions (Views) — desktop intrínseco ──────────────────────────── */
+
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-form > .form--inline,
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-form header,
+#page-wrapper.is-painel-page .moderador-vagas .views-form > .form--inline,
+#page-wrapper.is-painel-page .moderador-vagas .views-form header,
+#page-wrapper.is-painel-page .css-vagas-moderador .views-form > .form--inline,
+#page-wrapper.is-painel-page .css-vagas-moderador .views-form header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-form .form-item,
+#page-wrapper.is-painel-page .moderador-vagas .views-form .form-item,
+#page-wrapper.is-painel-page .css-vagas-moderador .views-form .form-item {
+  margin: 0;
+  flex: 0 1 auto;
+}
+
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-form select,
+#page-wrapper.is-painel-page .moderador-vagas .views-form select,
+#page-wrapper.is-painel-page .css-vagas-moderador .views-form select {
+  width: auto;
+  min-width: 12rem;
+  max-width: 20rem;
+  min-height: 44px;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #d4dce6;
+  border-radius: 10px;
+  box-sizing: border-box;
+  background-color: #fff;
+}
+
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-form .form-actions,
+#page-wrapper.is-painel-page .moderador-vagas .views-form .form-actions,
+#page-wrapper.is-painel-page .css-vagas-moderador .views-form .form-actions {
+  margin: 0;
+  padding: 0;
+  border-top: none;
+  flex: 0 0 auto;
+}
+
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-form .form-submit,
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-form input[type="submit"],
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-form button[type="submit"],
+#page-wrapper.is-painel-page .moderador-vagas .views-form .form-submit,
+#page-wrapper.is-painel-page .moderador-vagas .views-form input[type="submit"],
+#page-wrapper.is-painel-page .moderador-vagas .views-form button[type="submit"],
+#page-wrapper.is-painel-page .css-vagas-moderador .views-form .form-submit,
+#page-wrapper.is-painel-page .css-vagas-moderador .views-form input[type="submit"],
+#page-wrapper.is-painel-page .css-vagas-moderador .views-form button[type="submit"] {
+  width: auto;
+  min-height: 44px;
+  padding: 0.55rem 1.25rem;
+  border-radius: 10px;
+  white-space: nowrap;
 }
 
 @media (max-width: 767.98px) {
@@ -236,6 +314,7 @@ body.path-painel {
   #page-wrapper.is-painel-page .view-id-user-admin-people .views-exposed-form .form-actions,
   #page-wrapper.is-painel-page #views-exposed-form-user-admin-people-page-1 .form-actions {
     width: 100%;
+    max-width: none;
   }
 
   #page-wrapper.is-painel-page .view-id-user-admin-people .views-exposed-form .form-actions,
@@ -249,6 +328,43 @@ body.path-painel {
   #page-wrapper.is-painel-page #views-exposed-form-user-admin-people-page-1 .form-submit,
   #page-wrapper.is-painel-page #views-exposed-form-user-admin-people-page-1 input[type="submit"],
   #page-wrapper.is-painel-page #views-exposed-form-user-admin-people-page-1 button[type="submit"] {
+    width: 100%;
+  }
+
+  #page-wrapper.is-painel-page .view-id-user-admin-people .views-form > .form--inline,
+  #page-wrapper.is-painel-page .view-id-user-admin-people .views-form header,
+  #page-wrapper.is-painel-page .moderador-vagas .views-form > .form--inline,
+  #page-wrapper.is-painel-page .moderador-vagas .views-form header,
+  #page-wrapper.is-painel-page .css-vagas-moderador .views-form > .form--inline,
+  #page-wrapper.is-painel-page .css-vagas-moderador .views-form header {
+    display: block;
+  }
+
+  #page-wrapper.is-painel-page .view-id-user-admin-people .views-form .form-item,
+  #page-wrapper.is-painel-page .view-id-user-admin-people .views-form .form-actions,
+  #page-wrapper.is-painel-page .moderador-vagas .views-form .form-item,
+  #page-wrapper.is-painel-page .moderador-vagas .views-form .form-actions,
+  #page-wrapper.is-painel-page .css-vagas-moderador .views-form .form-item,
+  #page-wrapper.is-painel-page .css-vagas-moderador .views-form .form-actions {
+    width: 100%;
+  }
+
+  #page-wrapper.is-painel-page .view-id-user-admin-people .views-form select,
+  #page-wrapper.is-painel-page .moderador-vagas .views-form select,
+  #page-wrapper.is-painel-page .css-vagas-moderador .views-form select {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  #page-wrapper.is-painel-page .view-id-user-admin-people .views-form .form-submit,
+  #page-wrapper.is-painel-page .view-id-user-admin-people .views-form input[type="submit"],
+  #page-wrapper.is-painel-page .view-id-user-admin-people .views-form button[type="submit"],
+  #page-wrapper.is-painel-page .moderador-vagas .views-form .form-submit,
+  #page-wrapper.is-painel-page .moderador-vagas .views-form input[type="submit"],
+  #page-wrapper.is-painel-page .moderador-vagas .views-form button[type="submit"],
+  #page-wrapper.is-painel-page .css-vagas-moderador .views-form .form-submit,
+  #page-wrapper.is-painel-page .css-vagas-moderador .views-form input[type="submit"],
+  #page-wrapper.is-painel-page .css-vagas-moderador .views-form button[type="submit"] {
     width: 100%;
   }
 }
@@ -304,14 +420,124 @@ body.path-painel {
   box-sizing: border-box;
 }
 
-/* Botões de ação do formulário */
+/* Botões de ação do formulário (node forms — não Views list chrome) */
 #page-wrapper.is-painel-page .form-actions {
   margin-top: 2rem;
   padding-top: 1.25rem;
   border-top: 1px solid #e2e6ed;
 }
 
+#page-wrapper.is-painel-page .views-exposed-form .form-actions,
+#page-wrapper.is-painel-page .views-form .form-actions {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
 /* Oculta os toggles "Show row weights" nos elementos com tabledrag do painel */
 #page-wrapper.is-painel-page .tabledrag-toggle-weight-wrapper {
   display: none !important;
+}
+
+/* ── Tabelas Views do moderador (073) ───────────────────────────────────── */
+
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-table,
+#page-wrapper.is-painel-page .moderador-vagas .views-table,
+#page-wrapper.is-painel-page .css-vagas-moderador .views-table {
+  width: 100%;
+  margin-bottom: 0;
+  font-size: 0.9375rem;
+  color: #243447;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-table thead th,
+#page-wrapper.is-painel-page .moderador-vagas .views-table thead th,
+#page-wrapper.is-painel-page .css-vagas-moderador .views-table thead th {
+  padding: 0.75rem 1rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #4a5a6a;
+  vertical-align: middle;
+  border-bottom: 2px solid #e2e6ed;
+  background-color: #f7f9fc;
+  white-space: nowrap;
+}
+
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-table tbody td,
+#page-wrapper.is-painel-page .moderador-vagas .views-table tbody td,
+#page-wrapper.is-painel-page .css-vagas-moderador .views-table tbody td {
+  padding: 0.85rem 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  vertical-align: middle;
+  border-bottom: 1px solid #eef2f6;
+}
+
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-table tbody tr:nth-child(even),
+#page-wrapper.is-painel-page .moderador-vagas .views-table tbody tr:nth-child(even),
+#page-wrapper.is-painel-page .css-vagas-moderador .views-table tbody tr:nth-child(even) {
+  background-color: #fafbfc;
+}
+
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-table tbody tr:hover,
+#page-wrapper.is-painel-page .moderador-vagas .views-table tbody tr:hover,
+#page-wrapper.is-painel-page .css-vagas-moderador .views-table tbody tr:hover {
+  background-color: #f0f5fb;
+}
+
+/* Checkbox + nome: menos gap morto */
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-table .views-field-user-bulk-form,
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-table .views-field-nothing,
+#page-wrapper.is-painel-page .moderador-vagas .views-table .views-field-node-bulk-form {
+  width: 1%;
+  white-space: nowrap;
+}
+
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-table .views-field-name,
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-table .views-field-mail {
+  min-width: 10rem;
+}
+
+/* Papéis / status alinhados ao texto da linha */
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-table .views-field-roles-target-id input,
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-table .views-field-roles-target-id .form-control,
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-table .views-field-roles input,
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-table .views-field-roles .form-control {
+  width: auto;
+  max-width: 14rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.875rem;
+  border-radius: 8px;
+  vertical-align: middle;
+}
+
+/* Operações compactas à direita */
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-table .views-field-operations,
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-table .views-field-edit-user,
+#page-wrapper.is-painel-page .moderador-vagas .views-table .views-field-operations,
+#page-wrapper.is-painel-page .css-vagas-moderador .views-table .views-field-operations {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-table .dropbutton-wrapper,
+#page-wrapper.is-painel-page .moderador-vagas .views-table .dropbutton-wrapper,
+#page-wrapper.is-painel-page .css-vagas-moderador .views-table .dropbutton-wrapper {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-table .dropbutton .dropbutton-action > a,
+#page-wrapper.is-painel-page .view-id-user-admin-people .views-table .dropbutton .dropbutton-action > .button,
+#page-wrapper.is-painel-page .moderador-vagas .views-table .dropbutton .dropbutton-action > a,
+#page-wrapper.is-painel-page .css-vagas-moderador .views-table .dropbutton .dropbutton-action > a {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.875rem;
+  line-height: 1.3;
 }

@@ -20102,3 +20102,66 @@ function _custom_configs_seed_menu_link_content(
   ]);
 }
 
+/**
+ * Feature 073: css_class moderador-candidatos nas listagens de pessoas.
+ *
+ * Destino: updb → cim → updb → cim → cr (prod com config_ignore=*).
+ */
+function custom_configs_update_11105(): string {
+  return _custom_configs_ensure_user_admin_people_moderador_css_class();
+}
+
+/**
+ * Garante css_class nas displays page_2/page_3 da View user_admin_people.
+ */
+function _custom_configs_ensure_user_admin_people_moderador_css_class(): string {
+  /** @var \Drupal\views\Entity\View|null $view */
+  $view = \Drupal\views\Entity\View::load('user_admin_people');
+  if (!$view) {
+    return (string) t('View user_admin_people ausente — rode drush cim -y antes do updb.');
+  }
+
+  $displays = $view->get('display');
+  $changed = FALSE;
+  $touched = [];
+
+  foreach (['page_2', 'page_3'] as $display_id) {
+    if (!isset($displays[$display_id])) {
+      continue;
+    }
+    $options = &$displays[$display_id]['display_options'];
+    $current = trim((string) ($options['css_class'] ?? ''));
+    $parts = preg_split('/\s+/', $current, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $needs = FALSE;
+    foreach (['container', 'moderador-candidatos'] as $token) {
+      if (!in_array($token, $parts, TRUE)) {
+        $parts[] = $token;
+        $needs = TRUE;
+      }
+    }
+    if (!$needs) {
+      unset($options);
+      continue;
+    }
+    $options['css_class'] = implode(' ', $parts);
+    if (!isset($options['defaults']) || !is_array($options['defaults'])) {
+      $options['defaults'] = [];
+    }
+    $options['defaults']['css_class'] = FALSE;
+    $changed = TRUE;
+    $touched[] = $display_id;
+    unset($options);
+  }
+
+  if (!$changed) {
+    return (string) t('css_class moderador-candidatos já alinhada em user_admin_people page_2/page_3.');
+  }
+
+  $view->set('display', $displays);
+  $view->save();
+
+  return (string) t('css_class atualizada em user_admin_people (@displays).', [
+    '@displays' => implode(', ', $touched),
+  ]);
+}
+

@@ -413,8 +413,22 @@
   white-space: nowrap;
 }
 
+/* Loading só no botão: desativa clique e gira o ícone interno. */
+.css-vagas-page.is-loading-more .vagas-lista-pager .vagas-lista-load-more__btn,
+.css-vagas-page .vagas-lista-pager .vagas-lista-load-more__btn.is-disabled,
+.css-vagas-page .vagas-lista-pager .vagas-lista-load-more__btn[aria-disabled="true"] {
+  pointer-events: none;
+  cursor: progress;
+  opacity: 0.72;
+}
+
 .css-vagas-page.is-loading-more .vagas-lista-pager .vagas-lista-load-more__btn .fa-arrows-rotate {
   animation: vagas-lista-spin 0.7s linear infinite;
+}
+
+/* Esconde o throbber fullscreen do Views AJAX (loading-small.svg no centro). */
+body:has(.css-vagas-page.is-loading-more) .ajax-progress-fullscreen {
+  display: none !important;
 }
 
 /* —— Overlay ao ordenar (sort_order) ——

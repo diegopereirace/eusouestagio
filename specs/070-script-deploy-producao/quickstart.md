@@ -8,12 +8,11 @@
 2. Workdir `/var/www/html`; `settings.php` com `config_sync_directory = 'config/sync'`.
 3. Release já em `origin/main`.
 4. Origem pública resolvível: Drush URI **ou** `export SITE_BASE_URL=https://<host>` (obrigatório se URI for `http://default`).
-5. Script presente no servidor (após o primeiro pull que o inclui):
+5. Script presente no servidor (após o primeiro pull que o inclui). Preferir `bash scripts/deploy-prod.sh` (evita sujar o Git com `chmod +x`); o pré-voo já restaura drift de `vendor/` e do próprio script.
 
 ```bash
 cd /var/www/html
 git fetch origin && git checkout main && git pull --ff-only origin main
-chmod +x scripts/deploy-prod.sh
 ```
 
 ## Self-test local (sem VPS)

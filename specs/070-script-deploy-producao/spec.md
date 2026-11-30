@@ -44,7 +44,7 @@
 
 - **FR-001**: Script exige workdir `/var/www/html` (ou `DRUPAL_ROOT` documentado) e aborta fora dele.
 - **FR-002**: Lock em `../backups/deploy.lock` via `flock` impede deploys concorrentes (sem TOCTOU de PID-only).
-- **FR-003**: Working tree git limpa (porcelain vazio) é pré-condição; senão abort.
+- **FR-003**: Working tree git limpa (porcelain vazio) é pré-condição; senão abort. Drift operacional esperado de `vendor/` (pós-`composer install`/chmod) e de `scripts/deploy-prod.sh` (ex.: `chmod +x`) é auto-restaurado no pré-voo antes dessa checagem; sujeira em outros paths continua abortando.
 - **FR-004**: Pré-voo valida que `config_sync_directory` resolve para `config/sync`.
 - **FR-005**: Backup gzipado em `../backups/` é portão: existência, size > 0, `gzip -t`; falha ⇒ abort antes de git/composer/drush mutáveis.
 - **FR-006**: Estado `ROLLBACK_HASH`, `BACKUP_FILE`, `STARTED_AT` gravado em `../backups/deploy-last-state.env` antes de alterar código; leitura no rollback por parse seguro (sem `source`).

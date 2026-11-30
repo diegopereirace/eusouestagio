@@ -223,6 +223,34 @@ restore_drush_bin_modes() {
   git checkout -- vendor/bin vendor/drush/drush/drush 2>/dev/null || true
 }
 
+# Drift operacional esperado após composer install / chmod na VPS.
+# vendor/ é reescrito pela esteira; o bit +x do próprio script não é release.
+# Qualquer outra sujeira continua bloqueando o pré-voo.
+restore_expected_deploy_drift() {
+  local vendor_dirty script_dirty
+  vendor_dirty="$(git status --porcelain -- vendor 2>/dev/null || true)"
+  if [[ -n "$vendor_dirty" ]]; then
+    log "Restaurando drift operacional em vendor/ (composer/chmod da esteira anterior)..."
+    git checkout -- vendor/ || die "Falha ao restaurar vendor/ para HEAD"
+    git clean -fd -- vendor/ >/dev/null 2>&1 || true
+    log "OK vendor/ alinhado a HEAD"
+  fi
+
+  script_dirty="$(git status --porcelain -- scripts/deploy-prod.sh 2>/dev/null || true)"
+  if [[ -n "$script_dirty" ]]; then
+    log "Restaurando scripts/deploy-prod.sh (ex.: chmod +x local)..."
+    git checkout -- scripts/deploy-prod.sh || die "Falha ao restaurar scripts/deploy-prod.sh"
+    log "OK scripts/deploy-prod.sh alinhado a HEAD"
+  fi
+}
+
+# Limpa drift pós-composer para o próximo pré-voo não falhar.
+cleanup_after_pipeline() {
+  restore_drush_bin_modes
+  restore_expected_deploy_drift
+  scrub_deploy_noise
+}
+
 preflight() {
   local context="${1:-continuar}"
   log "=== Pré-voo ==="
@@ -243,15 +271,14 @@ preflight() {
   fi
 
   scrub_deploy_noise
-  # chmod da esteira anterior marca bins como M; restaura modo do índice.
-  restore_drush_bin_modes
+  restore_expected_deploy_drift
 
   local dirty
   dirty="$(git status --porcelain)"
   if [[ -n "$dirty" ]]; then
-    log "Working tree sujo:"
+    log "Working tree sujo (fora do drift operacional esperado):"
     echo "$dirty"
-    die "Working tree deve estar limpo antes de ${context}"
+    die "Working tree deve estar limpo antes de ${context} (apenas vendor/ e scripts/deploy-prod.sh são auto-restaurados)"
   fi
   log "OK git working tree limpo"
 
@@ -474,13 +501,11 @@ do_deploy() {
   set -e
   if [[ $rc -ne 0 ]]; then
     # Evita que chmod/+x e leftovers do composer sujem o próximo pré-voo.
-    restore_drush_bin_modes
-    scrub_deploy_noise
+    cleanup_after_pipeline
     print_rollback_hint
     exit 1
   fi
-  restore_drush_bin_modes
-  scrub_deploy_noise
+  cleanup_after_pipeline
   log "=== Deploy concluído com sucesso ==="
   log "Log: $LOG_FILE"
 }

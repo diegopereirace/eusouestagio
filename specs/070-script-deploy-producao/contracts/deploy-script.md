@@ -33,7 +33,7 @@ Variáveis opcionais:
 
 ## Artefatos em `../backups/`
 
-Permissões: diretório `0700`; dump, state e log `0600` (`umask 077`).
+Permissões: diretório `0700`; dump, state e log `0600` (`umask 077` **só** nesses artefatos). Código/`vendor/` usam `umask 022` + chmod legível pelo Apache após `composer install` (evitar 500 por Permission denied em `autoload.php`).
 
 | Arquivo | Papel |
 |---------|--------|

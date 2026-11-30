@@ -140,7 +140,7 @@ DeployRun (rollback)
 | Estado antes do pull | `deploy-last-state.env` pré-código |
 | Fail-fast | `set -euo pipefail` + checagem explícita por passo |
 | Sem secrets no Git | artefatos só em `../backups/`; script sem credenciais |
-| Permissões | `umask 077`; dir `700`; dump/state/log `600` |
+| Permissões | backups: `umask 077` / dir `700` / dump·state·log `600`; `vendor/`: `umask 022` + legível pelo Apache |
 | Verify sem URI | abort (nunca skip) |
 
 ## Fora do modelo

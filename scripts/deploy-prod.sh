@@ -6,7 +6,9 @@
 # Agente de IA NÃO deve executar este script via SSH.
 
 set -euo pipefail
-umask 077
+# umask permissivo no código web (Apache/www-data precisa ler vendor/).
+# Artefatos sensíveis em ../backups/ recebem umask 077 / chmod 600 pontuais.
+umask 022
 
 readonly DEFAULT_DRUPAL_ROOT="/var/www/html"
 DRUPAL_ROOT_SET_BY_ENV=0
@@ -351,7 +353,12 @@ do_backup() {
   local result_base="$BACKUPS_DIR/backup_eu_sou_estagio_${TIMESTAMP}.sql"
   BACKUP_FILE="${result_base}.gz"
 
+  # Dump/backups: restrito (não misturar com umask do código web).
+  local prev_umask
+  prev_umask="$(umask)"
+  umask 077
   drush sql-dump --result-file="$result_base" --gzip
+  umask "$prev_umask"
 
   [[ -f "$BACKUP_FILE" ]] || die "Dump não criado: $BACKUP_FILE"
   harden_file "$BACKUP_FILE"
@@ -371,14 +378,37 @@ do_git() {
   log "OK HEAD=$(git rev-parse --short HEAD)"
 }
 
+# Garante que o PHP do Apache leia o código gerado pelo Composer (root + umask errado = 500).
+fix_web_readable_vendor() {
+  # Arquivos: r-- para group/other; dirs: r-x. Não altera ownership (root ok se world-readable).
+  find vendor -type d -exec chmod a+rx {} + 2>/dev/null || true
+  find vendor -type f -exec chmod a+r {} + 2>/dev/null || true
+  chmod +x vendor/bin/* vendor/drush/drush/drush 2>/dev/null || true
+  if [[ ! -r vendor/autoload.php ]]; then
+    die "vendor/autoload.php ilegível após composer — Apache retornará 500"
+  fi
+  # Simula leitura pelo usuário do Apache quando disponível.
+  if id www-data >/dev/null 2>&1; then
+    if ! su -s /bin/bash www-data -c 'test -r /var/www/html/vendor/autoload.php' 2>/dev/null; then
+      # Path pode diferir se DRUPAL_ROOT override; testa relativo ao CWD.
+      if ! su -s /bin/bash www-data -c "test -r '$DRUPAL_ROOT/vendor/autoload.php'" 2>/dev/null; then
+        log "AVISO: www-data pode não ler vendor/autoload.php — confira permissões/ACL"
+      fi
+    fi
+  fi
+  log "OK vendor/ legível pelo web server"
+}
+
 do_composer() {
   log "=== Composer ==="
   # VPS roda a esteira como root; sem isto o Composer desativa plugins
   # (installer-paths/scaffold) e o Drush cai em EmptyBoot.
   export COMPOSER_ALLOW_SUPERUSER=1
+  # Garante umask legível mesmo se o shell do operador tiver umask restritivo.
+  umask 022
   composer install --no-dev --optimize-autoloader --no-interaction
   # updatedb spawna vendor/bin/drush → …/drush/drush → drush.php; bits +x vêm 100644 no git.
-  chmod +x vendor/bin/* vendor/drush/drush/drush 2>/dev/null || true
+  fix_web_readable_vendor
   log "OK composer install"
 }
 

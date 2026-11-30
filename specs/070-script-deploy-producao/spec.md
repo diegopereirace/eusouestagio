@@ -55,7 +55,7 @@
 - **FR-011**: Verificação mínima: **somente** HTTP 200 em `/` e `/sobre-nos` (sem skip; 301/302 não bastam; `/quem-somos` é legado e responde 301). Base URL via Drush ou `SITE_BASE_URL` (HTTPS); URI ausente/`http://default` ⇒ abort.
 - **FR-012**: `--rollback` roda preflight, lê o estado com parse seguro, exige confirmação (ou `--yes`) e restaura código + banco + cache.
 - **FR-013**: `--dry-run` não muta sistema.
-- **FR-014**: Log em `../backups/deploy_<timestamp>.log` além do stdout; artefatos sensíveis com `umask 077` / `chmod 600` (dir backups `700`).
+- **FR-014**: Log em `../backups/deploy_<timestamp>.log` além do stdout; artefatos sensíveis com `umask 077` / `chmod 600` (dir backups `700`). `umask 077` **não** se aplica a `vendor/`/código web — após Composer, arquivos devem ser legíveis pelo usuário do Apache.
 - **FR-015**: Não edita `.env`, `settings.php`, `core/` nem altera `vendor/` fora do composer install.
 - **FR-016**: `--self-test` valida parse de flags/estado e falha de verify sem URL, sem mutar produção.
 

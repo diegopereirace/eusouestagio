@@ -79,3 +79,7 @@ Thumbs.db
 
 # Pipeline front do tema (Vite) — node_modules local; dist/ do tema É versionado.
 **/node_modules/
+
+# Composer local baixado no host Windows (usar PATH/global em CI)
+/composer.phar
+/composer-setup.php

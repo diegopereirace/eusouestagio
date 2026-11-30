@@ -871,6 +871,9 @@ $databases['default']['default'] = array (
   'autoload' => 'core/modules/pgsql/src/Driver/Database/pgsql/',
 );
 $settings['config_sync_directory'] = 'config/sync';
+// Feature 071: na importação, usar a lista de ignore da config ATIVA (não a do sync).
+// Garante que ignored=['*'] definido pelo hook/admin não seja trocado pelo YAML do Git.
+$settings['config_ignore_storage'] = 'active';
 $config['system.logging']['error_level'] = 'verbose';
 
 // Segredos reCAPTCHA: preencher no settings.php ativo antes do drush cim.

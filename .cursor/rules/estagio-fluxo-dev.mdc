@@ -14,9 +14,9 @@ Regras de arquitetura aplicadas sempre que editar código customizado (`modules/
 
 ## Configuration Management (obrigatório)
 
-- Toda alteração estrutural (content types, fields, displays, blocos, menus, views, roles) DEVE ser exportada com `drush cex` para `config/sync` e versionada.
-- Deploy em qualquer ambiente: `git pull` → `drush cim -y` → `drush updb -y` → `drush cr` (cim **antes** do updb — seeds dependem dos fields já importados).
-- Nunca edite arquivos de `config/sync` manualmente para "criar" config nova; altere no admin/drush e exporte.
+- Toda alteração estrutural (content types, fields, displays, blocos, menus, views, roles) DEVE ter `hook_update_N` idempotente + `drush cex` para `config/sync` (documentação/bootstrap).
+- **Produção (071):** `config_ignore=*`; admin/active **não** é revertido pelo `cim`. Esteira: `updb` → `cim` → `updb` → `cim` → `cr` (via `scripts/deploy-prod.sh`). Feature em prod = hook, não YAML sozinho.
+- Nunca edite arquivos de `config/sync` manualmente para "criar" config nova; altere no admin/drush e exporte na origem.
 
 ## Reuso de campos (obrigatório)
 

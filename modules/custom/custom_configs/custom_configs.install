@@ -20165,3 +20165,116 @@ function _custom_configs_ensure_user_admin_people_moderador_css_class(): string 
   ]);
 }
 
+/**
+ * Feature 074: instala o módulo custom_consent (consentimento LGPD).
+ *
+ * Idempotente: se o módulo já estiver instalado, não faz nada. O
+ * module_installer grava config/install (custom_consent.settings) apenas na
+ * primeira instalação e cria a tabela custom_consent_log; nunca reescreve
+ * textos, categorias ou versão já editados no admin (prod-owned 071).
+ *
+ * Deploy destino: updb → cim → updb → cim → cr (scripts/deploy-prod.sh).
+ */
+function custom_configs_update_11106(): string {
+  return _custom_configs_ensure_custom_consent_module();
+}
+
+/**
+ * Garante o módulo custom_consent instalado sem tocar em config existente.
+ */
+function _custom_configs_ensure_custom_consent_module(): string {
+  if (\Drupal::moduleHandler()->moduleExists('custom_consent')) {
+    $message = (string) t('Módulo custom_consent já instalado; configuração existente preservada.');
+    \Drupal::logger('custom_configs')->notice($message);
+    return $message;
+  }
+
+  if (!\Drupal::service('extension.list.module')->exists('custom_consent')) {
+    throw new \RuntimeException('Módulo custom_consent ausente no código (modules/custom/custom_consent).');
+  }
+
+  \Drupal::service('module_installer')->install(['custom_consent'], TRUE);
+  $message = (string) t('Módulo custom_consent instalado (tabela custom_consent_log e custom_consent.settings criadas).');
+  \Drupal::logger('custom_configs')->notice($message);
+  return $message;
+}
+
+/**
+ * Feature 075: publica o texto jurídico de /termos-de-uso e /politica-de-privacidade.
+ *
+ * Substitui o body SOMENTE quando está vazio ou ainda é o placeholder do seed
+ * 11089. Edição editorial/jurídica posterior nunca é sobrescrita (prod-owned 071).
+ * Fonte do texto: assets/legal/*.html. Destino: updb → cim → updb → cim → cr.
+ */
+function custom_configs_update_11107(): string {
+  return implode(' ', [
+    _custom_configs_publish_legal_page_body(
+      'a1b2c3d4-e5f6-4789-a012-3456789abc01',
+      'Termos de Uso',
+      '/termos-de-uso',
+      'termos-de-uso.html'
+    ),
+    _custom_configs_publish_legal_page_body(
+      'a1b2c3d4-e5f6-4789-a012-3456789abc02',
+      'Política de Privacidade',
+      '/politica-de-privacidade',
+      'politica-de-privacidade.html'
+    ),
+  ]);
+}
+
+/**
+ * Grava o body legal a partir de asset versionado (idempotente, sem sobrescrita).
+ *
+ * Garante a página via seed 11089 (reuso por UUID/alias) e só então preenche o
+ * body se vazio ou ainda placeholder.
+ */
+function _custom_configs_publish_legal_page_body(string $uuid, string $title, string $alias, string $asset_file): string {
+  $module_path = \Drupal::service('extension.list.module')->getPath('custom_configs');
+  $asset = DRUPAL_ROOT . '/' . $module_path . '/assets/legal/' . $asset_file;
+  if (!is_file($asset)) {
+    throw new \RuntimeException("Asset legal ausente: $asset");
+  }
+  $html = trim((string) file_get_contents($asset));
+  if ($html === '') {
+    throw new \RuntimeException("Asset legal vazio: $asset");
+  }
+
+  // Garante Node/alias (no-op se já existem; não grava body quando preenchido).
+  $ensure = _custom_configs_ensure_legal_page($uuid, $title, $alias, $html);
+
+  $node_storage = \Drupal::entityTypeManager()->getStorage('node');
+  $nodes = $node_storage->loadByProperties(['uuid' => $uuid]);
+  /** @var \Drupal\node\NodeInterface|null $node */
+  $node = $nodes ? reset($nodes) : NULL;
+  if (!$node) {
+    // Reuso via alias de outro UUID: localizar pelo path_alias.
+    $aliases = \Drupal::entityTypeManager()->getStorage('path_alias')->loadByProperties(['alias' => $alias]);
+    foreach ($aliases as $path_alias) {
+      if (preg_match('#^/node/(\d+)$#', (string) $path_alias->getPath(), $m)) {
+        $candidate = $node_storage->load((int) $m[1]);
+        if ($candidate && $candidate->bundle() === 'page') {
+          $node = $candidate;
+          break;
+        }
+      }
+    }
+  }
+  if (!$node || !$node->hasField('body')) {
+    return $ensure . ' ' . (string) t('Página @title indisponível — texto legal não aplicado.', ['@title' => $title]);
+  }
+
+  $current = trim((string) $node->get('body')->value);
+  $is_placeholder = $current === '' || str_contains($current, 'Conteúdo placeholder de');
+  if (!$is_placeholder) {
+    return $ensure . ' ' . (string) t('Body de @title já editado — preservado.', ['@title' => $title]);
+  }
+
+  $node->set('body', ['value' => $html, 'format' => 'full_html']);
+  $node->save();
+  return $ensure . ' ' . (string) t('Texto legal publicado em @title (nid @nid).', [
+    '@title' => $title,
+    '@nid' => $node->id(),
+  ]);
+}
+

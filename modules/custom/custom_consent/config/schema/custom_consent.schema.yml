@@ -1,0 +1,122 @@
+custom_consent.settings:
+  type: config_object
+  label: 'Configurações de consentimento de cookies'
+  mapping:
+    policy_version:
+      type: string
+      label: 'Versão da política de cookies'
+    cookie_ttl_days:
+      type: integer
+      label: 'Validade do cookie de preferência (dias)'
+    log_retention_months:
+      type: integer
+      label: 'Retenção dos comprovantes (meses)'
+    privacy_url:
+      type: string
+      label: 'Caminho da política de privacidade'
+    terms_url:
+      type: string
+      label: 'Caminho dos termos de uso'
+    texts:
+      type: mapping
+      label: 'Textos'
+      mapping:
+        banner_title:
+          type: label
+          label: 'Título do banner'
+        banner_body:
+          type: text
+          label: 'Texto do banner'
+        btn_accept_all:
+          type: label
+          label: 'Botão aceitar todos'
+        btn_reject:
+          type: label
+          label: 'Botão rejeitar não essenciais'
+        btn_configure:
+          type: label
+          label: 'Botão configurar preferências'
+        btn_save:
+          type: label
+          label: 'Botão salvar preferências'
+        btn_close:
+          type: label
+          label: 'Botão fechar'
+        modal_title:
+          type: label
+          label: 'Título do modal'
+        modal_intro:
+          type: text
+          label: 'Introdução do modal'
+        footer_trigger:
+          type: label
+          label: 'Rótulo do gatilho do rodapé'
+        reload_notice:
+          type: text
+          label: 'Aviso de recarga'
+        embed_blocked:
+          type: text
+          label: 'Aviso de conteúdo incorporado bloqueado'
+        embed_allow:
+          type: label
+          label: 'Botão permitir e carregar'
+        embed_preferences:
+          type: label
+          label: 'Botão preferências do conteúdo bloqueado'
+        link_privacy:
+          type: label
+          label: 'Rótulo do link da política de privacidade'
+        link_terms:
+          type: label
+          label: 'Rótulo do link dos termos de uso'
+        always_active:
+          type: label
+          label: 'Rótulo de categoria sempre ativa'
+        no_services:
+          type: label
+          label: 'Texto de categoria sem serviços'
+    categories:
+      type: mapping
+      label: 'Categorias'
+      mapping:
+        necessary:
+          type: custom_consent.category
+        analytics:
+          type: custom_consent.category
+        functional:
+          type: custom_consent.category
+        marketing:
+          type: custom_consent.category
+
+custom_consent.category:
+  type: mapping
+  label: 'Categoria de cookies'
+  mapping:
+    label:
+      type: label
+      label: 'Título'
+    description:
+      type: text
+      label: 'Finalidade'
+    services:
+      type: sequence
+      label: 'Serviços'
+      sequence:
+        type: mapping
+        label: 'Serviço'
+        mapping:
+          name:
+            type: label
+            label: 'Nome'
+          provider:
+            type: label
+            label: 'Fornecedor'
+          purpose:
+            type: label
+            label: 'Finalidade'
+          retention:
+            type: label
+            label: 'Retenção'
+          cookie_pattern:
+            type: string
+            label: 'Padrão de nome de cookie'

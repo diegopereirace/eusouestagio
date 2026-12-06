@@ -1,0 +1,70 @@
+<?php
+
+/**
+ * @file
+ * Gestão de consentimento de cookies (LGPD).
+ *
+ * Regra de desenho (FR-013): o PHP NUNCA lê o cookie `ese_consent` e nenhum
+ * contexto de cache de cookie é adicionado. O HTML anônimo é idêntico para
+ * todos os visitantes; o estado é decidido apenas no navegador.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Categorias fixas em código (a administração não cria nem remove categorias).
+ *
+ * @return string[]
+ *   IDs na ordem de exibição.
+ */
+function custom_consent_category_ids(): array {
+  return ['necessary', 'analytics', 'functional', 'marketing'];
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function custom_consent_page_attachments(array &$attachments): void {
+  $config = \Drupal::config('custom_consent.settings');
+
+  // O cache tag vale para qualquer rota: se a config mudar, toda página
+  // renderizada com (ou sem) a anexação é invalidada. Sem contexto de cookie.
+  $attachments['#cache']['tags'] = array_merge(
+    $attachments['#cache']['tags'] ?? [],
+    $config->getCacheTags(),
+  );
+
+  if (\Drupal::service('router.admin_context')->isAdminRoute()) {
+    return;
+  }
+
+  $categories = [];
+  foreach (custom_consent_category_ids() as $id) {
+    $categories[] = [
+      'id' => $id,
+      'label' => (string) $config->get("categories.$id.label"),
+      'description' => (string) $config->get("categories.$id.description"),
+      'required' => $id === 'necessary',
+      'services' => array_values($config->get("categories.$id.services") ?? []),
+    ];
+  }
+
+  $attachments['#attached']['library'][] = 'custom_consent/consent';
+  $attachments['#attached']['drupalSettings']['customConsent'] = [
+    'version' => (string) $config->get('policy_version'),
+    'cookieName' => 'ese_consent',
+    'cookieTtlDays' => (int) $config->get('cookie_ttl_days'),
+    'texts' => $config->get('texts') ?? [],
+    'categories' => $categories,
+    'privacyUrl' => (string) $config->get('privacy_url'),
+    'termsUrl' => (string) $config->get('terms_url'),
+    'logEndpoint' => '/api/consentimento',
+  ];
+}
+
+/**
+ * Implements hook_cron().
+ */
+function custom_consent_cron(): void {
+  \Drupal::service('custom_consent.log_writer')->purge();
+}

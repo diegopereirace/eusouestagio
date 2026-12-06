@@ -1,0 +1,6 @@
+name: 'Custom Consent'
+type: module
+description: 'Gestão de consentimento de cookies em conformidade com a LGPD (banner, preferências, bloqueio prévio e comprovante minimizado).'
+package: Custom
+core_version_requirement: ^11
+configure: custom_consent.settings

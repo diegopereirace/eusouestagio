@@ -262,6 +262,33 @@ h6 {
 	text-decoration: none;
 }
 
+/* Gatilho "Preferências de Cookies" (custom_consent): botão com aparência de link. */
+.site-footer-custom .footer-links li .footer-link-button {
+	display: inline-block;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: #d3e4fe;
+	font: inherit;
+	font-size: 0.875rem;
+	font-weight: 400;
+	line-height: 1.25rem;
+	text-align: left;
+	cursor: pointer;
+	transition: opacity 0.2s ease;
+}
+
+.site-footer-custom .footer-links li .footer-link-button:hover,
+.site-footer-custom .footer-links li .footer-link-button:focus-visible {
+	opacity: 0.75;
+}
+
+.site-footer-custom .footer-links li .footer-link-button:focus-visible {
+	outline: 2px solid #fd7b1a;
+	outline-offset: 3px;
+}
+
 .site-footer-custom .footer-accordion-toggle {
 	display: flex;
 	align-items: center;
@@ -3193,69 +3220,6 @@ body.path-painel {
 	}
 }
 
-.lgpd-cookie-banner {
-	position: fixed;
-	left: 16px;
-	right: 16px;
-	bottom: 16px;
-	z-index: 2000;
-	background: #ffffff;
-	border: 1px solid #dfe3e8;
-	border-radius: 12px;
-	box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
-	padding: 16px;
-	opacity: 0;
-	transform: translateY(16px);
-	transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.lgpd-cookie-banner.is-visible {
-	opacity: 1;
-	transform: translateY(0);
-}
-
-.lgpd-cookie-banner__content {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-}
-
-.lgpd-cookie-banner__text {
-	margin: 0;
-	color: #243447;
-	font-size: 0.95rem;
-	line-height: 1.4;
-}
-
-.lgpd-cookie-banner__actions {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	flex-shrink: 0;
-}
-
-.lgpd-cookie-banner__btn {
-	background: #023c62;
-	color: #fff;
-	border: 0;
-	border-radius: 8px;
-	padding: 10px 18px;
-	font-weight: 600;
-	cursor: pointer;
-}
-
-.lgpd-cookie-banner__btn:hover,
-.lgpd-cookie-banner__btn:focus {
-	filter: brightness(0.95);
-}
-
-.lgpd-cookie-banner__btn--ghost {
-	background: #ffffff;
-	color: #023c62;
-	border: 1px solid #023c62;
-}
-
 /* --- field_itens_p (icone_descricao) --- */
 .row-itens-p {
 	margin-top: 2rem;
@@ -3301,22 +3265,6 @@ body.path-painel {
 	line-height: 1.4;
 }
 
-@media (max-width: 767.98px) {
-	.lgpd-cookie-banner__content {
-		flex-direction: column;
-		align-items: flex-start;
-	}
-
-	.lgpd-cookie-banner__actions {
-		width: 100%;
-		flex-direction: column;
-	}
-
-	.lgpd-cookie-banner__btn {
-		width: 100%;
-	}
-}
-
 /* ── Correção de clique no reCAPTCHA (desktop e mobile) ─────────────────── */
 
 /*
@@ -3332,15 +3280,12 @@ body.path-painel {
 }
 
 /*
- * O selo do reCAPTCHA v3 fica no canto. Com o aviso de cookies aberto,
- * sobe para não ficar coberto. O selo permanece visível.
+ * O selo do reCAPTCHA v3 fica no canto e permanece visível. O recuo enquanto o
+ * aviso de cookies está aberto vive em modules/custom/custom_consent/css/consent.css
+ * (html.consent-pending).
  */
 .grecaptcha-badge {
 	z-index: 1990 !important;
-}
-
-body:has(#lgpd-cookie-banner.is-visible) .grecaptcha-badge {
-	bottom: 8.5rem !important;
 }
 
 .captcha_element,
@@ -3358,14 +3303,6 @@ body:has(#lgpd-cookie-banner.is-visible) .grecaptcha-badge {
 }
 
 /*
- * Impede que o banner LGPD (opacity: 0 mas posicionado fixo)
- * bloqueie cliques quando não está visível.
- */
-.lgpd-cookie-banner:not(.is-visible) {
-	pointer-events: none;
-}
-
-/*
  * No mobile, o cabeçalho sticky com z-index alto pode criar contextos de
  * empilhamento que interferem em elementos de formulário abaixo.
  * A propriedade isolation garante que o conteúdo do header não "vaze"
@@ -3378,10 +3315,6 @@ body:has(#lgpd-cookie-banner.is-visible) .grecaptcha-badge {
 
 	.captcha {
 		z-index: 3;
-	}
-
-	body:has(#lgpd-cookie-banner.is-visible) .grecaptcha-badge {
-		bottom: 18rem !important;
 	}
 }
 

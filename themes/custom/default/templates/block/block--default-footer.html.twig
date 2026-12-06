@@ -99,6 +99,7 @@
               {% for item in institucional_links %}
                 <li><a href="{{ item.href }}">{{ item.label|t }}</a></li>
               {% endfor %}
+              <li><button type="button" class="footer-link-button" data-custom-consent-open>{{ 'Preferências de Cookies'|t }}</button></li>
             </ul>
           </div>
           <div class="d-lg-none footer-accordion-item">
@@ -111,6 +112,7 @@
                 {% for item in institucional_links %}
                   <li><a href="{{ item.href }}">{{ item.label|t }}</a></li>
                 {% endfor %}
+                <li><button type="button" class="footer-link-button" data-custom-consent-open>{{ 'Preferências de Cookies'|t }}</button></li>
               </ul>
             </div>
           </div>

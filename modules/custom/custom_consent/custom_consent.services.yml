@@ -1,0 +1,7 @@
+services:
+  custom_consent.payload_validator:
+    class: Drupal\custom_consent\ConsentPayloadValidator
+
+  custom_consent.log_writer:
+    class: Drupal\custom_consent\ConsentLogWriter
+    arguments: ['@database', '@config.factory', '@datetime.time']

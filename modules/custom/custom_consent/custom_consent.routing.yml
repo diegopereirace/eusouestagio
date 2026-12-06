@@ -1,0 +1,18 @@
+custom_consent.log:
+  path: '/api/consentimento'
+  defaults:
+    _controller: '\Drupal\custom_consent\Controller\ConsentLogController::log'
+    _title: 'Registro de consentimento'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+custom_consent.settings:
+  path: '/admin/config/system/custom-consent'
+  defaults:
+    _form: '\Drupal\custom_consent\Form\ConsentSettingsForm'
+    _title: 'Consentimento de cookies'
+  requirements:
+    _permission: 'administer custom consent'

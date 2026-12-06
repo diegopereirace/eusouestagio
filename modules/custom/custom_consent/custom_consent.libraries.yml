@@ -1,0 +1,12 @@
+consent:
+  version: 1.x
+  header: true
+  css:
+    theme:
+      css/consent.css: {}
+  js:
+    js/consent.js: { preprocess: true }
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once

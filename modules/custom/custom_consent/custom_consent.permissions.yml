@@ -1,0 +1,4 @@
+administer custom consent:
+  title: 'Administrar consentimento de cookies'
+  description: 'Editar textos, categorias, serviços e versão da política de cookies (LGPD).'
+  restrict access: true

@@ -1,0 +1,62 @@
+_core:
+  default_config_hash: UkqjaAtZ_UHDhgRW9cY-DfyfHLxiTaGLRxL01NvNIgc
+langcode: pt-br
+policy_version: '1.0'
+cookie_ttl_days: 180
+log_retention_months: 60
+privacy_url: /politica-de-privacidade
+terms_url: /termos-de-uso
+texts:
+  banner_title: 'Sua privacidade importa'
+  banner_body: 'Usamos cookies estritamente necessários para o funcionamento do portal. Os demais (desempenho, funcionais e marketing) só são ativados se você permitir. Você pode mudar de ideia a qualquer momento pelo rodapé.'
+  btn_accept_all: 'Aceitar todos'
+  btn_reject: 'Rejeitar não essenciais'
+  btn_configure: 'Configurar preferências'
+  btn_save: 'Salvar preferências'
+  btn_close: Fechar
+  modal_title: 'Preferências de cookies'
+  modal_intro: 'Escolha quais categorias de cookies podem ser usadas. Os cookies estritamente necessários não podem ser desativados porque mantêm o portal seguro e funcionando. Você pode alterar suas escolhas quando quiser.'
+  footer_trigger: 'Preferências de Cookies'
+  reload_notice: 'Suas preferências foram salvas. Alguns serviços já carregados nesta página só deixam de funcionar após recarregar a página.'
+  embed_blocked: 'Este conteúdo depende de cookies de {category}.'
+  embed_allow: 'Permitir e carregar'
+  embed_preferences: Preferências
+  link_privacy: 'Política de Privacidade'
+  link_terms: 'Termos de Uso'
+  always_active: 'Sempre ativo'
+  no_services: 'Nenhum serviço ativo hoje.'
+categories:
+  necessary:
+    label: 'Estritamente Necessários'
+    description: 'Indispensáveis para o funcionamento e a segurança do portal (login, proteção de formulários e guarda da sua escolha de cookies). Não podem ser desativados.'
+    services:
+      -
+        name: 'Sessão autenticada'
+        provider: 'Eu Sou Estágio'
+        purpose: 'Manter o login e a proteção CSRF'
+        retention: 'Sessão do navegador'
+        cookie_pattern: 'SESS*, SSESS*'
+      -
+        name: 'Preferência de cookies'
+        provider: 'Eu Sou Estágio'
+        purpose: 'Guardar a sua escolha de consentimento'
+        retention: '180 dias'
+        cookie_pattern: ese_consent
+      -
+        name: 'Verificação antiabuso (reCAPTCHA)'
+        provider: Google
+        purpose: 'Prevenir robôs e fraudes em login, cadastros e contato'
+        retention: 'Conforme o Google (até 6 meses)'
+        cookie_pattern: ''
+  analytics:
+    label: 'Desempenho e Analytics'
+    description: 'Ajudam a entender como o portal é usado, para melhorar páginas e desempenho. Só são ativados com a sua permissão.'
+    services: {  }
+  functional:
+    label: Funcionais
+    description: 'Habilitam recursos opcionais, como vídeos e mapas incorporados de terceiros. Só são ativados com a sua permissão.'
+    services: {  }
+  marketing:
+    label: Marketing
+    description: 'Usados para publicidade e remarketing em plataformas de terceiros. Só são ativados com a sua permissão.'
+    services: {  }

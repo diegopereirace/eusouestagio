@@ -19,6 +19,7 @@ module:
   custom_candidaturas: 0
   custom_configs: 0
   custom_configs_users: 0
+  custom_consent: 0
   custom_notifications: 0
   custom_panel: 0
   datetime: 0

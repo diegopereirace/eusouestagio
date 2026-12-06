@@ -70,6 +70,7 @@ banner_para_empresas:
   css:
     component:
       dist/css/banner-para-empresas.css: {}
+      dist/css/empresas-figma.css: {}
   dependencies:
     - default/bootstrap
     - default/banner_carousel_js
@@ -80,6 +81,7 @@ banner_para_estudantes:
       dist/css/banner-para-estudantes.css: {}
   dependencies:
     - default/bootstrap
+    - default/fonts_inter
     - default/banner_carousel_js
     - default/banner_carousel_cinematic
 depoimentos_carousel:
@@ -140,18 +142,21 @@ beneficios_estudantes:
       dist/css/beneficios-estudantes.css: {}
   dependencies:
     - default/bootstrap
+    - default/fonts_inter
 oportunidades_estudantes:
   css:
     component:
       dist/css/oportunidades-estudantes.css: {}
   dependencies:
     - default/bootstrap
+    - default/fonts_inter
 jornada_estudante:
   css:
     component:
       dist/css/jornada-estudante.css: {}
   dependencies:
     - default/bootstrap
+    - default/fonts_inter
 perfil_destaque_estudante:
   css:
     component:
@@ -176,6 +181,7 @@ cta_v1_para_estudantes:
       dist/css/cta-v1-para-estudantes.css: {}
   dependencies:
     - default/bootstrap
+    - default/fonts_inter
 cta_v1_vagas:
   css:
     component:
@@ -214,17 +220,20 @@ vagas_hero_search:
       dist/css/components/vagas-hero-search.css: {}
   dependencies:
     - default/bootstrap
+    - default/fonts_inter
     - core/drupal
     - core/once
 vagas_lista_vertical:
   js:
     dist/js/vagas-lista-load-more.js: {}
     dist/js/vagas-lista-sort.js: {}
+    dist/js/vagas-lista-total.js: {}
   css:
     component:
       dist/css/components/vagas-lista-vertical.css: {}
   dependencies:
     - default/bootstrap
+    - default/fonts_inter
     - core/drupal
     - core/jquery
     - core/once
@@ -237,6 +246,7 @@ vagas_detalhe:
       dist/css/components/vagas-detalhe.css: {}
   dependencies:
     - default/bootstrap
+    - default/fonts_inter
     - core/drupal
     - core/once
 empresa_pagina:
@@ -245,6 +255,11 @@ empresa_pagina:
       dist/css/components/empresa-pagina.css: {}
   dependencies:
     - default/bootstrap
+auth_refino:
+  css:
+    component:
+      dist/css/components/auth-refino.css: {}
+
 login_card:
   css:
     component:
@@ -256,6 +271,7 @@ cadastro_candidato:
   css:
     component:
       dist/css/components/cadastro-candidato.css: {}
+      dist/css/components/cadastro-refino.css: {}
   dependencies:
     - default/bootstrap
 
@@ -263,6 +279,7 @@ cadastro_empresa:
   css:
     component:
       dist/css/components/cadastro-empresa.css: {}
+      dist/css/components/cadastro-refino.css: {}
   dependencies:
     - default/bootstrap
 

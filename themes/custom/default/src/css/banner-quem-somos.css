@@ -174,13 +174,69 @@ body.node--type-quem-somos .banner .region-wrapper-banner {
 }
 
 @media (min-width: 1200px) {
+	.banner-quem-somos-wrapper {
+		padding-block: 0;
+		background: linear-gradient(110deg, #fafafa 25%, #fff8f4 100%);
+	}
+
 	.banner-quem-somos-wrapper .banner-quem-somos {
-		min-height: 28rem;
+		min-height: 30rem;
+		padding-top: 0;
+	}
+
+	.banner-quem-somos-wrapper .banner-quem-somos__copy {
+		flex: 0 0 55%;
+		max-width: 55%;
+		padding-bottom: 0;
+	}
+
+	.banner-quem-somos-wrapper .banner-quem-somos__media {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		width: 465px;
+		max-width: none;
+		margin-bottom: 0;
+	}
+
+	.banner-quem-somos-wrapper .banner-quem-somos__media picture {
+		width: 100%;
+	}
+
+	.banner-quem-somos-wrapper .banner-quem-somos__title {
+		font-size: 3rem;
+		line-height: 1;
+	}
+
+	.banner-quem-somos-wrapper .banner-quem-somos__title span {
+		display: block;
+	}
+
+	.banner-quem-somos-wrapper .banner-quem-somos__lead {
+		max-width: 36rem;
+		font-size: 1.125rem;
+	}
+
+	.banner-quem-somos-wrapper .banner-quem-somos__btn {
+		min-height: 66px;
+		padding-inline: 2rem;
+		font-size: 1.25rem;
+		font-weight: 700;
+		border-radius: 12px;
 	}
 
 	.banner-quem-somos-wrapper .banner-quem-somos__img {
-		max-height: 34rem;
+		max-height: none;
 	}
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+	body.node--type-quem-somos .row.row-top { gap: 0.25rem; }
+	body.node--type-quem-somos .row.row-top > .col-top-1 { max-width: 100px; }
+	body.node--type-quem-somos .col-top-1 .wrap-logo img { width: 100px; max-width: 100px; }
+	body.node--type-quem-somos .wrap-menu .nav-link { padding-inline: 0.2rem; font-size: 0.75rem; }
+	body.node--type-quem-somos #header .btn.btn-top-login,
+	body.node--type-quem-somos #header .btn.btn-top-cadastrar { padding-inline: 0.45rem; }
 }
 
 /* Mobile: só copy/CTAs — coluna de mídia oculta (d-none d-md-block + picture). */
@@ -201,5 +257,10 @@ body.node--type-quem-somos .banner .region-wrapper-banner {
 
 	.banner-quem-somos-wrapper .banner-quem-somos__btn {
 		flex: 1 1 auto;
+	}
+
+	/* A margem negativa da row ultrapassa o container do rodapé nesta página. */
+	body.node--type-quem-somos .footer-main {
+		margin-inline: 0;
 	}
 }

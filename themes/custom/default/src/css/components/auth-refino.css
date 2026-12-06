@@ -1,0 +1,680 @@
+/**
+ * @file
+ * Refino de UI/UX de /user/login e /user/password (sem layout no Figma).
+ * Mesmos tokens e critérios de cadastro-refino.css (contraste AA, foco/erro acessíveis,
+ * campos de 48px/16px, botão laranja #FD7B1A de 48px). Escopo: body.page-user-login / body.page-user-password.
+ * Carregado em global-styling (não há template para /user/password onde anexar uma library).
+ */
+
+:is(.page-user-login, .page-user-password) {
+  --cad-border: #7d8da1;
+  --cad-border-hover: #4a5d73;
+  --cad-focus: #0a4a8a;
+  --cad-error: #b3261e;
+  --cad-muted: #566678;
+}
+
+/* Fonte: o body de /user/login não herda Poppins; campos e botões não herdam a fonte do pai por padrão. */
+:is(.page-user-login .login-page, .page-user-password, .page-user-register) :is(input, select, textarea, button, label, .alert) {
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.page-user-login .login-page {
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* ---- Cartão: estreito (480px) e centralizado ---- */
+.page-user-login .login-page__row > [class*='col-'] {
+  flex: 0 0 100%;
+  max-width: 480px;
+}
+
+.page-user-login .login-card {
+  padding: 2.5rem 2rem !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 28px rgba(7, 19, 46, 0.1) !important;
+}
+
+.page-user-login .login-card__title {
+  font-size: 1.75rem;
+  color: #0f2438;
+  margin-bottom: 1.5rem;
+}
+
+/* /user/password não tem template do tema: o formulário vira um cartão com a mesma aparência. */
+.page-user-password #user-pass {
+  max-width: 480px;
+  margin: 1.5rem auto 4rem;
+  padding: 2rem;
+  background: #fff;
+  border: 1px solid #e6ebf2;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(7, 19, 46, 0.1);
+}
+
+.page-user-password .tabs {
+  max-width: 480px;
+  margin: 2.5rem auto 0;
+}
+
+.page-user-password .tabs .nav-tabs {
+  justify-content: center;
+  gap: 0.25rem;
+  border-bottom: 0;
+}
+
+.page-user-password .tabs .nav-link {
+  border: 0;
+  border-radius: 8px;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.9375rem;
+  color: #003060;
+}
+
+.page-user-password .tabs .nav-link.active {
+  background: #eef1f5;
+  color: #003060;
+  font-weight: 600;
+}
+
+/* ---- Rótulos e campos ---- */
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) label:not(.form-check-label) {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #1f2d3d;
+}
+
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) .form-required::after,
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) label .text-danger {
+  color: var(--cad-error);
+}
+
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) .js-form-item {
+  margin-bottom: 1.25rem !important;
+}
+
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) input.form-control:not([type='submit']) {
+  box-sizing: border-box;
+  height: 3rem;
+  min-height: 3rem;
+  padding: 0.625rem 1rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #1f2d3d;
+  background-color: #fff;
+  border: 1px solid var(--cad-border);
+  border-radius: 8px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) input.form-control:not([type='submit'])::placeholder {
+  color: #637185;
+  opacity: 1;
+}
+
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) input.form-control:not([type='submit']):hover:not(:focus) {
+  border-color: var(--cad-border-hover);
+}
+
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) input.form-control:not([type='submit']):focus {
+  border-color: var(--cad-focus);
+  box-shadow: 0 0 0 3px rgba(10, 74, 138, 0.28);
+  outline: 0;
+}
+
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) input.form-control:not([type='submit']):is(.error, .is-invalid, [aria-invalid='true']) {
+  border-color: var(--cad-error);
+  background-color: #fff8f7;
+}
+
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) input.form-control:not([type='submit']):is(.error, .is-invalid, [aria-invalid='true']):focus {
+  box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.25);
+}
+
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) :is(.description, .form-text, .invalid-feedback) {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--cad-muted);
+}
+
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) .invalid-feedback {
+  font-weight: 500;
+  color: var(--cad-error);
+}
+
+/* ---- Mensagem de erro/aviso (alert): cor + ícone + texto ---- */
+.page-user-login .login-card__messages .alert,
+.page-user-password .alert {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  padding: 0.75rem 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  border-radius: 8px;
+}
+
+.page-user-login .login-card__messages .alert-danger,
+.page-user-password .alert-danger {
+  color: #8c1d18;
+  background: #fdecea;
+  border: 1px solid #f1b8b4;
+}
+
+.page-user-login .login-card__messages .alert a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* ---- Botão principal único (laranja, 48px) ---- */
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) input.btn-primary,
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) input[type='submit'] {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 0.5rem !important;
+  padding: 0.625rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  background-color: #fd7b1a;
+  border: 1px solid #fd7b1a;
+  border-radius: 8px;
+  box-shadow: none;
+  filter: none;
+}
+
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) input.btn-primary:hover,
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) input.btn-primary:focus,
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) input[type='submit']:hover,
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) input[type='submit']:focus {
+  color: #fff;
+  background-color: #e66e15;
+  border-color: #e66e15;
+  box-shadow: none;
+  filter: none;
+}
+
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) input.btn-primary:focus-visible,
+:is(.page-user-login #user-login-form, .page-user-password #user-pass) input[type='submit']:focus-visible {
+  outline: 3px solid #b85209;
+  outline-offset: 3px;
+}
+
+/* ---- Link secundário discreto, com alvo de toque de 44px ---- */
+.page-user-login .nav-link--user-password {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #003060;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.page-user-login .nav-link--user-password:hover,
+.page-user-login .nav-link--user-password:focus-visible {
+  color: #fd7b1a;
+}
+
+.page-user-login .nav-link--user-password:focus-visible,
+.page-user-password .tabs .nav-link:focus-visible {
+  outline: 3px solid rgba(10, 74, 138, 0.45);
+  outline-offset: 2px;
+}
+
+/* ---- Mobile: sem overflow causado pelo menu fora da tela ---- */
+@media (max-width: 767.98px) {
+  html:has(body.page-user-login),
+  html:has(body.page-user-password) {
+    overflow-x: clip;
+  }
+
+  .page-user-login .login-card {
+    padding: 1.75rem 1.25rem !important;
+  }
+
+  .page-user-password #user-pass {
+    margin-inline: 1rem;
+    padding: 1.5rem 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.page-user-login #user-login-form, .page-user-password #user-pass) input.form-control:not([type='submit']) {
+    transition: none;
+  }
+}
+
+/* Vence a regra antiga de login.css (.form-actions .btn-primary com --brand-orange e filter). */
+.page-user-login #user-login-form .form-actions input.btn-primary {
+  background-color: #fd7b1a;
+  border-color: #fd7b1a;
+  filter: none;
+}
+
+.page-user-login #user-login-form .form-actions input.btn-primary:hover,
+.page-user-login #user-login-form .form-actions input.btn-primary:focus {
+  background-color: #e66e15;
+  border-color: #e66e15;
+  filter: none;
+}
+
+@media (max-width: 767.98px) {
+  body.page-user-password,
+  .page-user-password #page-wrapper {
+    overflow-x: clip;
+  }
+}
+
+/* ===== /user/register (formulário nativo do Drupal): mesmo padrão visual do cadastro ===== */
+.page-user-register {
+  --cad-border: #7d8da1;
+  --cad-border-hover: #4a5d73;
+  --cad-focus: #0a4a8a;
+  --cad-error: #b3261e;
+  --cad-muted: #566678;
+}
+
+.page-user-register #user-register-form {
+  max-width: 720px;
+  margin: 1.5rem auto 4rem;
+  padding: 2rem;
+  background: #fff;
+  border: 1px solid #e6ebf2;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(7, 19, 46, 0.1);
+}
+
+.page-user-register .tabs {
+  max-width: 720px;
+  margin: 2.5rem auto 0;
+}
+
+.page-user-register .tabs .nav-tabs {
+  justify-content: center;
+  gap: 0.25rem;
+  border-bottom: 0;
+}
+
+.page-user-register .tabs .nav-link {
+  border: 0;
+  border-radius: 8px;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.9375rem;
+  color: #003060;
+}
+
+.page-user-register .tabs .nav-link.active {
+  background: #eef1f5;
+  color: #003060;
+  font-weight: 600;
+}
+
+.page-user-register .tabs .nav-link:focus-visible,
+.page-user-register #user-register-form a:focus-visible {
+  outline: 3px solid rgba(10, 74, 138, 0.45);
+  outline-offset: 2px;
+}
+
+/* Rótulos, ritmo vertical e textos de ajuda */
+.page-user-register #user-register-form .js-form-item,
+.page-user-register #user-register-form .form-item {
+  margin-bottom: 1.25rem;
+}
+
+.page-user-register #user-register-form :is(label, legend, .fieldset-legend, .form-label):not(.form-check-label) {
+  display: block;
+  float: none;
+  width: auto;
+  margin-bottom: 0.375rem;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #1f2d3d;
+}
+
+.page-user-register #user-register-form .form-required::after {
+  color: var(--cad-error);
+}
+
+.page-user-register #user-register-form :is(.description, .form-text, .field-suffix) {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--cad-muted);
+}
+
+/* Títulos de bloco (Endereço, Instituição de Ensino, Experiências...) */
+.page-user-register #user-register-form :is(h3, h4, .fieldset-legend, summary) {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #0f2438;
+}
+
+.page-user-register #user-register-form fieldset {
+  margin: 2rem 0 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #eef2f7;
+}
+
+/* Campos: 48px, 16px, borda com contraste, foco e erro visíveis */
+.page-user-register #user-register-form :is(input.form-control, input.form-email, input.form-date, select.form-select, textarea) {
+  box-sizing: border-box;
+  min-height: 3rem;
+  padding: 0.625rem 1rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #1f2d3d;
+  background-color: #fff;
+  border: 1px solid var(--cad-border);
+  border-radius: 8px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.page-user-register #user-register-form select.form-select {
+  padding-right: 2rem;
+  background-position: right 0.75rem center;
+}
+
+.page-user-register #user-register-form textarea {
+  min-height: 7rem;
+}
+
+.page-user-register #user-register-form :is(input.form-control, input.form-email, input.form-date, select.form-select, textarea):hover:not(:focus) {
+  border-color: var(--cad-border-hover);
+}
+
+.page-user-register #user-register-form :is(input.form-control, input.form-email, input.form-date, select.form-select, textarea):focus {
+  border-color: var(--cad-focus);
+  box-shadow: 0 0 0 3px rgba(10, 74, 138, 0.28);
+  outline: 0;
+}
+
+.page-user-register #user-register-form :is(.error, .is-invalid, [aria-invalid='true']):is(input, select, textarea) {
+  border-color: var(--cad-error);
+  background-color: #fff8f7;
+}
+
+.page-user-register #user-register-form .invalid-feedback,
+.page-user-register #user-register-form .form-item--error-message {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--cad-error);
+}
+
+/* Checkboxes (deficiência, termo): caixa de 20px e alvo de 44px */
+.page-user-register #user-register-form .form-check,
+.page-user-register #user-register-form .form-type-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  min-height: 44px;
+  padding-left: 0;
+}
+
+.page-user-register #user-register-form .form-check-input,
+.page-user-register #user-register-form input[type='checkbox'] {
+  float: none;
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.125rem 0 0;
+  border-color: var(--cad-border);
+}
+
+.page-user-register #user-register-form .form-type-checkbox label {
+  margin-bottom: 0;
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+/* Botões: principal laranja; "Adicionar ..." / "Escolher" como secundários */
+.page-user-register #user-register-form input#edit-submit {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  background-color: #fd7b1a;
+  border: 1px solid #fd7b1a;
+  border-radius: 8px;
+}
+
+.page-user-register #user-register-form input#edit-submit:hover,
+.page-user-register #user-register-form input#edit-submit:focus {
+  background-color: #e66e15;
+  border-color: #e66e15;
+}
+
+.page-user-register #user-register-form input#edit-submit:focus-visible {
+  outline: 3px solid #b85209;
+  outline-offset: 3px;
+}
+
+.page-user-register #user-register-form :is(.field-add-more-submit, .field-dragdrop-mode-submit, .paragraphs-dropdown-action) {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #003060;
+  background: #fff;
+  border: 1px solid var(--cad-border);
+  border-radius: 8px;
+}
+
+.page-user-register #user-register-form :is(.field-add-more-submit, .field-dragdrop-mode-submit):hover {
+  background: #eef1f5;
+}
+
+.page-user-register #user-register-form :is(.field-add-more-submit, .field-dragdrop-mode-submit):focus-visible {
+  outline: 3px solid rgba(10, 74, 138, 0.45);
+  outline-offset: 2px;
+}
+
+/* Mobile: respiro menor e sem overflow do menu fora da tela */
+@media (max-width: 767.98px) {
+  html:has(body.page-user-register) {
+    overflow-x: clip;
+  }
+
+  body.page-user-register,
+  .page-user-register #page-wrapper {
+    overflow-x: clip;
+  }
+
+  .page-user-register #user-register-form {
+    margin-inline: 1rem;
+    padding: 1.5rem 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-user-register #user-register-form :is(input, select, textarea) {
+    transition: none;
+  }
+}
+
+/* ===== /user/register: cartões de seção (mesmo padrão de /cadastro/candidato, sem banner) ===== */
+.page-user-register #user-register-form {
+  max-width: none;
+  margin: 0 auto 4rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  width: 100%;
+}
+
+.page-user-register main > .container,
+.page-user-register .main-content {
+  max-width: 100%;
+}
+
+.page-user-register #user-register-form,
+.page-user-register .tabs {
+  padding-inline: 12px; /* mobile: borda esquerda do formulário = 24px, como a logo */
+}
+
+/* O contêiner da página já segue a grade (540/720/960/1140/1320) com 12px de padding por lado:
+   o formulário o compensa para alinhar sua borda à da logo do header. */
+@media (min-width: 576px) {
+  .page-user-register #user-register-form,
+  .page-user-register .tabs {
+    width: calc(100% + 24px);
+    max-width: none;
+    margin-inline: -12px;
+    padding-inline: 0;
+  }
+}
+
+.page-user-register .tabs {
+  margin: 2rem auto 1.5rem;
+}
+
+.page-user-register #user-register-form .cadastro-section {
+  background: #fff;
+  border: 1px solid #e6ebf2;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(7, 19, 46, 0.06);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  margin-bottom: 1.5rem;
+}
+
+.page-user-register #user-register-form .cadastro-section--actions {
+  border-color: rgba(253, 123, 26, 0.28);
+  box-shadow: 0 10px 28px rgba(253, 123, 26, 0.08);
+}
+
+.page-user-register #user-register-form .cadastro-section__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #eef2f7;
+}
+
+.page-user-register #user-register-form .cadastro-section__icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.85rem;
+  background: rgba(0, 48, 96, 0.08);
+  color: #003060;
+  font-size: 1.05rem;
+}
+
+.page-user-register #user-register-form .cadastro-section__title {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #0f2438;
+}
+
+.page-user-register #user-register-form .cadastro-section__subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--cad-muted);
+}
+
+.page-user-register #user-register-form .cadastro-section__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .page-user-register #user-register-form .cadastro-section__grid {
+    grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  }
+
+  .page-user-register #user-register-form .cadastro-section__grid > .is-full {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .page-user-register #user-register-form .cadastro-section__grid {
+    grid-template-columns: repeat(min(var(--cols, 2), 2), minmax(0, 1fr));
+  }
+}
+
+.page-user-register #user-register-form .cadastro-section__grid > * {
+  margin: 0;
+  min-width: 0;
+}
+
+.page-user-register #user-register-form .cadastro-section__grid > .is-full[id='edit-actions'] {
+  margin-top: 0.5rem;
+}
+
+/* Fieldset de Endereço: o título já está no cartão; os campos viram grade de 3 colunas. */
+.page-user-register #user-register-form #edit-group-endereco {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.page-user-register #user-register-form #edit-group-endereco > legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.page-user-register #user-register-form #edit-group-endereco > .fieldset-wrapper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .page-user-register #user-register-form #edit-group-endereco > .fieldset-wrapper {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.page-user-register #user-register-form #edit-group-endereco .js-form-item {
+  margin: 0;
+}
+
+/* Ritmo da grade: anula as margens .mb-3 do Bootstrap dentro dos cartões. */
+.page-user-register #user-register-form .cadastro-section__grid > * {
+  margin-bottom: 0 !important;
+}
+
+.page-user-register #user-register-form .cadastro-section__grid .js-form-item {
+  margin-bottom: 0 !important;
+}
+
+/* O título do cartão já nomeia o widget de paragraphs: o h4 duplicado fica só para leitores de tela. */
+.page-user-register #user-register-form :is(#edit-field-instituicao-ensino-wrapper, #edit-field-experiencias-profissionais-wrapper) > :is(h4, .fieldset-legend, legend, .form-label) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.page-user-register #user-register-form :is(#edit-field-instituicao-ensino-wrapper, #edit-field-experiencias-profissionais-wrapper) .table-responsive,
+.page-user-register #user-register-form :is(#edit-field-instituicao-ensino-wrapper, #edit-field-experiencias-profissionais-wrapper) .tabledrag-wrapper {
+  overflow-x: visible;
+}

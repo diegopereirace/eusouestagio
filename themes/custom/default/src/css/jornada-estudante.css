@@ -22,7 +22,7 @@
 }
 
 .block-jornada-estudante .je-header__title {
-  font-family: 'Poppins', sans-serif;
+  font-family: Inter, "Segoe UI", sans-serif;
   font-weight: 700;
   font-size: 1.75rem;
   line-height: 1.35;
@@ -47,7 +47,7 @@
   height: 48px;
   border-radius: 50%;
   margin-bottom: 1rem;
-  font-family: 'Poppins', sans-serif;
+  font-family: Inter, "Segoe UI", sans-serif;
   font-weight: 700;
   font-size: 1.125rem;
   line-height: 1;
@@ -61,7 +61,7 @@
 }
 
 .block-jornada-estudante .je-card__title {
-  font-family: 'Poppins', sans-serif;
+  font-family: Inter, "Segoe UI", sans-serif;
   font-weight: 600;
   font-size: 1.0625rem;
   line-height: 1.35;
@@ -70,7 +70,7 @@
 }
 
 .block-jornada-estudante .je-card__text {
-  font-family: 'Poppins', sans-serif;
+  font-family: Inter, "Segoe UI", sans-serif;
   font-weight: 400;
   font-size: 0.875rem;
   line-height: 1.5;
@@ -101,5 +101,55 @@
 
   .block-jornada-estudante .je-card__title {
     font-size: 1rem;
+  }
+}
+
+/* ============================================================
+ * Figma Estudantes (FE-02) — cards 256×200, gap 26, Inter.
+ * ============================================================ */
+.block-jornada-estudante .je-container {
+  max-width: 1184px;
+}
+
+.block-jornada-estudante .je-header__title {
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 38px;
+  letter-spacing: -0.3px;
+}
+
+.block-jornada-estudante .je-grid {
+  --bs-gutter-x: 26px;
+  --bs-gutter-y: 26px;
+  margin-top: 48px !important;
+}
+
+.block-jornada-estudante .je-card {
+  min-height: 200px;
+  border-radius: 12px;
+  background-color: #f8f9ff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+.block-jornada-estudante .je-card__title {
+  margin-bottom: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #000;
+}
+
+.block-jornada-estudante .je-card__text {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@media (max-width: 575.98px) {
+  .block-jornada-estudante .je-header__title {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .block-jornada-estudante .je-card__title {
+    font-size: 14px;
   }
 }

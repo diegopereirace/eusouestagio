@@ -81,6 +81,31 @@
   border: 1px solid #0f172a;
 }
 
+#block-default-ctav1quemsomos.block-cta-v1 {
+  background: #f6f8ff;
+  padding: 64px 40px;
+}
+
+#block-default-ctav1quemsomos.block-cta-v1 .cta-v1 {
+  margin: 0 auto;
+}
+
+#block-default-ctav1quemsomos.block-cta-v1 .cta-v1__copy {
+  max-width: 100%;
+}
+
+@media (min-width: 992px) {
+  #block-default-ctav1quemsomos.block-cta-v1 .cta-v1__subtitle { font-size: 1.125rem; }
+  #block-default-ctav1quemsomos.block-cta-v1 .cta-v1__btn {
+    min-height: 66px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    border-radius: 12px;
+  }
+  #block-default-ctav1quemsomos.block-cta-v1 .cta-v1__btn--primary { min-width: 269px; }
+  #block-default-ctav1quemsomos.block-cta-v1 .cta-v1__btn--secondary { min-width: 393px; }
+}
+
 .block-cta-v1 .cta-v1__btn--secondary:hover,
 .block-cta-v1 .cta-v1__btn--secondary:focus {
   background-color: #f8fafc;
@@ -128,6 +153,7 @@
 }
 
 @media (max-width: 575.98px) {
+  #block-default-ctav1quemsomos.block-cta-v1 { padding: 40px 24px; }
   .block-cta-v1 .cta-v1 {
     margin-top: 40px;
     margin-bottom: 40px;

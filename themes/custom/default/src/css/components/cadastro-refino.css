@@ -1,0 +1,323 @@
+/**
+ * @file
+ * Refino de UI/UX dos cadastros (candidato e empresa). Sem layout no Figma:
+ * boas práticas (hierarquia, rótulos, ritmo vertical, foco/erro acessíveis, contraste AA).
+ * Escopo: body.page-cadastro-candidato / body.page-cadastro-empresa. Não altera campos nem regras do formulário.
+ */
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) {
+  --cad-border: #7d8da1; /* 3,4:1 sobre branco (WCAG 1.4.11) */
+  --cad-border-hover: #4a5d73;
+  --cad-focus: #0a4a8a;
+  --cad-error: #b3261e;
+  --cad-muted: #566678; /* 5,9:1 */
+}
+
+/* Grade do site: banner e formulário usam a mesma largura/borda esquerda que a logo do header. */
+:is(.page-cadastro-candidato, .page-cadastro-empresa) :is(.cadastro-candidato-banner__content, .cadastro-candidato-page__form-wrap, .cadastro-empresa-page__form-wrap) {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) :is(.cadastro-candidato-form-stack, .cadastro-empresa-form-stack) {
+  max-width: none;
+  margin-inline: 0;
+}
+
+@media (min-width: 576px) {
+  :is(.page-cadastro-candidato, .page-cadastro-empresa) :is(.cadastro-candidato-banner__content, .cadastro-candidato-page__form-wrap, .cadastro-empresa-page__form-wrap) {
+    max-width: 540px;
+    padding-inline: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  :is(.page-cadastro-candidato, .page-cadastro-empresa) :is(.cadastro-candidato-banner__content, .cadastro-candidato-page__form-wrap, .cadastro-empresa-page__form-wrap) {
+    max-width: 720px;
+  }
+}
+
+@media (min-width: 992px) {
+  :is(.page-cadastro-candidato, .page-cadastro-empresa) :is(.cadastro-candidato-banner__content, .cadastro-candidato-page__form-wrap, .cadastro-empresa-page__form-wrap) {
+    max-width: 960px;
+  }
+}
+
+@media (min-width: 1200px) {
+  :is(.page-cadastro-candidato, .page-cadastro-empresa) :is(.cadastro-candidato-banner__content, .cadastro-candidato-page__form-wrap, .cadastro-empresa-page__form-wrap) {
+    max-width: 1140px;
+  }
+}
+
+@media (min-width: 1400px) {
+  :is(.page-cadastro-candidato, .page-cadastro-empresa) :is(.cadastro-candidato-banner__content, .cadastro-candidato-page__form-wrap, .cadastro-empresa-page__form-wrap) {
+    max-width: 1320px;
+  }
+}
+
+/* Legenda de obrigatórios (texto real inserido por global.js). */
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-required-note {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--cad-muted);
+}
+
+/* Cartões de seção: ritmo e respiro consistentes. */
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section {
+  border-radius: 12px;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  margin-bottom: 1.5rem;
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section__subtitle {
+  color: var(--cad-muted);
+}
+
+/* Ritmo vertical único: as colunas, os itens e a linha somavam 3 × 16px de margem (vãos grandes). */
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section .row {
+  --bs-gutter-y: 1.25rem;
+  margin-bottom: 0 !important;
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section .row > [class*='col-'],
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section .js-form-item {
+  margin-bottom: 0 !important;
+}
+
+/* Rótulos sempre visíveis acima do campo. */
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section label:not(.form-check-label) {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600 !important; /* vence o utilitário .fw-bold (700) da marcação do candidato */
+  line-height: 1.35;
+  color: #1f2d3d;
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section .form-required::after,
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section label .text-danger {
+  color: var(--cad-error);
+}
+
+/* Campos: 48px, raio 8px, borda com contraste, hover e foco visíveis. */
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section :is(.form-control, .form-select, .form-control-lg, input[type='text'], input[type='email'], input[type='tel'], input[type='password'], textarea) {
+  border-radius: 8px;
+  border-color: var(--cad-border);
+  color: #1f2d3d;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section :is(.form-control, .form-select)::placeholder {
+  color: #637185;
+  opacity: 1;
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section :is(.form-control, .form-select):hover:not(:disabled):not(:focus):not([type='submit']) {
+  border-color: var(--cad-border-hover);
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section :is(.form-control, .form-select):focus,
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section :is(.form-control, .form-select):focus-visible {
+  border-color: var(--cad-focus);
+  box-shadow: 0 0 0 3px rgba(10, 74, 138, 0.28);
+  outline: 0;
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section :is(.form-control, .form-select):disabled,
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section :is(.form-control, .form-select)[readonly] {
+  background-color: #eef1f5;
+  color: #5b6877;
+  cursor: not-allowed;
+}
+
+/* Erro: cor + ícone + texto, junto ao campo. */
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section :is(.form-control, .form-select):is(.error, .is-invalid, [aria-invalid='true']) {
+  border-color: var(--cad-error);
+  background-color: #fff8f7;
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section :is(.form-control, .form-select):is(.error, .is-invalid, [aria-invalid='true']):focus {
+  box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.25);
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section .invalid-feedback {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--cad-error);
+}
+
+/* Textos de ajuda. */
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section :is(.form-text, .description) {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--cad-muted);
+}
+
+/* Aceite dos termos e rádios: alvo de toque ≥ 44px, caixa de 20px. */
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section .form-check {
+  align-items: center;
+  min-height: 44px;
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section .form-check-input {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-color: var(--cad-border);
+  margin-top: 0;
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section .form-check-input:focus-visible {
+  box-shadow: 0 0 0 3px rgba(10, 74, 138, 0.28);
+  outline: 0;
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section .form-check-label {
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+/* Botão principal: único, evidente, 48px, raio 8px; foco visível. */
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section--actions input:is(.btn-primary, .js-empresa-submit, .js-candidato-submit) {
+  min-height: 48px;
+  border-radius: 8px;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section--actions input:is(.btn-primary, .js-empresa-submit, .js-candidato-submit):focus-visible {
+  outline: 3px solid rgba(10, 74, 138, 0.45);
+  outline-offset: 2px;
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section--actions input:is(.btn-primary, .js-empresa-submit, .js-candidato-submit):disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (min-width: 768px) {
+  :is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section--actions input:is(.btn-primary, .js-empresa-submit, .js-candidato-submit) {
+    width: auto;
+    min-width: 280px;
+    display: block;
+    margin-inline: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section :is(.form-control, .form-select) {
+    transition: none;
+  }
+}
+
+/* O template estreita o formulário com col-xl-10/col-xxl-9; ocupa a grade inteira, alinhada à logo e ao banner. */
+:is(.page-cadastro-candidato, .page-cadastro-empresa) :is(.cadastro-candidato-page__form-wrap, .cadastro-empresa-page__form-wrap) > .row > [class*='col-'] {
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Botão de envio: não herdar cor/borda dos campos. */
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section--actions input:is(.btn-primary, .js-empresa-submit, .js-candidato-submit) {
+  color: #fff;
+  border-color: #fd7b1a;
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section--actions input:is(.btn-primary, .js-empresa-submit, .js-candidato-submit):hover,
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section--actions input:is(.btn-primary, .js-empresa-submit, .js-candidato-submit):focus {
+  border-color: #e66e15;
+}
+
+/* Legendas de grupos (ex.: Previsão de formatura) com o mesmo estilo dos rótulos. */
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section :is(legend, .fieldset-legend, .form-label.fieldset-legend) {
+  float: none;
+  width: auto;
+  margin-bottom: 0.375rem;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #1f2d3d;
+}
+
+/* Selects: menos padding lateral, para colunas estreitas não cortarem "- Selecione -". */
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section .form-select {
+  padding-left: 0.75rem;
+  padding-right: 2rem;
+  background-position: right 0.625rem center;
+  text-overflow: ellipsis;
+}
+
+/* "Previsão de formatura": o texto do rótulo é um nó solto na coluna (marcação do formulário). */
+.page-cadastro-candidato .cadastro-section [class*='col-']:has(> .form-item-field-previsao-formatura-month, #edit-field-previsao-formatura-month) {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #1f2d3d;
+}
+
+.page-cadastro-candidato .cadastro-section [class*='col-']:has(#edit-field-previsao-formatura-month) :is(.form-select, .description, .form-text, small, .text-muted) {
+  font-weight: 400;
+}
+
+.page-cadastro-candidato .cadastro-section [class*='col-']:has(#edit-field-previsao-formatura-month) .form-select {
+  font-size: 1rem;
+  color: #212529;
+}
+
+/* Aceite dos termos: caixa alinhada à 1ª linha, texto contínuo e erro abaixo, alinhado ao texto. */
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section .form-check.js-form-item-field-termo {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: 0.625rem;
+  padding: 0 !important; /* o JS de validação aplica borda/padding inline no contêiner */
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section .form-check.js-form-item-field-termo .form-check-input {
+  margin-top: 0.125rem;
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section .form-check.js-form-item-field-termo .form-check-label {
+  flex: 1 1 calc(100% - 2rem);
+  min-width: 0;
+  color: #1f2d3d;
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section .form-check.js-form-item-field-termo .invalid-feedback {
+  flex: 0 0 100%;
+  margin-top: 0.375rem;
+  padding-left: 0; /* erro alinhado à esquerda, sob a caixa de seleção */
+}
+
+/* Botão de envio: hover só escurece o laranja; foco por teclado com anel coerente com o botão. */
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section--actions input:is(.btn-primary, .js-empresa-submit, .js-candidato-submit):hover,
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section--actions input:is(.btn-primary, .js-empresa-submit, .js-candidato-submit):focus {
+  background-color: #e66e15;
+  border-color: #e66e15;
+  color: #fff;
+  box-shadow: none;
+}
+
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section--actions input:is(.btn-primary, .js-empresa-submit, .js-candidato-submit):focus-visible {
+  outline: 3px solid #b85209; /* 4,6:1 sobre branco */
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* Respiro entre o banner e o primeiro cartão (antes: margem negativa, 0px). */
+:is(.page-cadastro-candidato) .cadastro-candidato-page__form-wrap,
+:is(.page-cadastro-empresa) .cadastro-empresa-page__form-wrap {
+  margin-top: 0;
+  padding-top: 2.5rem;
+}
+
+@media (max-width: 767.98px) {
+  :is(.page-cadastro-candidato) .cadastro-candidato-page__form-wrap,
+  :is(.page-cadastro-empresa) .cadastro-empresa-page__form-wrap {
+    padding-top: 1.5rem;
+  }
+}

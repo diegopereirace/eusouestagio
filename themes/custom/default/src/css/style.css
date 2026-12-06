@@ -1287,8 +1287,8 @@ html[dir='rtl'] .js input.form-autocomplete.ui-autocomplete-loading {
 /* "Ver todas as vagas ›" — Vagas de Destaque (Home + Para Estudantes). Ref. Figma: #002B5C, Poppins 400/14/20, letter-spacing 0.14px. */
 .css-vagas-home #vagas-home-header .link--primary,
 .css-vagas-home #mais-vagas-mobile .link--primary,
-.css-vagas-page #vagas-pe-header .link--primary,
-.css-vagas-page #mais-vagas-pe-mobile .link--primary {
+:is(.css-vagas-home, .css-vagas-page) #vagas-pe-header .link--primary,
+:is(.css-vagas-home, .css-vagas-page) #mais-vagas-pe-mobile .link--primary {
 	color: #002b5c;
 	font-family: 'Poppins', sans-serif;
 	font-size: 14px;
@@ -1301,18 +1301,18 @@ html[dir='rtl'] .js input.form-autocomplete.ui-autocomplete-loading {
 .css-vagas-home #vagas-home-header .link--primary:focus,
 .css-vagas-home #mais-vagas-mobile .link--primary:hover,
 .css-vagas-home #mais-vagas-mobile .link--primary:focus,
-.css-vagas-page #vagas-pe-header .link--primary:hover,
-.css-vagas-page #vagas-pe-header .link--primary:focus,
-.css-vagas-page #mais-vagas-pe-mobile .link--primary:hover,
-.css-vagas-page #mais-vagas-pe-mobile .link--primary:focus {
+:is(.css-vagas-home, .css-vagas-page) #vagas-pe-header .link--primary:hover,
+:is(.css-vagas-home, .css-vagas-page) #vagas-pe-header .link--primary:focus,
+:is(.css-vagas-home, .css-vagas-page) #mais-vagas-pe-mobile .link--primary:hover,
+:is(.css-vagas-home, .css-vagas-page) #mais-vagas-pe-mobile .link--primary:focus {
 	color: #001a3e;
 	text-decoration: none;
 }
 
 .css-vagas-home #vagas-home-header .link--primary .fa-angle-right,
 .css-vagas-home #mais-vagas-mobile .link--primary .fa-angle-right,
-.css-vagas-page #vagas-pe-header .link--primary .fa-angle-right,
-.css-vagas-page #mais-vagas-pe-mobile .link--primary .fa-angle-right {
+:is(.css-vagas-home, .css-vagas-page) #vagas-pe-header .link--primary .fa-angle-right,
+:is(.css-vagas-home, .css-vagas-page) #mais-vagas-pe-mobile .link--primary .fa-angle-right {
 	margin-left: 4px;
 	color: inherit;
 }
@@ -3044,6 +3044,8 @@ body.path-painel {
 	}
 
 	.site-footer-custom .footer-main {
+		/* gutter de 24px: a margem negativa da linha (-12px) cabe no padding de 12px do container (antes -15px vazava 3px) */
+		--bs-gutter-x: 1.5rem;
 		padding-left: 0;
 		padding-right: 0;
 	}
@@ -3591,3 +3593,217 @@ nav[aria-label] .pagination.js-pager__items .page-item.active .page-link {
 	}
 }
 
+
+/* -- Alinhamento Figma (home v2): header, O que fazemos, rodapé ------- */
+@media (min-width: 768px) {
+	/* Header Figma: 99px; menu cinza-escuro sem destaque laranja; Cadastrar #FD7B1A. */
+	#header #navbar-main.navbar {
+		margin-block: 3px !important; /* vence .my-2 do Bootstrap */
+	}
+
+	#header .wrap-menu .nav-link {
+		color: #333;
+		font-weight: 400;
+	}
+
+	#header .wrap-menu .nav-link:hover,
+	#header .wrap-menu .nav-link:focus {
+		color: #fd7b1a;
+	}
+
+	#header .btn.btn-top-login,
+	#header .btn.btn-top-cadastrar {
+		min-height: 44px;
+	}
+
+	#header .btn.btn-top-cadastrar {
+		background-color: #fd7b1a;
+		border-color: #fd7b1a;
+	}
+}
+
+/* O que fazemos: barra do título separada do corpo, verde/laranja Figma. */
+.block-o-que-fazemos-bt .oqf-card__header {
+	margin-bottom: 5px;
+	border-radius: 6px;
+}
+
+.block-o-que-fazemos-bt .oqf-card__body {
+	border-width: 1px;
+	border-radius: 6px;
+}
+
+.block-o-que-fazemos-bt .oqf-cards > .oqf-card:nth-child(2) .oqf-card__header {
+	background-color: #00c21a;
+}
+
+.block-o-que-fazemos-bt .oqf-cards > .oqf-card:nth-child(2) .oqf-card__body {
+	border-color: #00c21a;
+}
+
+.block-o-que-fazemos-bt .oqf-cards > .oqf-card:nth-child(3) .oqf-card__header {
+	background-color: #fd7b1a;
+}
+
+.block-o-que-fazemos-bt .oqf-cards > .oqf-card:nth-child(3) .oqf-card__body {
+	border-color: #fd7b1a;
+}
+
+/* Rodapé: ícones sociais em linha e e-mail sem quebra no meio da palavra. */
+.site-footer-custom .footer-social {
+	flex-wrap: nowrap;
+	gap: 12px;
+}
+
+.site-footer-custom .footer-contact-item a.footer-contact-link {
+	overflow-wrap: break-word;
+	word-break: normal;
+}
+
+/* Home mobile: offcanvas do menu fora da viewport gerava 3px de overflow horizontal. */
+@media (max-width: 767.98px) {
+	html:has(body.path-frontpage),
+	body.path-frontpage {
+		overflow-x: clip;
+	}
+}
+
+/* Tablet (768–991px): mesmo espaçamento logo↔menu que Sobre nós (antes só lá), sem sobreposição. */
+@media (min-width: 768px) and (max-width: 991.98px) {
+	.row.row-top {
+		gap: 0.25rem;
+	}
+
+	.row.row-top > .col-top-1 {
+		max-width: 100px;
+	}
+
+	.col-top-1 .wrap-logo img {
+		width: 100px;
+		max-width: 100px;
+	}
+
+	.wrap-menu .nav-link {
+		padding-inline: 0.2rem;
+		font-size: 0.75rem;
+	}
+
+	#header .btn.btn-top-login,
+	#header .btn.btn-top-cadastrar {
+		padding-inline: 0.45rem;
+	}
+}
+
+/* Mobile: header 87px (sub-pixel do top mobile somava 87,8px). */
+@media (max-width: 767.98px) {
+	#header #navbar-main.navbar {
+		margin-block: 7.6px !important;
+	}
+}
+
+/* Estudantes: mesma grade de 3 colunas da Home a partir de 768px (a view usa col-md-6). */
+@media (min-width: 768px) {
+	body.path-para-estudantes .css-vagas-home .view-content > .views-row {
+		flex: 0 0 auto;
+		width: 33.33333333%;
+	}
+}
+
+@property --hdr-bar {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 99px;
+}
+
+/* Desktop (>=1200px): header sticky compacto ao rolar (classe is-scrolled via global.js).
+   O #header reserva sempre 99px no layout (conteúdo não se move); só a barra branca (::before)
+   e a linha de conteúdo encolhem, centralizadas verticalmente. */
+@media (min-width: 1200px) {
+	/* Fundo branco atrás da área reservada do header (rola com o documento, sem JS): com a barra
+	   compacta, a faixa de 28px abaixo dela nunca mostra o fundo da página ao subir rápido. */
+	#page {
+		position: relative;
+		isolation: isolate;
+	}
+
+	#page::before {
+		content: '';
+		position: absolute;
+		inset: 0 0 auto 0;
+		height: 99px;
+		background: #fff;
+		z-index: -1;
+	}
+
+	#header {
+		--hdr-bar: 99px;
+		transition: --hdr-bar 0.25s ease;
+		height: 99px;
+		min-height: 99px;
+		background: transparent;
+		box-shadow: none;
+		pointer-events: none;
+	}
+
+	#header::before {
+		content: '';
+		position: absolute;
+		inset: 0 0 auto 0;
+		height: var(--hdr-bar);
+		background: #fff;
+		box-shadow: 0 1px 0 rgba(0, 48, 96, 0.06);
+		transition: box-shadow 0.25s ease;
+	}
+
+	#header > .row {
+		position: relative;
+		display: flex;
+		align-items: center;
+		height: var(--hdr-bar);
+		margin: 0;
+		pointer-events: auto;
+	}
+
+	#header > .row > * {
+		width: 100%;
+	}
+
+	#header #navbar-main.navbar {
+		margin-block: 0 !important;
+		padding-block: 0;
+	}
+
+	#header .block-default-top > .content.container {
+		padding-block: 0;
+	}
+
+	#header .col-top-1 .wrap-logo img {
+		transition: width 0.25s ease, max-width 0.25s ease;
+	}
+
+	#header.is-scrolled {
+		--hdr-bar: 71px;
+	}
+
+	#header.is-scrolled::before {
+		box-shadow: 0 1px 0 rgba(0, 48, 96, 0.1), 0 4px 16px rgba(0, 48, 96, 0.06);
+	}
+
+	#header.is-scrolled .col-top-1 .wrap-logo img {
+		width: 100px;
+		max-width: 100px;
+		max-height: 52px;
+	}
+
+	#header.is-scrolled .row.row-top > .col-top-1 {
+		max-width: 100px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#header,
+	#header::before,
+	#header .col-top-1 .wrap-logo img {
+		transition: none;
+	}
+}

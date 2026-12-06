@@ -564,3 +564,185 @@
     row-gap: 0.3rem;
   }
 }
+
+/* -- Alinhamento Figma (frame "Vaga"): Inter, container 1152, tipografia e espaçamentos -- */
+.vaga-detalhe,
+.vaga-detalhe h1,
+.vaga-detalhe h2,
+.vaga-detalhe h3,
+.vaga-detalhe .accordion-button {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Figma: conteúdo de 1152px. O container da vaga está dentro do container do layout (1140),
+   então fixa 1176px (1152 + padding) centralizado no pai. */
+@media (min-width: 1200px) {
+  .vaga-detalhe .container {
+    position: relative;
+    left: 50%;
+    width: 1176px;
+    max-width: none;
+    margin-inline: 0;
+    transform: translateX(-50%);
+  }
+
+  /* Colunas do Figma: principal 768px, sidebar 360px, vão de 24px. */
+  .vaga-detalhe .container .row > .col-lg-8 {
+    flex: 0 0 auto;
+    width: calc(100% - 384px);
+  }
+
+  .vaga-detalhe .container .row > .col-lg-4 {
+    flex: 0 0 auto;
+    width: 384px;
+  }
+}
+
+/* Mobile: offcanvas do menu fora da viewport gerava 3px de overflow horizontal. */
+@media (max-width: 767.98px) {
+  html:has(body.node--type-vagas),
+  body.node--type-vagas {
+    overflow-x: clip;
+  }
+}
+
+.vaga-detalhe__header {
+  padding: 2rem;
+  border-radius: 12px;
+}
+
+.vaga-detalhe__logo img {
+  width: 100px;
+  height: 100px;
+  border-radius: 8px;
+}
+
+.vaga-detalhe__title {
+  font-size: 2rem;
+  line-height: 1.25;
+}
+
+.vaga-detalhe__meta,
+.vaga-detalhe__local {
+  font-size: 0.875rem;
+}
+
+.vaga-detalhe__badge {
+  padding: 0.55rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.vaga-detalhe__section-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.vaga-detalhe__section-body,
+.vaga-detalhe__requisitos-body {
+  padding: 2rem;
+}
+
+.vaga-detalhe__requisitos-body ul,
+.vaga-detalhe__requisitos-body ol {
+  gap: 1.25rem;
+}
+
+.vaga-detalhe__requisitos-body li::before,
+.vaga-detalhe__requisitos-body p::before {
+  flex-basis: 1.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0;
+}
+
+.vaga-detalhe__beneficio-card {
+  min-height: 9.375rem;
+  gap: 1rem;
+}
+
+.vaga-detalhe__beneficio-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.vaga-detalhe__empresa-card {
+  padding: 2rem;
+}
+
+.vaga-detalhe__empresa-card-nome {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.vaga-detalhe__empresa-sobre {
+  font-size: 0.875rem;
+}
+
+.vaga-detalhe__empresa-cta {
+  padding: 0.85rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+/* FAQ: chevron na ponta direita (o margin-left fixo o colava ao texto), itens a 12px. */
+.vaga-detalhe__faq .accordion-item {
+  margin-bottom: 0.75rem;
+  border-radius: 8px;
+}
+
+.vaga-detalhe__faq .accordion-button {
+  padding: 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #111;
+}
+
+.vaga-detalhe__faq .accordion-button::after {
+  margin-left: auto;
+}
+
+/* Sidebar: botão 24px/700, raio 8px; resumo no azul claro do Figma. */
+.vaga-detalhe__btn-candidatar {
+  border-radius: 8px;
+  font-size: 1.5rem;
+}
+
+.vaga-detalhe__acoes,
+.vaga-detalhe__resumo {
+  padding: 1.5rem;
+}
+
+.vaga-detalhe__resumo {
+  background: #eff4ff;
+  border-color: #d5e3f7;
+}
+
+.vaga-detalhe__resumo-row {
+  font-size: 0.875rem;
+}
+
+.vaga-detalhe__resumo-row:not(:last-child) {
+  border-bottom: 0;
+}
+
+@media (max-width: 575.98px) {
+  .vaga-detalhe__header,
+  .vaga-detalhe__section-body,
+  .vaga-detalhe__requisitos-body,
+  .vaga-detalhe__empresa-card {
+    padding: 1.25rem 1rem;
+  }
+
+  .vaga-detalhe__title {
+    font-size: 1.5rem;
+  }
+
+  .vaga-detalhe__section-title {
+    font-size: 1.25rem;
+  }
+
+  .vaga-detalhe__btn-candidatar {
+    font-size: 1.125rem;
+  }
+}

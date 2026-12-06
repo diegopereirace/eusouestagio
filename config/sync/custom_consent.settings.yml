@@ -8,7 +8,7 @@ privacy_url: /politica-de-privacidade
 terms_url: /termos-de-uso
 texts:
   banner_title: 'Sua privacidade importa'
-  banner_body: 'Usamos cookies estritamente necessários para o funcionamento do portal. Os demais (desempenho, funcionais e marketing) só são ativados se você permitir. Você pode mudar de ideia a qualquer momento pelo rodapé.'
+  banner_body: 'Usamos cookies essenciais para o portal funcionar. Os demais só são ativados com a sua permissão, e você pode mudar de ideia a qualquer momento pelo rodapé.'
   btn_accept_all: 'Aceitar todos'
   btn_reject: 'Rejeitar não essenciais'
   btn_configure: 'Configurar preferências'

@@ -20278,3 +20278,34 @@ function _custom_configs_publish_legal_page_body(string $uuid, string $title, st
   ]);
 }
 
+/**
+ * Feature 074: encurta o texto padrão do banner de cookies (custom_consent).
+ *
+ * Idempotente: só troca texts.banner_body quando ainda é o texto padrão antigo
+ * (ou vazio). Edição editorial no admin é preservada (prod-owned 071). Não
+ * altera policy_version, então quem já decidiu não vê o banner de novo.
+ *
+ * Deploy destino: updb → cim → updb → cim → cr (scripts/deploy-prod.sh).
+ */
+function custom_configs_update_11108(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('custom_consent')) {
+    return (string) t('Módulo custom_consent não instalado; nada a fazer.');
+  }
+
+  $old = 'Usamos cookies estritamente necessários para o funcionamento do portal. Os demais (desempenho, funcionais e marketing) só são ativados se você permitir. Você pode mudar de ideia a qualquer momento pelo rodapé.';
+  $new = 'Usamos cookies essenciais para o portal funcionar. Os demais só são ativados com a sua permissão, e você pode mudar de ideia a qualquer momento pelo rodapé.';
+
+  $config = \Drupal::configFactory()->getEditable('custom_consent.settings');
+  $current = trim((string) $config->get('texts.banner_body'));
+
+  if ($current === $new) {
+    return (string) t('Texto do banner de cookies já está atualizado.');
+  }
+  if ($current !== '' && $current !== $old) {
+    return (string) t('Texto do banner de cookies já editado no admin — preservado.');
+  }
+
+  $config->set('texts.banner_body', $new)->save();
+  return (string) t('Texto padrão do banner de cookies encurtado.');
+}
+

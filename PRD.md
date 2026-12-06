@@ -513,8 +513,8 @@ Pergunta padrão: *“Essa alteração estrutural exige atualização no PRD.md?
 | Path | Role |
 |------|------|
 | `/cadastro/candidato` | anônimo — banner `<picture>` + card (feature **059**); redirect pós-login automático → `/painel/estudante/perfil` |
-| `/termos-de-uso` | público — Página Básica seed (`custom_configs_update_11089`; UUID `a1b2c3d4-…abc01`) |
-| `/politica-de-privacidade` | público — Página Básica seed (`custom_configs_update_11089`; UUID `a1b2c3d4-…abc02`) |
+| `/termos-de-uso` | público — Página Básica seed (`custom_configs_update_11089`; UUID `a1b2c3d4-…abc01`); texto jurídico v1.0 de `assets/legal/termos-de-uso.html` via `11107` (só se body vazio/placeholder) |
+| `/politica-de-privacidade` | público — Página Básica seed (`custom_configs_update_11089`; UUID `a1b2c3d4-…abc02`); texto jurídico v1.0 de `assets/legal/politica-de-privacidade.html` via `11107` (só se body vazio/placeholder) |
 | `/cadastro/empresa` | anônimo |
 | `/meu-perfil` | autenticado (legado; cadastro candidato usa o painel) |
 | `/admin/perfil/empresa` | empresa |

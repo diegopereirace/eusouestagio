@@ -25,7 +25,7 @@
 
   const DEFAULT_TEXTS = {
     banner_title: 'Sua privacidade importa',
-    banner_body: '',
+    banner_body: 'Usamos cookies essenciais para o portal funcionar. Os demais só são ativados com a sua permissão, e você pode mudar de ideia a qualquer momento pelo rodapé.',
     btn_accept_all: 'Aceitar todos',
     btn_reject: 'Rejeitar não essenciais',
     btn_configure: 'Configurar preferências',
@@ -550,16 +550,18 @@
     banner.setAttribute('aria-describedby', 'ese-consent-banner-desc');
     banner.hidden = state.decided;
 
+    const content = el('div', 'ese-consent__content');
     const title = el('h2', 'ese-consent__title', text('banner_title'));
     title.id = 'ese-consent-banner-title';
-    banner.appendChild(title);
+    content.appendChild(title);
 
     const desc = el('p', 'ese-consent__text', text('banner_body') + ' ');
     desc.id = 'ese-consent-banner-desc';
     desc.appendChild(internalLink(cfg.privacyUrl, text('link_privacy')));
     desc.appendChild(document.createTextNode(' · '));
     desc.appendChild(internalLink(cfg.termsUrl, text('link_terms')));
-    banner.appendChild(desc);
+    content.appendChild(desc);
+    banner.appendChild(content);
 
     const actions = el('div', 'ese-consent__actions');
     actions.appendChild(button(text('btn_accept_all'), () => decide('accept_all', { analytics: true, functional: true, marketing: true })));
@@ -717,6 +719,26 @@
     container.appendChild(ui.toast);
     document.body.appendChild(container);
     ui.built = true;
+    trackBannerHeight();
+  }
+
+  /**
+   * Publica a altura real do banner em --consent-banner-h (usada só para
+   * recuar WhatsApp e selo reCAPTCHA). Sem ResizeObserver, vale o fallback CSS.
+   */
+  function trackBannerHeight() {
+    if (typeof window.ResizeObserver !== 'function') {
+      return;
+    }
+    const update = () => {
+      if (ui.banner.hidden) {
+        root.style.removeProperty('--consent-banner-h');
+        return;
+      }
+      root.style.setProperty('--consent-banner-h', ui.banner.offsetHeight + 'px');
+    };
+    new window.ResizeObserver(update).observe(ui.banner);
+    update();
   }
 
   Drupal.behaviors.customConsent = {

@@ -8,7 +8,7 @@ dependencies:
 
 configure: mimemail_example.example
 
-# Information added by Drupal.org packaging script on 2026-11-04
-version: '2.0.4'
+# Information added by Drupal.org packaging script on 2026-12-03
+version: '2.0.5'
 project: 'mimemail'
-datestamp: 1793807319
+datestamp: 1796335640

@@ -2,6 +2,8 @@
 
 namespace Drupal\mimemail_example\Form;
 
+use Drupal\Component\Utility\DeprecationHelper;
+use Drupal\file\Upload\FormFileUploader;
 use Drupal\Component\Utility\EmailValidatorInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -196,7 +198,7 @@ class ExampleForm extends FormBase {
       $form_state->setErrorByName('to', $this->t('That email address is not valid.'));
     }
 
-    $file = file_save_upload('attachment', [], 'temporary://', 0);
+    $file = DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.5.0', fn() => \Drupal::service(FormFileUploader::class)->saveFormUploadedFiles('attachment', [], 'temporary://', 0), fn() => file_save_upload('attachment', [], 'temporary://', 0));
     if ($file) {
       $form_state->setValue(['params', 'attachments'], [['filepath' => $file->getFileUri()]]);
     }

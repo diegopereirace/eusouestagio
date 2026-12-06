@@ -29,6 +29,8 @@ bash scripts/deploy-prod.sh   # updb → cim → updb → cim → cr
 
 Pré-requisito: `settings.php` ativo alinhado a `settings.php.prod` (`config_sync_directory = 'config/sync'`). Nenhuma etapa manual no admin.
 
+Atrás de Nginx/CDN, confirmar que o `settings.php` ativo define `reverse_proxy`, `reverse_proxy_addresses` e `reverse_proxy_trusted_headers` (modelo comentado em `settings.php.prod`); sem isso `getClientIp()` devolve o IP do proxy e o limite por IP do endpoint passa a ser global.
+
 ## Cenários de validação
 
 | # | Cenário | Como verificar | Esperado |
@@ -47,7 +49,7 @@ Pré-requisito: `settings.php` ativo alinhado a `settings.php.prod` (`config_syn
 | 12 | Formulários e flutuantes (SC-009) | `/cadastro/candidato`, `/cadastro/empresa`, `/contato`, `/user/login` em 390 px e 1440 px | WhatsApp e selo reCAPTCHA visíveis e clicáveis; submissão funciona |
 | 13 | Embed bloqueado | Inserir `iframe.embed-requires-consent` de teste | Sem `src` nem conexão ao terceiro; aviso com botões; "Permitir e carregar" carrega |
 | 14 | Falha fechada | Bloquear cookies no navegador | Opcionais continuam bloqueados; navegação normal |
-| 15 | Endpoint (SC-006) | `curl` conforme contrato: válido, Origin externo, JSON inválido, 31ª chamada/h | `204`, `403`, `400`, `429`; sem `Set-Cookie`; sem IP/uid/UA na tabela |
+| 15 | Endpoint (SC-006) | `curl` conforme contrato: válido, Origin externo, JSON inválido, 11ª chamada/h com o mesmo `id` (ou 301ª por IP) | `204`, `403`, `400`, `429`; sem `Set-Cookie`; sem IP/uid/UA na tabela |
 | 16 | Retenção | Reduzir `log_retention_months` em ambiente de teste, inserir linha antiga, `drush cron` | Linha expirada removida |
 | 17 | Prod-owned (SC-010) | Alterar texto no admin; reexecutar `updb` + `cim` | Texto editado preservado |
 
@@ -65,7 +67,13 @@ No container local do `drupal` o `psql` não está instalado, então `sql:query`
 docker compose exec -T drupal vendor/bin/phpunit -c core modules/custom/custom_consent
 ```
 
-Pré-requisito: dependências de desenvolvimento do core (`drupal/core-dev`) e `SIMPLETEST_BASE_URL`/`SIMPLETEST_DB`. **No ambiente local atual o `phpunit` não está instalado** (`vendor/phpunit` ausente e sem `require-dev` no `composer.json`). Os testes foram escritos, mas **não executados** (ver "Resultado da implementação").
+Boot do `consent.js` (Node 20+, sem dependências; roda no ambiente atual):
+
+```powershell
+node --test modules/custom/custom_consent/tests/js/consent.boot.test.mjs
+```
+
+Pré-requisito do PHPUnit: dependências de desenvolvimento do core (`drupal/core-dev`) e `SIMPLETEST_BASE_URL`/`SIMPLETEST_DB`. **No ambiente local atual o `phpunit` não está instalado** (`vendor/phpunit` ausente e sem `require-dev` no `composer.json`). Os testes foram escritos, mas **não executados** (ver "Resultado da implementação").
 
 ## Resultado da implementação (2026-12-06)
 

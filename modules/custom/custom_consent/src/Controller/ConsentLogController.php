@@ -26,7 +26,9 @@ class ConsentLogController extends ControllerBase {
 
   public const MAX_BODY_BYTES = 1024;
   public const FLOOD_WINDOW = 3600;
-  public const FLOOD_IP_LIMIT = 30;
+  // Teto alto de propósito: escolas, empresas e proxies reversos concentram
+  // muitos visitantes legítimos em um único IP. O freio fino é por UUID.
+  public const FLOOD_IP_LIMIT = 300;
   public const FLOOD_UUID_LIMIT = 10;
   public const FLOOD_IP_EVENT = 'custom_consent.log';
   public const FLOOD_UUID_EVENT = 'custom_consent.log_uuid';

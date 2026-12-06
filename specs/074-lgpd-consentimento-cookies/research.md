@@ -76,6 +76,8 @@ Não foi lido o código dos dois módulos nesta etapa; a coluna "cobre?" abaixo 
 
 **Decisão**: limpeza por **lista de permissão** (fail-safe pró-privacidade): ao salvar/revogar, o JS apaga todo cookie legível em `document.cookie` cujo nome **não** case com os padrões declarados na categoria "Estritamente Necessários" (`SESS*`, `SSESS*`, `ese_consent`, …). Tenta `domain` do host e dos domínios-pai e `path` `/` + caminhos ancestrais.
 
+**Exceção fixa em código**: cookies de estado de interface do core (`has_js`, `Drupal.toolbar.*`, `Drupal.tableDrag.*`) nunca são apagados (constante `UI_COOKIES` em `consent.js`); sem rastreio, evitam quebrar toolbar e arrastar-e-soltar para usuários logados.
+
 **Limites declarados**: cookies `HttpOnly` e de terceiros (ex.: `_GRECAPTCHA` em `google.com`) não são acessíveis por JS; scripts já em memória só param após recarregar — o modal exibe aviso quando houver serviço opt-in ativo na aba (FR-009).
 
 **Alternativa rejeitada**: apagar só por padrões das categorias opcionais (lista negra) — esqueceria cookies não declarados.
@@ -85,7 +87,7 @@ Não foi lido o código dos dois módulos nesta etapa; a coluna "cobre?" abaixo 
 **Decisão**: tabela `custom_consent_log` via `hook_schema` (PostgreSQL 16), endpoint `POST /api/consentimento` (JSON), limpeza em `hook_cron`.
 
 - **Minimização**: colunas `consent_uuid`, `policy_version`, `action`, `categories`, `created` (UTC). **Sem** IP, user-agent, uid ou referrer.
-- **Antiabuso**: (1) `Origin`/`Referer` precisa ter o mesmo host da requisição; (2) `Content-Type: application/json`, corpo ≤ 1 KB; (3) validação estrita de esquema (UUID v4, `version` igual à vigente, `action` em enum, três booleanos); (4) Flood API: 30 requisições/h por IP **pseudonimizado** (HMAC com `private_key`/`hash_salt`, identificador expira em 1 h) e 10/h por `consent_uuid`.
+- **Antiabuso**: (1) `Origin`/`Referer` precisa ter o mesmo host da requisição; (2) `Content-Type: application/json`, corpo ≤ 1 KB; (3) validação estrita de esquema (UUID v4, `version` igual à vigente, `action` em enum, três booleanos); (4) Flood API: 300 requisições/h por IP **pseudonimizado** (teto alto por causa de NAT/proxy; era 30/h) (HMAC com `private_key`/`hash_salt`, identificador expira em 1 h) e 10/h por `consent_uuid`.
 - **CSRF**: não usa `_csrf_token` (anônimo sem sessão não tem token e isso criaria cookie de sessão, quebrando cache). A defesa é Origin + rate limit + validação; o endpoint só **insere** linha minimizada, sem efeito sobre dados de terceiros.
 - **Resiliência no cliente**: `fetch(..., {keepalive:true})`; em falha grava **um** payload pendente em `localStorage` e reenvia no próximo carregamento. A escolha local vale imediatamente.
 - **Retenção**: 60 meses (config), expurgo em lotes de 5000 por cron.

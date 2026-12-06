@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\custom_consent\Functional;
 
+use Drupal\custom_consent\Controller\ConsentLogController;
 use Drupal\Tests\BrowserTestBase;
 use Psr\Http\Message\ResponseInterface;
 
@@ -126,8 +127,10 @@ class ConsentLogEndpointTest extends BrowserTestBase {
     $this->assertSame(405, $response->getStatusCode());
   }
 
-  public function testRateLimitPerIpReturns429OnThirtyFirstCall(): void {
-    for ($i = 1; $i <= 30; $i++) {
+  public function testRateLimitPerIpReturns429OnThreeHundredFirstCall(): void {
+    $limit = ConsentLogController::FLOOD_IP_LIMIT;
+    $this->assertSame(300, $limit);
+    for ($i = 1; $i <= $limit; $i++) {
       $response = $this->post($this->validBody(['id' => $this->randomUuid()]));
       $this->assertSame(204, $response->getStatusCode(), "Chamada $i");
     }
@@ -136,7 +139,7 @@ class ConsentLogEndpointTest extends BrowserTestBase {
     $this->assertSame('3600', $response->getHeaderLine('Retry-After'));
     $this->assertSame('{"error":"rate_limited"}', (string) $response->getBody());
     $this->assertFalse($response->hasHeader('Set-Cookie'));
-    $this->assertSame(30, $this->rowCount());
+    $this->assertSame($limit, $this->rowCount());
   }
 
   public function testRateLimitPerUuidReturns429OnEleventhCall(): void {

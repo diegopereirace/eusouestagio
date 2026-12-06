@@ -41,7 +41,9 @@ Receptor do comprovante de consentimento (FR-011, FR-012). Rota `custom_consent.
 | `403` | Origin/Referer de outro host | `{"error":"forbidden"}` |
 | `409` | Versão diferente da vigente | `{"error":"stale_version"}` (cliente recarrega estado) |
 | `413` / `415` | Tamanho / tipo | `{"error":"…"}` |
-| `429` | Flood (30/h por IP pseudonimizado ou 10/h por `id`) | `{"error":"rate_limited"}` + `Retry-After: 3600` |
+| `429` | Flood (300/h por IP pseudonimizado ou 10/h por `id`) | `{"error":"rate_limited"}` + `Retry-After: 3600` |
+
+**Nota sobre o limite por IP**: o teto de 300/h é deliberadamente alto, pois escolas, empresas e proxies reversos concentram muitos visitantes legítimos em um único IP; o freio fino é o limite por `id`. Para que `getClientIp()` devolva o IP real do visitante atrás de Nginx/CDN, o `settings.php` ativo precisa definir `reverse_proxy`, `reverse_proxy_addresses` e `reverse_proxy_trusted_headers` (ver `settings.php.prod`); sem isso todos os visitantes dividem o mesmo contador.
 
 Todas as respostas: `Cache-Control: no-store, private`. Nenhuma resposta ecoa dados enviados.
 

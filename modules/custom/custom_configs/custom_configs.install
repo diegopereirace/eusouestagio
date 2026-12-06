@@ -20302,7 +20302,8 @@ function custom_configs_update_11108(): string {
     return (string) t('Texto do banner de cookies já está atualizado.');
   }
   if ($current !== '' && $current !== $old) {
-    return (string) t('Texto do banner de cookies já editado no admin — preservado.');
+    \Drupal::logger('custom_configs')->notice('11108: banner_body divergente do padrão antigo; texto novo NÃO aplicado (edição do admin preservada).');
+  return (string) t('Texto do banner de cookies editado no admin — preservado; o texto padrão novo NÃO foi aplicado.');
   }
 
   $config->set('texts.banner_body', $new)->save();

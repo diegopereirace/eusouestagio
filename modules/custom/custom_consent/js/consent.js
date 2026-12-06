@@ -20,6 +20,10 @@
   const COOKIE_NAME = cfg.cookieName || 'ese_consent';
   const LEGACY_COOKIE = 'lgpd_consent';
   const PENDING_KEY = 'ese_consent_pending';
+  // Cookies de estado de interface do core do Drupal (legíveis por JS, sem
+  // rastreio): nunca são apagados pela limpeza, para não quebrar toolbar,
+  // arrastar-e-soltar do admin e detecção de JS para usuários logados.
+  const UI_COOKIES = ['has_js', 'Drupal.toolbar.*', 'Drupal.tableDrag.*'];
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   const root = document.documentElement;
 
@@ -153,7 +157,7 @@
    * Permitidos: padrões de "necessary" + padrões das categorias autorizadas.
    */
   function cleanupCookies(cats) {
-    const allowed = [COOKIE_NAME];
+    const allowed = [COOKIE_NAME].concat(UI_COOKIES);
     (cfg.categories || []).forEach((category) => {
       if (category.required || cats[category.id]) {
         patternsOf(category).forEach((pattern) => allowed.push(pattern));

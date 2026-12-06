@@ -4,6 +4,14 @@
  */
 
 /* /para-estudantes: Node shell + alias; body.path-para-estudantes via preprocess_html. */
+body.path-para-estudantes {
+	overflow-x: hidden;
+}
+
+body.path-para-estudantes #page-wrapper {
+	overflow-x: hidden;
+}
+
 body.path-para-estudantes .region-wrapper-banner.full-width > .container {
 	max-width: none;
 	width: 100%;
@@ -18,7 +26,7 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 
 .banner-para-estudantes-wrapper {
 	--bpes-orange: #fd7b1a;
-	--bpes-navy: #1e3a5f;
+	--bpes-navy: #023c62;
 	position: relative;
 	overflow-x: clip;
 	width: 100%;
@@ -78,8 +86,9 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 .banner-para-estudantes-wrapper .banner-para-estudantes__ctas {
 	position: absolute;
 	z-index: 3;
-	left: clamp(1rem, 4vw, 3rem);
-	bottom: 2.75rem;
+	/* Alinhado à margem esquerda do banner, como no padrão de referência. */
+	left: clamp(1rem, 3vw, 3.5rem);
+	bottom: 3rem;
 	align-items: center;
 	max-width: calc(100% - 6rem);
 	line-height: 1.2;
@@ -91,11 +100,13 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 }
 
 .banner-para-estudantes-wrapper .banner-para-estudantes__btn {
+	box-sizing: border-box;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	padding: 0.75rem 1.25rem;
-	border-radius: 0.5rem;
+	min-height: 44px;
+	padding: 0 1.5rem;
+	border-radius: 8px;
 	font-family: Poppins, sans-serif;
 	font-size: 0.9375rem;
 	font-weight: 600;
@@ -108,6 +119,7 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 	background-color: var(--bpes-orange);
 	border: 1px solid var(--bpes-orange);
 	color: #fff;
+	box-shadow: 0 4px 12px rgba(253, 123, 26, 0.3);
 }
 
 .banner-para-estudantes-wrapper .banner-para-estudantes__btn--primary:hover,
@@ -119,7 +131,7 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 
 .banner-para-estudantes-wrapper .banner-para-estudantes__btn--secondary {
 	background-color: #fff;
-	border: 1px solid var(--bpes-navy);
+	border: 1px solid #e1e3e8;
 	color: var(--bpes-navy);
 }
 
@@ -132,8 +144,8 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 .banner-para-estudantes-wrapper .carousel-indicators {
 	position: absolute;
 	left: auto;
-	right: 1.25rem;
-	bottom: 1.25rem;
+	right: 2.25rem;
+	bottom: 2rem;
 	z-index: 4;
 	display: flex;
 	justify-content: flex-end;
@@ -141,7 +153,7 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 	width: auto;
 	margin: 0;
 	padding: 0;
-	gap: 0.45rem;
+	gap: 0.5rem;
 }
 
 .banner-para-estudantes-wrapper .carousel-indicators [data-bs-target] {
@@ -153,7 +165,7 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 	padding: 0;
 	border: 0;
 	border-radius: 999px;
-	background-color: #fff;
+	background-color: #9ca3af;
 	opacity: 1;
 	text-indent: -9999px;
 	overflow: hidden;
@@ -174,25 +186,32 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 	z-index: 4;
 }
 
+.banner-para-estudantes-wrapper .carousel-control-prev {
+	left: 1.5rem;
+}
+
+.banner-para-estudantes-wrapper .carousel-control-next {
+	right: 1.5rem;
+}
+
 .banner-para-estudantes-wrapper .carousel-control-prev-icon,
 .banner-para-estudantes-wrapper .carousel-control-next-icon {
 	width: 2.75rem;
 	height: 2.75rem;
 	background-repeat: no-repeat;
 	background-position: center;
-	background-size: 1.35rem 1.35rem;
-	background-color: var(--bpes-orange);
+	background-size: 1.75rem 1.75rem;
+	background-color: transparent;
 	border-radius: 50%;
-	filter: none;
-	box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+	filter: drop-shadow(0 1px 2px rgb(0 0 0 / 75%));
 }
 
 .banner-para-estudantes-wrapper .carousel-control-prev-icon {
-	background-image: url('/themes/custom/default/assets/images/icon-arrow-left.png');
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12H4M10 6l-6 6 6 6'/%3E%3C/svg%3E");
 }
 
 .banner-para-estudantes-wrapper .carousel-control-next-icon {
-	background-image: url('/themes/custom/default/assets/images/icon-arrow-right.png');
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16M14 6l6 6-6 6'/%3E%3C/svg%3E");
 }
 
 .banner-para-estudantes-wrapper .carousel-control-prev:hover,
@@ -206,7 +225,8 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 .banner-para-estudantes-wrapper .carousel-control-next:hover .carousel-control-next-icon,
 .banner-para-estudantes-wrapper .carousel-control-prev:focus-visible .carousel-control-prev-icon,
 .banner-para-estudantes-wrapper .carousel-control-next:focus-visible .carousel-control-next-icon {
-	background-color: #e66e12;
+	outline: 2px solid var(--bpes-orange);
+	outline-offset: 2px;
 }
 
 /* Tablet intermediário: aspect do slide; CTAs ainda em overlay (≥768px). */
@@ -280,5 +300,13 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 		.banner-para-estudantes-wrapper .banner-para-estudantes__ctas > a {
 			flex: 1 1 100%;
 		}
+	}
+}
+
+/* Desktop: overflow-x hidden no body/#page-wrapper quebra o header sticky; clip não cria scroll container. */
+@media (min-width: 1200px) {
+	body.path-para-estudantes,
+	body.path-para-estudantes #page-wrapper {
+		overflow-x: clip;
 	}
 }

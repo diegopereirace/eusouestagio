@@ -4,6 +4,14 @@
  * Feature 052: path-para-empresas (pós-11028); CTAs mobile @ 767.98px.
  */
 
+body.path-para-empresas {
+	overflow-x: hidden;
+}
+
+body.path-para-empresas #page-wrapper {
+	overflow-x: hidden;
+}
+
 /* Barrio region--full-width: outer full-width + inner .container. */
 body.path-para-empresas .region-wrapper-banner.full-width > .container {
 	max-width: none;
@@ -274,5 +282,13 @@ body.path-para-empresas .banner .region-wrapper-banner {
 		.banner-para-empresas-wrapper .banner-para-empresas__ctas > a {
 			flex: 1 1 100%;
 		}
+	}
+}
+
+/* Desktop: overflow-x hidden no body/#page-wrapper quebra o header sticky; clip não cria scroll container. */
+@media (min-width: 1200px) {
+	body.path-para-empresas,
+	body.path-para-empresas #page-wrapper {
+		overflow-x: clip;
 	}
 }

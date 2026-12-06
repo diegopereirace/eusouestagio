@@ -1,0 +1,296 @@
+/**
+ * Listagem /vagas — ajustes Figma (frame 196-768, FE-04).
+ * Escopo: body.path-vagas. Sem sidebars/recomendados/grade-lista do Figma (decisão do usuário).
+ * Coluna da lista: 100% da largura do contêiner da página (decisão do usuário; antes limitada a 800px).
+ */
+body.path-vagas .css-vagas-page {
+  font-family: Inter, "Segoe UI", sans-serif;
+}
+
+body.path-vagas .css-vagas-page .vagas-lista-layout:not(.vagas-lista-layout--with-aside) {
+  max-width: none;
+  width: 100%;
+}
+
+/* ---------- Barra de resultados ---------- */
+body.path-vagas .css-vagas-page .vagas-lista-toolbar {
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  background: #fff;
+  border: 1px solid #eeeef0;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03);
+}
+
+body.path-vagas .css-vagas-page .vagas-lista-toolbar__total {
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #45464d;
+}
+
+body.path-vagas .css-vagas-page .vagas-lista-toolbar__total-num {
+  margin-right: 0.3em;
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #0b1c30;
+}
+
+body.path-vagas .css-vagas-page .vagas-lista-toolbar__sort-label {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: #45464d;
+}
+
+body.path-vagas .css-vagas-page .vagas-lista-toolbar__sort-select {
+  min-height: 2.25rem;
+  padding: 0.25rem 1.75rem 0.25rem 0.25rem;
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  color: #000;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2345464d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.25rem center;
+  background-size: 1rem;
+  border: 0;
+  border-radius: 6px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* ---------- Cards ---------- */
+body.path-vagas .css-vagas-page .vagas-lista {
+  gap: 24px;
+}
+
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__inner {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  column-gap: 24px;
+  row-gap: 0;
+  align-items: start;
+  padding: 24px;
+  border: 1px solid #eeeef0;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+  font-family: Inter, "Segoe UI", sans-serif;
+}
+
+body.path-vagas .css-vagas-page .item-vaga--lista--destaque .vaga-lista__inner {
+  border: 2px solid #58a83c;
+  padding: 23px;
+}
+
+/* O corpo vira "transparente" para o grid: published e CTA dividem a última linha. */
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__body {
+  display: contents;
+}
+
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__logo {
+  grid-column: 1;
+  grid-row: 1 / span 5;
+  border-radius: 8px;
+}
+
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__title,
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__meta,
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__facts,
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__tags {
+  grid-column: 2 / span 2;
+}
+
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__title {
+  grid-row: 1;
+  margin: 0 0 6px;
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 24px;
+  color: #000;
+}
+
+body.path-vagas .css-vagas-page .item-vaga--lista--destaque .vaga-lista__title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__meta {
+  grid-row: 2;
+  margin: 0 0 16px;
+  font-size: 1rem;
+  line-height: 24px;
+  color: #45464d;
+}
+
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__facts {
+  grid-row: 3;
+  margin: 0 0 16px;
+  gap: 8px 24px;
+  font-size: 0.875rem;
+  color: #45464d;
+}
+
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__bolsa {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #000;
+}
+
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__tags {
+  grid-row: 4;
+  gap: 8px;
+  margin: 0 0 24px;
+}
+
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__tag {
+  padding: 0 12px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 26px;
+  color: #45464d;
+  background: #dce9ff;
+  border-radius: 6px;
+}
+
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__tag--more {
+  font-weight: 500;
+  color: #0b1c30;
+  background: #dce9ff;
+}
+
+/* Divisor + linha final (publicação à esquerda, botão à direita). */
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__inner::after {
+  content: '';
+  grid-column: 2 / span 2;
+  grid-row: 5;
+  align-self: start;
+  height: 0;
+  border-top: 1px solid #eeeef0;
+}
+
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__published {
+  grid-column: 2;
+  grid-row: 5;
+  align-self: center;
+  margin: 16px 0 0;
+  font-size: 0.875rem;
+  color: #76777d;
+}
+
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__actions {
+  grid-column: 3;
+  grid-row: 5;
+  align-self: end;
+  margin: 16px 0 0;
+}
+
+/* Selo "Destaque": aba colada no canto superior direito. */
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__badge {
+  top: 0;
+  right: 0;
+  gap: 8px;
+  padding: 8px 20px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 20px;
+  border-radius: 0 10px 0 12px;
+}
+
+body.path-vagas .css-vagas-page .item-vaga--lista--destaque .vaga-lista__title {
+  padding-right: 128px;
+}
+
+/* Botões do card. */
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__cta {
+  padding: 0 32px;
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__cta--rapida {
+  min-height: 56px;
+  background: #010101;
+  border-color: #010101;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__cta--outline {
+  min-height: 42px;
+  color: #000;
+  border-color: #404040;
+  border-radius: 6px;
+}
+
+body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__cta:focus-visible {
+  outline: 2px solid #58a83c;
+  outline-offset: 2px;
+}
+
+/* ---------- Tablet / mobile ---------- */
+@media (max-width: 767.98px) {
+  body.path-vagas .css-vagas-page .item-vaga--lista--destaque .vaga-lista__title {
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 575.98px) {
+  body.path-vagas .css-vagas-page .vagas-lista-toolbar {
+    padding: 12px 16px;
+  }
+
+  body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__inner {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+
+  body.path-vagas .css-vagas-page .item-vaga--lista--destaque .vaga-lista__inner {
+    padding: 15px;
+  }
+
+  body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__logo,
+  body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__title,
+  body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__meta,
+  body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__facts,
+  body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__tags,
+  body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__published,
+  body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__actions,
+  body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__inner::after {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__logo {
+    margin-bottom: 12px;
+  }
+
+  body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__tags {
+    margin-bottom: 16px;
+  }
+
+  body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__actions {
+    width: 100%;
+  }
+
+  body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__cta {
+    width: 100%;
+  }
+
+  body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__published {
+    margin: 12px 0 0;
+  }
+}
+
+/* Foco visível do botão "Carregar mais vagas" (o CSS base remove o outline no :focus). */
+body.path-vagas .css-vagas-page .vagas-lista-pager .vagas-lista-load-more__btn:focus-visible,
+body.path-vagas .css-vagas-page .vagas-lista-pager a.vagas-lista-load-more__btn.page-link:focus-visible {
+  /* !important: o seletor base do botão (especificidade alta) zera o outline no :focus. */
+  outline: 2px solid #58a83c !important;
+  outline-offset: 2px;
+}

@@ -87,6 +87,10 @@ function default_preprocess_html(array &$variables): void
   if ($route_name === 'custom_configs_users.empresa_registration') {
     $variables['attributes']['class'][] = 'page-cadastro-empresa';
   }
+  // Refino de login/recuperar senha/registro: CSS só nessas rotas (spec 060, sem carregar em todas as páginas).
+  if (in_array($route_name, ['user.login', 'user.pass', 'user.register'], TRUE)) {
+    $variables['#attached']['library'][] = 'default/auth_refino';
+  }
   $variables['#cache']['contexts'][] = 'route';
 }
 

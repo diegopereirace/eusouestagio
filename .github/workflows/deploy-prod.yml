@@ -34,10 +34,11 @@ jobs:
             export COMPOSER_ALLOW_SUPERUSER=1
             # Pull ANTES de invocar o script: senão o bash carrega a esteira antiga
             # (cim antes de updb) e sobrescreve config de prod antes do config_ignore.
+            # Restaura drift de vendor (composer install da esteira anterior) ANTES do pull;
+            # senão arquivos como vendor/composer/installed.json bloqueiam o merge.
+            git checkout -- vendor/ 2>/dev/null || true
+            git clean -fd -- vendor/ >/dev/null 2>&1 || true
             git fetch origin
             git checkout main
             git pull --ff-only origin main
-            # Restaura drift de vendor para o pré-voo do script não abortar.
-            git checkout -- vendor/ 2>/dev/null || true
-            git clean -fd -- vendor/ >/dev/null 2>&1 || true
             bash scripts/deploy-prod.sh

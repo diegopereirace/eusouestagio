@@ -101,4 +101,84 @@
       });
     },
   };
+
+  // Acessibilidade: marca o link ativo do menu do header com aria-current="page".
+  Drupal.behaviors.defaultMenuAriaCurrent = {
+    attach(context) {
+      once('menu-aria-current', '#header .nav-link.is-active, #header .nav-link.active', context).forEach((link) => {
+        if (!link.hasAttribute('aria-current')) link.setAttribute('aria-current', 'page');
+      });
+    },
+  };
+
+  // Header desktop: classe is-scrolled após 16px de rolagem (compacto só >=1200px via CSS).
+  Drupal.behaviors.defaultHeaderScroll = {
+    attach(context) {
+      once('header-scroll', '#header', context).forEach((header) => {
+        let ticking = false;
+        const update = () => {
+          ticking = false;
+          header.classList.toggle('is-scrolled', window.scrollY > 16);
+        };
+        window.addEventListener('scroll', () => {
+          if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+        }, { passive: true });
+        update();
+      });
+    },
+  };
+
+  // Cadastros: legenda de obrigatórios (texto real), aria-required e erros ligados ao campo.
+  Drupal.behaviors.defaultCadastroErrors = {
+    attach(context) {
+      const body = document.body;
+      if (!body.classList.contains('page-cadastro-candidato') && !body.classList.contains('page-cadastro-empresa')) return;
+      const link = (msg) => {
+        const item = msg.closest('.js-form-item') || msg.parentElement;
+        const field = item && item.querySelector('input:not([type=hidden]), select, textarea');
+        if (!field) return;
+        if (!msg.id) msg.id = `cadastro-erro-${Math.random().toString(36).slice(2, 8)}`;
+        msg.setAttribute('role', 'alert');
+        field.setAttribute('aria-invalid', 'true');
+        const ids = (field.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
+        if (!ids.includes(msg.id)) ids.push(msg.id);
+        field.setAttribute('aria-describedby', ids.join(' '));
+      };
+      once('cadastro-required-note', '.cadastro-intro__text', context).forEach((text) => {
+        const note = document.createElement('p');
+        note.className = 'cadastro-required-note';
+        note.textContent = 'Campos marcados com * são obrigatórios.';
+        text.insertAdjacentElement('afterend', note);
+      });
+      once('cadastro-required', '.js-form-item label.form-required', context).forEach((label) => {
+        const field = label.closest('.js-form-item').querySelector('input:not([type=hidden]), select, textarea');
+        if (field && !field.hasAttribute('aria-required')) field.setAttribute('aria-required', 'true');
+      });
+      once('cadastro-errors', 'form', context).forEach((form) => {
+        form.querySelectorAll('.invalid-feedback').forEach(link);
+        new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
+          if (n.nodeType !== 1) return;
+          if (n.matches('.invalid-feedback')) link(n);
+          n.querySelectorAll('.invalid-feedback').forEach(link);
+        }))).observe(form, { childList: true, subtree: true });
+      });
+    },
+  };
+
+  // Login/recuperar senha: liga o alerta de erro aos campos.
+  Drupal.behaviors.defaultAuthErrors = {
+    attach(context) {
+      const body = document.body;
+      if (!body.classList.contains('page-user-login') && !body.classList.contains('page-user-password')) return;
+      once('auth-errors', '.alert-danger[role="alert"]', context).forEach((alert, index) => {
+        if (!alert.id) alert.id = `auth-erro-${index}`;
+        document.querySelectorAll('#user-login-form input.form-control:not([type="submit"]), #user-pass input.form-control:not([type="submit"])').forEach((field) => {
+          field.setAttribute('aria-invalid', 'true');
+          const ids = (field.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
+          if (!ids.includes(alert.id)) ids.push(alert.id);
+          field.setAttribute('aria-describedby', ids.join(' '));
+        });
+      });
+    },
+  };
 })(Drupal, drupalSettings, once);

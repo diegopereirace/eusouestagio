@@ -258,3 +258,23 @@
 
 /* Transição cinematográfica: assets/css/banner-carousel-cinematic.css
    (library default/banner_carousel_cinematic). */
+
+/* Home desktop (>=1200px, header de 99px): Figma "home v2" = banner 1280×487.
+   Acima de 1280 mantém a proporção 1280:487. Arte publicada é 16:9 com texto à
+   esquerda: object-position left 35% mantém o título inteiro e corta o rodapé (contatos) e o lado direito. */
+@media (min-width: 1200px) {
+	.home-hero__carousel .carousel-inner {
+		aspect-ratio: 1280 / 487;
+		grid-template-rows: minmax(0, 1fr);
+	}
+
+	.home-hero__carousel .carousel-item,
+	.home-hero__carousel picture,
+	.home-hero__img {
+		height: 100%;
+	}
+
+	.home-hero__img {
+		object-position: left 35%;
+	}
+}

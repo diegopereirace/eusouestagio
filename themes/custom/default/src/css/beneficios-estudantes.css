@@ -22,7 +22,7 @@
   border-radius: 24px;
   background-color: #d3e2ff;
   color: #07132e;
-  font-family: 'Poppins', sans-serif;
+  font-family: Inter, "Segoe UI", sans-serif;
   font-weight: 600;
   font-size: 0.75rem;
   line-height: 1;
@@ -31,7 +31,7 @@
 }
 
 .block-beneficios-estudantes .be-header__title {
-  font-family: 'Poppins', sans-serif;
+  font-family: Inter, "Segoe UI", sans-serif;
   font-weight: 700;
   font-size: clamp(1.5rem, 2.2vw, 2rem);
   line-height: 1.25;
@@ -49,7 +49,7 @@
 }
 
 .block-beneficios-estudantes .be-header__subtitle {
-  font-family: 'Poppins', sans-serif;
+  font-family: Inter, "Segoe UI", sans-serif;
   font-weight: 400;
   font-size: 1rem;
   line-height: 1.55;
@@ -90,7 +90,7 @@
 }
 
 .block-beneficios-estudantes .be-item__title {
-  font-family: 'Poppins', sans-serif;
+  font-family: Inter, "Segoe UI", sans-serif;
   font-weight: 600;
   font-size: 1.0625rem;
   line-height: 1.35;
@@ -99,7 +99,7 @@
 }
 
 .block-beneficios-estudantes .be-item__text {
-  font-family: 'Poppins', sans-serif;
+  font-family: Inter, "Segoe UI", sans-serif;
   font-weight: 400;
   font-size: 0.9375rem;
   line-height: 1.5;
@@ -118,7 +118,7 @@
   gap: 0.5rem;
   min-height: 44px;
   padding: 0.625rem 1.5rem;
-  font-family: 'Poppins', sans-serif;
+  font-family: Inter, "Segoe UI", sans-serif;
   font-weight: 600;
   font-size: 0.9375rem;
   line-height: 1.25;
@@ -297,5 +297,119 @@
 
   .block-beneficios-estudantes .be-item--card {
     padding: 0.875rem 1rem;
+  }
+}
+
+/* ============================================================
+ * Figma Estudantes (FE-02) — Inter, cards compactos 274×70, badge 10px.
+ * ============================================================ */
+.block-beneficios-estudantes > .content > .container {
+  max-width: 1128px;
+  padding-top: 40px !important;
+  padding-bottom: 40px !important;
+}
+
+.block-beneficios-estudantes .be-header {
+  margin-bottom: 24px;
+}
+
+.block-beneficios-estudantes .be-header__badge {
+  padding: 6px 11px;
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  color: #0b1c30;
+}
+
+.block-beneficios-estudantes .be-header__title {
+  max-width: none;
+  margin-bottom: 12px;
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 33px;
+  color: #0b1c30;
+}
+
+.block-beneficios-estudantes .be-header__title-part--dark {
+  color: #0b1c30;
+}
+
+/* Figma quebra a linha depois de "Muito mais do que". */
+.block-beneficios-estudantes .be-header__title-part--blue {
+  display: block;
+}
+
+.block-beneficios-estudantes .be-header__subtitle {
+  max-width: 330px;
+  font-size: 14px;
+  line-height: 19px;
+  color: #0b1c30;
+}
+
+.block-beneficios-estudantes .be-grid {
+  --bs-gutter-x: 6px;
+  --bs-gutter-y: 6px;
+  margin-bottom: 0;
+}
+
+.block-beneficios-estudantes .be-grid > [class*="col-"] {
+  margin-bottom: 0 !important;
+}
+
+.block-beneficios-estudantes .be-item--card {
+  align-items: center !important;
+  gap: 4px !important;
+  min-height: 70px;
+  padding: 12px 16px;
+  border-radius: 8px;
+}
+
+.block-beneficios-estudantes .be-item__icon {
+  width: 40px;
+  height: 40px;
+}
+
+.block-beneficios-estudantes .be-item__icon img {
+  max-width: 40px;
+  max-height: 40px;
+}
+
+.block-beneficios-estudantes .be-item__title {
+  margin: 0 0 2px;
+  font-size: 13px;
+  line-height: 15px;
+  color: #0b1c30;
+}
+
+.block-beneficios-estudantes .be-item__text {
+  font-size: 11px;
+  line-height: 13px;
+}
+
+.block-beneficios-estudantes .be-cta {
+  margin-top: 28px;
+}
+
+.block-beneficios-estudantes .be-cta__btn {
+  min-height: 35px;
+  padding: 0 25px;
+  font-size: 13px;
+  border-radius: 4px;
+  background-color: #fd761a;
+}
+
+@media (max-width: 767.98px) {
+  .block-beneficios-estudantes .be-header__title {
+    font-size: 26px;
+    line-height: 30px;
+  }
+
+  .block-beneficios-estudantes .be-header__subtitle {
+    max-width: 100%;
+    font-size: 14px;
+  }
+
+  .block-beneficios-estudantes .be-item__text {
+    font-size: 11px;
   }
 }

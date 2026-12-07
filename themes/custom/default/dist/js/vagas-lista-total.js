@@ -1,0 +1,1 @@
+(function(o,e){o.behaviors.vagasListaTotalNum={attach(s){e("vagas-total-num",".vagas-lista-toolbar__total",s).forEach(t=>{const a=t.textContent.trim().match(/^(\d[\d.,]*)(\s.*)$/);if(!a)return;const n=document.createElement("span");n.className="vagas-lista-toolbar__total-num",n.textContent=a[1],t.textContent="",t.append(n,a[2])})}}})(Drupal,once);

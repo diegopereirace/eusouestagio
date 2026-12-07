@@ -41,7 +41,7 @@
 
 .block-cta-v1--para-estudantes .cta-v1__title,
 #block-default-ctav1paraestudantes .cta-v1__title {
-  font-family: 'Poppins', sans-serif;
+  font-family: Inter, "Segoe UI", sans-serif;
   font-weight: 700;
   color: #ffffff;
   margin: 0 0 0.75rem;
@@ -50,7 +50,7 @@
 
 .block-cta-v1--para-estudantes .cta-v1__subtitle,
 #block-default-ctav1paraestudantes .cta-v1__subtitle {
-  font-family: 'Poppins', sans-serif;
+  font-family: Inter, "Segoe UI", sans-serif;
   font-weight: 400;
   color: #ffffff;
   margin: 0;
@@ -68,7 +68,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Poppins', sans-serif;
+  font-family: Inter, "Segoe UI", sans-serif;
   font-weight: 600;
   text-decoration: none;
   padding: 0.875rem 1.75rem;
@@ -169,4 +169,78 @@ body.path-para-estudantes .content-full--after-banner > *:last-child {
 
 body.path-para-estudantes .site-footer-custom {
   margin-top: 0;
+}
+
+/* ============================================================
+ * Figma Estudantes (FE-02) — título 30/38, texto 18/28, botões 46px.
+ * ============================================================ */
+.block-cta-v1--para-estudantes .cta-v1--dark,
+#block-default-ctav1paraestudantes .cta-v1--dark {
+  min-height: 311px;
+  padding: 64px 40px 59px;
+}
+
+.block-cta-v1--para-estudantes .cta-v1--dark .container,
+#block-default-ctav1paraestudantes .cta-v1--dark .container {
+  gap: 31px;
+}
+
+.block-cta-v1--para-estudantes .cta-v1__copy,
+#block-default-ctav1paraestudantes .cta-v1__copy {
+  max-width: 660px;
+}
+
+.block-cta-v1--para-estudantes .cta-v1__title,
+#block-default-ctav1paraestudantes .cta-v1__title {
+  margin: 0 0 16px;
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 38px;
+  letter-spacing: -0.3px;
+}
+
+.block-cta-v1--para-estudantes .cta-v1__subtitle,
+#block-default-ctav1paraestudantes .cta-v1__subtitle {
+  font-size: 18px;
+  line-height: 28px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.block-cta-v1--para-estudantes .cta-v1__btn,
+#block-default-ctav1paraestudantes .cta-v1__btn {
+  min-height: 46px;
+  padding: 0 32px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.block-cta-v1--para-estudantes .cta-v1__btn--primary,
+#block-default-ctav1paraestudantes .cta-v1__btn--primary {
+  background-color: #fd761a;
+}
+
+.block-cta-v1--para-estudantes .cta-v1__btn:focus-visible,
+#block-default-ctav1paraestudantes .cta-v1__btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+  .block-cta-v1--para-estudantes .cta-v1--dark,
+  #block-default-ctav1paraestudantes .cta-v1--dark {
+    padding: 48px 20px;
+  }
+
+  .block-cta-v1--para-estudantes .cta-v1__title,
+  #block-default-ctav1paraestudantes .cta-v1__title {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .block-cta-v1--para-estudantes .cta-v1__subtitle,
+  #block-default-ctav1paraestudantes .cta-v1__subtitle {
+    font-size: 16px;
+    line-height: 24px;
+  }
 }

@@ -170,12 +170,12 @@
   min-width: 210px;
   height: 56px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 0 1.75rem;
   font-size: 1rem;
   font-weight: 600;
   color: #fff;
-  background: #e85d04;
+  background: #fd7b1a;
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.15s ease;
@@ -188,7 +188,7 @@
 
 .hero-search__submit:hover,
 .hero-search__submit:focus {
-  background: #d45103;
+  background: #e56d10;
 }
 
 .hero-search__pills {

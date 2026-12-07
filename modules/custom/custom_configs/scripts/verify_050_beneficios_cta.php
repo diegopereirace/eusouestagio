@@ -47,7 +47,7 @@ $paragraphs_hidden = $form && $form->getComponent('field_vaga_beneficios') === N
 $text_free_hidden = $form && $form->getComponent('field_text_simple_multiple_2') === NULL;
 
 $field = \Drupal\field\Entity\FieldConfig::loadByName('node', 'vagas', 'field_vaga_beneficios_t');
-$required = $field && $field->isRequired();
+$optional = $field && !$field->isRequired();
 
 $empty_nids = $node_storage->getQuery()
   ->accessCheck(FALSE)
@@ -69,7 +69,7 @@ $lines = [
   'form_beneficios_t_checkboxes=' . ($beneficios_t_ok ? 'ok' : 'FAIL'),
   'form_paragraphs_hidden=' . ($paragraphs_hidden ? 'ok' : 'FAIL'),
   'form_text_free_hidden=' . ($text_free_hidden ? 'ok' : 'FAIL'),
-  'field_vaga_beneficios_t_required=' . ($required ? 'ok' : 'FAIL'),
+  'field_vaga_beneficios_t_optional=' . ($optional ? 'ok' : 'FAIL'),
   'vagas_sem_beneficios_t=' . count($empty_nids),
   'cta_visibility_candidato=' . ($cta_role ? 'ok' : 'FAIL'),
   'cta_visibility_vagas=' . ($cta_bundle ? 'ok' : 'FAIL'),

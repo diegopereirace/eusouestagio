@@ -12,7 +12,7 @@ entity_type: node
 bundle: vagas
 label: Benefícios
 description: 'Selecione os benefícios do catálogo (taxonomia beneficios).'
-required: true
+required: false
 translatable: false
 default_value: {  }
 default_value_callback: ''

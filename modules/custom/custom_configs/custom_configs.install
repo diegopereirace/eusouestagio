@@ -18371,7 +18371,7 @@ function _custom_configs_ensure_taxonomy_term_field_image(): string {
 }
 
 /**
- * Garante field_vaga_beneficios_t (ER → beneficios, required) e relaxa required do legado.
+ * Garante field_vaga_beneficios_t (ER → beneficios, opcional) e relaxa required do legado.
  */
 function _custom_configs_ensure_field_vaga_beneficios_t(): string {
   $parts = [];
@@ -18400,7 +18400,7 @@ function _custom_configs_ensure_field_vaga_beneficios_t(): string {
         'bundle' => $bundle,
         'label' => 'Benefícios',
         'description' => 'Selecione os benefícios do catálogo (taxonomia beneficios).',
-        'required' => TRUE,
+        'required' => FALSE,
         'translatable' => FALSE,
         'settings' => [
           'handler' => 'default:taxonomy_term',
@@ -18415,15 +18415,6 @@ function _custom_configs_ensure_field_vaga_beneficios_t(): string {
       $parts[] = (string) t('Instance node.vagas.field_vaga_beneficios_t criada.');
     }
   }
-  else {
-    /** @var \Drupal\field\Entity\FieldConfig $instance */
-    $instance = \Drupal\field\Entity\FieldConfig::loadByName($entity_type, $bundle, $field_name);
-    if ($instance && !$instance->isRequired()) {
-      $instance->setRequired(TRUE)->save();
-      $parts[] = (string) t('Instance field_vaga_beneficios_t marcada required.');
-    }
-  }
-
   // Campo paragraphs legado oculto na UI: não pode continuar required.
   $legado = \Drupal\field\Entity\FieldConfig::loadByName($entity_type, $bundle, 'field_vaga_beneficios');
   if ($legado && $legado->isRequired()) {
@@ -20308,5 +20299,26 @@ function custom_configs_update_11108(): string {
 
   $config->set('texts.banner_body', $new)->save();
   return (string) t('Texto padrão do banner de cookies encurtado.');
+}
+
+/**
+ * Torna opcional o campo Benefícios da vaga (field_vaga_beneficios_t).
+ *
+ * Idempotente: só altera quando a instância ainda é obrigatória. A seção
+ * "Benefícios" no front já é renderizada apenas quando há itens.
+ *
+ * Deploy destino: updb → cim → updb → cim → cr (scripts/deploy-prod.sh).
+ */
+function custom_configs_update_11109(): string {
+  $instance = \Drupal\field\Entity\FieldConfig::loadByName('node', 'vagas', 'field_vaga_beneficios_t');
+  if (!$instance) {
+    return (string) t('field_vaga_beneficios_t ausente; nada a fazer.');
+  }
+  if (!$instance->isRequired()) {
+    return (string) t('field_vaga_beneficios_t já é opcional.');
+  }
+  $instance->setRequired(FALSE)->save();
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  return (string) t('field_vaga_beneficios_t agora é opcional.');
 }
 

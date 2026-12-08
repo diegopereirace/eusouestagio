@@ -878,7 +878,22 @@ $settings['config_ignore_storage'] = 'active';
 // Continua logando em Reports > Recent log messages / syslog.
 $config['system.logging']['error_level'] = 'hide';
 
-// Segredos reCAPTCHA: preencher no settings.php ativo antes do drush cim.
-// Não versionar o valor. Par v2 e par v3 são chaves diferentes.
+// Feature 075: Host header spoofing — apenas o domínio canônico (+ www).
+$settings['trusted_host_patterns'] = [
+  '^eusouestagio\.com\.br$',
+  '^www\.eusouestagio\.com\.br$',
+];
+
+// Reverse proxy / CDN: manter COMENTADO enquanto o Apache servir o site direto.
+// Se Nginx/CDN passar X-Forwarded-* na frente, descomentar e ajustar addresses:
+// $settings['reverse_proxy'] = TRUE;
+// $settings['reverse_proxy_addresses'] = ['127.0.0.1'];
+// $settings['reverse_proxy_trusted_headers'] = \Symfony\Component\HttpFoundation\Request::HEADER_X_FORWARDED_FOR
+//   | \Symfony\Component\HttpFoundation\Request::HEADER_X_FORWARDED_HOST
+//   | \Symfony\Component\HttpFoundation\Request::HEADER_X_FORWARDED_PORT
+//   | \Symfony\Component\HttpFoundation\Request::HEADER_X_FORWARDED_PROTO;
+
+// Segredos reCAPTCHA: preencher no settings.php ativo (não versionar o valor).
+// Par v2 e par v3 são chaves diferentes.
 // $config['recaptcha.settings']['secret_key'] = 'SEGREDO_V2';
 // $config['recaptcha_v3.settings']['secret_key'] = 'SEGREDO_V3';

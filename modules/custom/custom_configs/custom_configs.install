@@ -20374,3 +20374,79 @@ function custom_configs_update_11110(): string {
   return _custom_configs_ensure_empresa_vagas_nova_alias();
 }
 
+/**
+ * Feature 075: hardening runtime — erros ocultos, page cache, sem devel.
+ *
+ * Idempotente. Com config_ignore=* o cim não aplica isso; o updb sim.
+ * Deploy destino: updb → cim → updb → cim → cr (scripts/deploy-prod.sh).
+ */
+function custom_configs_update_11111(): string {
+  $messages = [];
+
+  // 1) Nunca exibir erros PHP na UI (defesa além do settings.php.prod).
+  $logging = \Drupal::configFactory()->getEditable('system.logging');
+  if ($logging->get('error_level') !== 'hide') {
+    $logging->set('error_level', 'hide')->save();
+    $messages[] = 'system.logging.error_level=hide';
+  }
+
+  // 2) Page cache TTL + reafirma agregação CSS/JS.
+  $performance = \Drupal::configFactory()->getEditable('system.performance');
+  $perf_changed = FALSE;
+  if ((int) $performance->get('cache.page.max_age') !== 3600) {
+    $performance->set('cache.page.max_age', 3600);
+    $perf_changed = TRUE;
+  }
+  if (!$performance->get('css.preprocess')) {
+    $performance->set('css.preprocess', TRUE);
+    $perf_changed = TRUE;
+  }
+  if (!$performance->get('js.preprocess')) {
+    $performance->set('js.preprocess', TRUE);
+    $perf_changed = TRUE;
+  }
+  if ($perf_changed) {
+    $performance->save();
+    $messages[] = 'system.performance max_age=3600 + preprocess';
+  }
+
+  // 3) Remover módulos de debug (devel_php antes de devel).
+  $module_installer = \Drupal::service('module_installer');
+  $module_handler = \Drupal::moduleHandler();
+  foreach (['devel_php', 'devel'] as $module) {
+    if ($module_handler->moduleExists($module)) {
+      $module_installer->uninstall([$module]);
+      $messages[] = "uninstalled:$module";
+      // moduleExists pode estar em cache de request; refresh via handler reload.
+      $module_handler = \Drupal::moduleHandler();
+    }
+  }
+
+  // 4) Limpar development settings (Twig debug / bins).
+  $store = \Drupal::keyValue('development_settings');
+  $dev_keys = [
+    'twig_debug',
+    'twig_cache_disable',
+    'disable_rendered_output_cache_bins',
+  ];
+  $removed = [];
+  foreach ($dev_keys as $key) {
+    if ($store->has($key)) {
+      $store->delete($key);
+      $removed[] = $key;
+    }
+  }
+  if ($removed !== []) {
+    \Drupal::service('kernel')->invalidateContainer();
+    $messages[] = 'cleared development_settings:' . implode(',', $removed);
+  }
+
+  if ($messages === []) {
+    return (string) t('075 runtime hardening já aplicado; nada a fazer.');
+  }
+
+  return (string) t('075 runtime hardening: @items', [
+    '@items' => implode('; ', $messages),
+  ]);
+}
+

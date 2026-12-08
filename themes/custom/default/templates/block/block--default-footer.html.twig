@@ -5,13 +5,14 @@
  *
  * Colunas: marca (logo + sociais) | Institucional | Para Estudantes |
  * Para Empresas | Contato. Links das colunas 2–4 hardcoded (rotas canônicas).
- * Tagline e endereço não são exibidos. Barra inferior centralizada.
+ * Tagline não é exibida; endereço (field_text_simple_2) aparece em Contato.
  *
  * Campos do bloco (content['#block_content']):
  * - field_image: logo branca do rodapé
  * - field_email / field_phone_wpp: social + contato
  * - field_instagram / field_linkedin: redes sociais
- * - field_text_simple_long / field_text_simple_2: preservados, fora do layout
+ * - field_text_simple_long: tagline (preservada, fora do layout)
+ * - field_text_simple_2: endereço local (ex.: Fortaleza, CE) na coluna Contato
  *
  * Seed: custom_configs_update_11011 (bloco + logo). Menus legados não usados.
  */
@@ -179,6 +180,9 @@
                 <li class="footer-contact-item">
                   <a href="tel:{{ phone_tel_digits }}" class="footer-contact-link">{{ phone_display }}</a>
                 </li>
+              {% endif %}
+              {% if footer_entity.field_text_simple_2.value %}
+                <li class="footer-contact-item footer-contact-item--address">{{ footer_entity.field_text_simple_2.value }}</li>
               {% endif %}
             </ul>
           {% endif %}

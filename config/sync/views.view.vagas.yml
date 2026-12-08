@@ -2506,7 +2506,17 @@ display:
       exposed_block: true
       display_extenders:
         metatag_display_extender:
-          metatags: {  }
+          metatags:
+            title: 'Vagas de estágio em Fortaleza e Ceará | Eu Sou Estágio'
+            description: 'Veja vagas de estágio abertas em Fortaleza e no Ceará. Filtre por curso e cidade e candidate-se pela Eu Sou Estágio.'
+            canonical_url: '[site:url]vagas'
+            og_title: 'Vagas de estágio em Fortaleza e Ceará | Eu Sou Estágio'
+            og_description: 'Veja vagas de estágio abertas em Fortaleza e no Ceará. Filtre por curso e cidade e candidate-se pela Eu Sou Estágio.'
+            og_type: website
+            og_url: '[site:url]vagas'
+            og_image: '[site:url]themes/custom/default/assets/images/logo-rodape.png'
+            og_site_name: '[site:name]'
+            og_locale: pt_BR
           tokenize: false
       path: vagas
     cache_metadata:
@@ -3567,4 +3577,3 @@ display:
         - user.roles
       tags:
         - 'config:field.storage.node.field_empresa_u'
-

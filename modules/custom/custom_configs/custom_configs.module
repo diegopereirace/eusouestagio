@@ -124,6 +124,113 @@ function _custom_configs_strip_captcha_elements(array &$element): void {
 }
 
 /**
+ * Implements hook_page_attachments().
+ *
+ * Feature 076: JSON-LD Organization/WebSite na home (sem schema_metatag).
+ */
+function custom_configs_page_attachments(array &$attachments): void {
+  if (!\Drupal::service('path.matcher')->isFrontPage()) {
+    return;
+  }
+
+  $request = \Drupal::request();
+  $base_url = $request->getSchemeAndHttpHost() . $request->getBasePath();
+  $base_url = rtrim($base_url, '/');
+  $logo_url = $base_url . '/' . \Drupal::service('extension.list.theme')->getPath('default') . '/assets/images/logo-rodape.png';
+
+  /** @var \Drupal\custom_configs\WhatsappNumber $whatsapp */
+  $whatsapp = \Drupal::service('custom_configs.whatsapp_number');
+  $phone = $whatsapp->getDisplay();
+  $tel = $whatsapp->getTelDigits();
+
+  $same_as = [];
+  // Redes do bloco footer (se existirem) — best-effort, sem falhar SEO.
+  try {
+    $blocks = \Drupal::entityTypeManager()->getStorage('block_content')->loadByProperties([
+      'type' => 'footer',
+      'status' => 1,
+    ]);
+    $footer = reset($blocks) ?: NULL;
+    if ($footer) {
+      foreach (['field_instagram', 'field_linkedin'] as $field) {
+        if ($footer->hasField($field) && !$footer->get($field)->isEmpty()) {
+          $uri = (string) ($footer->get($field)->uri ?? '');
+          if ($uri !== '') {
+            $same_as[] = Url::fromUri($uri)->setAbsolute()->toString();
+          }
+        }
+      }
+    }
+  }
+  catch (\Throwable) {
+    // Ignora — JSON-LD mínimo ainda é emitido.
+  }
+
+  $organization = [
+    '@type' => ['Organization', 'LocalBusiness'],
+    '@id' => $base_url . '/#organization',
+    'name' => 'Eu Sou Estágio',
+    'url' => $base_url . '/',
+    'logo' => $logo_url,
+    'description' => 'Agente de integração de vagas de estágio em Fortaleza e no Ceará. Conecta estudantes e empresas com seleção, gestão e acompanhamento.',
+    'address' => [
+      '@type' => 'PostalAddress',
+      'addressLocality' => 'Fortaleza',
+      'addressRegion' => 'CE',
+      'addressCountry' => 'BR',
+    ],
+    'areaServed' => [
+      [
+        '@type' => 'City',
+        'name' => 'Fortaleza',
+      ],
+      [
+        '@type' => 'State',
+        'name' => 'Ceará',
+      ],
+    ],
+  ];
+  if ($phone !== '' && $tel !== '') {
+    $organization['telephone'] = '+' . (str_starts_with($tel, '55') ? $tel : '55' . $tel);
+  }
+  if ($same_as !== []) {
+    $organization['sameAs'] = array_values(array_unique($same_as));
+  }
+
+  $website = [
+    '@type' => 'WebSite',
+    '@id' => $base_url . '/#website',
+    'url' => $base_url . '/',
+    'name' => 'Eu Sou Estágio',
+    'publisher' => ['@id' => $base_url . '/#organization'],
+    'inLanguage' => 'pt-BR',
+    'potentialAction' => [
+      '@type' => 'SearchAction',
+      'target' => [
+        '@type' => 'EntryPoint',
+        'urlTemplate' => $base_url . '/vagas?cursos={search_term_string}',
+      ],
+      'query-input' => 'required name=search_term_string',
+    ],
+  ];
+
+  $graph = [
+    '@context' => 'https://schema.org',
+    '@graph' => [$organization, $website],
+  ];
+
+  $attachments['#attached']['html_head'][] = [
+    [
+      '#type' => 'html_tag',
+      '#tag' => 'script',
+      '#attributes' => ['type' => 'application/ld+json'],
+      '#value' => json_encode($graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+    ],
+    'custom_configs_seo_jsonld',
+  ];
+}
+
+/**
  * Implements hook_page_attachments_alter().
  *
  * Feature 061: remove metatag Generator (identificação pública do CMS).

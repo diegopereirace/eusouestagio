@@ -94,7 +94,17 @@ class VagasHeroSearchBlock extends BlockBase implements ContainerFactoryPluginIn
    * @return list<array{label: string, url: string}>
    */
   private function resolvePills(): array {
-    $pills = [];
+    $pills = [
+      [
+        'label' => 'Fortaleza',
+        'url' => Url::fromRoute('view.vagas.page_1', [], [
+          'query' => [
+            'cidade' => 'Fortaleza',
+            'estado' => 'CE',
+          ],
+        ])->toString(),
+      ],
+    ];
     try {
       $storage = $this->entityTypeManager->getStorage('taxonomy_term');
       $candidates = $storage->loadByProperties([
@@ -103,7 +113,7 @@ class VagasHeroSearchBlock extends BlockBase implements ContainerFactoryPluginIn
       ]);
     }
     catch (\Throwable) {
-      return [];
+      return $pills;
     }
 
     foreach (CourseSearchPills::resolve($candidates) as $pill) {

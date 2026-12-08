@@ -8,6 +8,13 @@ id: front
 label: 'Página inicial'
 tags:
   canonical_url: '[site:url]'
-  description: 'Encontre vagas de estágio e conecte-se a empresas. Eu Sou Estágio intermedia oportunidades entre estudantes e empregadores.'
+  description: 'Encontre vagas de estágio em Fortaleza e no Ceará. A Eu Sou Estágio conecta estudantes e empresas com seleção, gestão e acompanhamento.'
   shortlink: '[site:url]'
-  title: 'Eu Sou Estágio'
+  title: 'Vagas de estágio em Fortaleza, CE | Eu Sou Estágio'
+  og_title: 'Vagas de estágio em Fortaleza, CE | Eu Sou Estágio'
+  og_description: 'Encontre vagas de estágio em Fortaleza e no Ceará. A Eu Sou Estágio conecta estudantes e empresas com seleção, gestão e acompanhamento.'
+  og_type: website
+  og_url: '[site:url]'
+  og_image: '[site:url]themes/custom/default/assets/images/logo-rodape.png'
+  og_site_name: '[site:name]'
+  og_locale: pt_BR

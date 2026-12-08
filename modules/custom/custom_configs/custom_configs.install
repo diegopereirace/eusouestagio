@@ -20450,3 +20450,144 @@ function custom_configs_update_11111(): string {
   ]);
 }
 
+/**
+ * Feature 076: SEO local Fortaleza — Metatag front/global + /vagas + OG.
+ *
+ * Idempotente. Com config_ignore=* o cim não aplica; o updb sim.
+ * Deploy destino: updb → cim → updb → cim → cr (scripts/deploy-prod.sh).
+ */
+function custom_configs_update_11112(): string {
+  return _custom_configs_ensure_seo_metatags();
+}
+
+/**
+ * Garante MetatagDefaults (front/global) e metatags da View vagas page_1.
+ *
+ * Head SEO só via Metatag (metatag + metatag_open_graph + metatag_views).
+ */
+function _custom_configs_ensure_seo_metatags(): string {
+  $messages = [];
+
+  $front_title = 'Vagas de estágio em Fortaleza, CE | Eu Sou Estágio';
+  $front_description = 'Encontre vagas de estágio em Fortaleza e no Ceará. A Eu Sou Estágio conecta estudantes e empresas com seleção, gestão e acompanhamento.';
+  $vagas_title = 'Vagas de estágio em Fortaleza e Ceará | Eu Sou Estágio';
+  $vagas_description = 'Veja vagas de estágio abertas em Fortaleza e no Ceará. Filtre por curso e cidade e candidate-se pela Eu Sou Estágio.';
+  // PNG versionado no tema (OG não deve usar SVG).
+  $og_image = '[site:url]themes/custom/default/assets/images/logo-rodape.png';
+
+  if (!\Drupal::moduleHandler()->moduleExists('metatag')) {
+    return (string) t('076 SEO: módulo metatag ausente; nada aplicado.');
+  }
+
+  /** @var \Drupal\metatag\Entity\MetatagDefaults|null $front */
+  $front = \Drupal\metatag\Entity\MetatagDefaults::load('front');
+  if ($front) {
+    $desired_front = [
+      'title' => $front_title,
+      'description' => $front_description,
+      'canonical_url' => '[site:url]',
+      'shortlink' => '[site:url]',
+      'og_title' => $front_title,
+      'og_description' => $front_description,
+      'og_type' => 'website',
+      'og_url' => '[site:url]',
+      'og_image' => $og_image,
+      'og_site_name' => '[site:name]',
+      'og_locale' => 'pt_BR',
+    ];
+    $tags = $front->get('tags') ?? [];
+    $changed = FALSE;
+    foreach ($desired_front as $key => $value) {
+      if (($tags[$key] ?? NULL) !== $value) {
+        $tags[$key] = $value;
+        $changed = TRUE;
+      }
+    }
+    if ($changed) {
+      $front->set('tags', $tags);
+      $front->save();
+      $messages[] = 'metatag.front';
+    }
+  }
+  else {
+    $messages[] = 'metatag.front ausente';
+  }
+
+  /** @var \Drupal\metatag\Entity\MetatagDefaults|null $global */
+  $global = \Drupal\metatag\Entity\MetatagDefaults::load('global');
+  if ($global) {
+    $desired_global = [
+      'title' => '[current-page:title] | [site:name]',
+      'canonical_url' => '[current-page:url]',
+      'og_title' => '[current-page:title] | [site:name]',
+      'og_type' => 'website',
+      'og_url' => '[current-page:url]',
+      'og_image' => $og_image,
+      'og_site_name' => '[site:name]',
+      'og_locale' => 'pt_BR',
+    ];
+    $tags = $global->get('tags') ?? [];
+    $changed = FALSE;
+    foreach ($desired_global as $key => $value) {
+      if (($tags[$key] ?? NULL) !== $value) {
+        $tags[$key] = $value;
+        $changed = TRUE;
+      }
+    }
+    if ($changed) {
+      $global->set('tags', $tags);
+      $global->save();
+      $messages[] = 'metatag.global';
+    }
+  }
+
+  /** @var \Drupal\views\Entity\View|null $view */
+  $view = \Drupal\views\Entity\View::load('vagas');
+  if ($view && \Drupal::moduleHandler()->moduleExists('metatag_views')) {
+    $displays = $view->get('display');
+    if (isset($displays['page_1'])) {
+      $desired_vagas = [
+        'title' => $vagas_title,
+        'description' => $vagas_description,
+        'canonical_url' => '[site:url]vagas',
+        'og_title' => $vagas_title,
+        'og_description' => $vagas_description,
+        'og_type' => 'website',
+        'og_url' => '[site:url]vagas',
+        'og_image' => $og_image,
+        'og_site_name' => '[site:name]',
+        'og_locale' => 'pt_BR',
+      ];
+      $extender = $displays['page_1']['display_options']['display_extenders']['metatag_display_extender'] ?? [
+        'metatags' => [],
+        'tokenize' => FALSE,
+      ];
+      $current = $extender['metatags'] ?? [];
+      $changed = FALSE;
+      foreach ($desired_vagas as $key => $value) {
+        if (($current[$key] ?? NULL) !== $value) {
+          $current[$key] = $value;
+          $changed = TRUE;
+        }
+      }
+      if ($changed || empty($extender['metatags'])) {
+        $displays['page_1']['display_options']['display_extenders']['metatag_display_extender'] = [
+          'metatags' => $current,
+          'tokenize' => FALSE,
+        ];
+        $view->set('display', $displays);
+        $view->save();
+        $messages[] = 'views.vagas.page_1.metatags';
+      }
+    }
+  }
+
+  if ($messages === []) {
+    return (string) t('076 SEO local Fortaleza já aplicado; nada a fazer.');
+  }
+
+  return (string) t('076 SEO local Fortaleza: @items', [
+    '@items' => implode('; ', $messages),
+  ]);
+}
+

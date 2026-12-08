@@ -23,6 +23,8 @@ sites/*/services*.yml
 # Ignora configurações específicas do ambiente
 sites/default/settings.php
 sites/default/settings.local.php
+# Backups manuais do runbook (settings.php.bak_YYYYMMDD) — não batem em settings*.php
+sites/*/settings.php.bak*
 
 # Ignora todos os arquivos de upload, cache e estilos de imagem
 sites/default/files/

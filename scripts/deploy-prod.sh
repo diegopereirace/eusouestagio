@@ -243,8 +243,17 @@ clear_stale_git_index_lock() {
   rm -f "$lock" || die "Não foi possível remover $lock"
 }
 
+# Remove do status porcelain linhas de drift operacional esperado:
+# - alterações sob vendor/
+# - backups settings.php.bak_* (runbook alinhamento settings; untracked)
+filter_unexpected_git_dirt() {
+  # stdin: git status --porcelain; stdout: linhas que ainda bloqueiam o pré-voo
+  grep -vE '(^.. vendor/|sites/default/settings\.php\.bak)' || true
+}
+
 # Drift operacional esperado após composer install / chmod na VPS.
 # vendor/ é reescrito pela esteira; o bit +x do próprio script não é release.
+# Backups settings.php.bak_* são artefato do runbook (não bloqueiam).
 # Qualquer outra sujeira continua bloqueando o pré-voo.
 restore_expected_deploy_drift() {
   local vendor_dirty script_dirty
@@ -298,16 +307,16 @@ preflight() {
   # git checkout de vendor/ no passo acima remove +x dos bins — reaplicar já no pré-voo.
   fix_web_readable_vendor
 
-  local dirty
+  local dirty unexpected
   dirty="$(git status --porcelain)"
   if [[ -n "$dirty" ]]; then
-    # Aceita sujeira exclusivamente sob vendor/ (ex.: modo +x pós-fix de permissões).
-    if echo "$dirty" | grep -qv ' vendor/'; then
+    unexpected="$(printf '%s\n' "$dirty" | filter_unexpected_git_dirt)"
+    if [[ -n "$unexpected" ]]; then
       log "Working tree sujo (fora do drift operacional esperado):"
-      echo "$dirty"
-      die "Working tree deve estar limpo antes de ${context} (apenas vendor/ e scripts/deploy-prod.sh são auto-restaurados)"
+      echo "$unexpected"
+      die "Working tree deve estar limpo antes de ${context} (auto: vendor/, deploy-prod.sh; ignorados: settings.php.bak_*)"
     fi
-    log "OK working tree só com drift de modo em vendor/ (aceitável pós-fix de permissões)"
+    log "OK working tree só com drift operacional (vendor/ e/ou settings.php.bak_*)"
   else
     log "OK git working tree limpo"
   fi

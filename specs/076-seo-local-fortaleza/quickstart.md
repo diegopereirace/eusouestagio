@@ -26,7 +26,7 @@ Feature efetiva no **updb** (`config_ignore=*`).
 
 ## Validação
 
-1. View Source `/` — sem `noindex`; title/description/og com Fortaleza; JSON-LD.
+1. View Source `/` — title/description/og com Fortaleza; JSON-LD. **Por enquanto** deve haver `noindex, nofollow` (indexação adiada até go-live).
 2. View Source `/vagas` — title/description locais.
 3. Home: H1 + pill Fortaleza; rodapé com endereço.
 4. Re-rodar PageSpeed SEO na home.

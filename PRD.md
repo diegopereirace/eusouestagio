@@ -443,7 +443,7 @@ Se houver app/SPA: habilitar JSON:API + OAuth/consumer keys, filtrar fields sens
 - Metatag nas landings e detalhe de vaga.
 - Clean URLs obrigatórias.
 - Landings do menu (`custom_configs_update_11092`): `/sobre-nos`, `/para-sua-empresa`, `/estudantes`. As URLs antigas `/quem-somos`, `/para-empresas` e `/para-estudantes` respondem 301. Aliases de vaga permanecem `/para-estudantes/[titulo]`. Visibilidade dos blocos aceita o path novo e o antigo.
-- **SEO local Fortaleza (feature 076):** site indexável (sem `noindex` temporário no tema); Metatag front + Open Graph + extender Metatag Views em `/vagas` com termos “vagas de estágio” / Fortaleza / Ceará (`custom_configs_update_11112`); H1/copy e pill Fortaleza on-page; JSON-LD Organization/WebSite na home. Deploy via `updb` (prod-owned). Sitemap XML fica fora desta feature.
+- **SEO local Fortaleza (feature 076):** Metatag front + Open Graph + extender Metatag Views em `/vagas` com termos “vagas de estágio” / Fortaleza / Ceará (`custom_configs_update_11112`); H1/copy e pill Fortaleza on-page; JSON-LD Organization/WebSite na home. **Indexação ainda bloqueada** (`noindex, nofollow` no tema) até liberação explícita de go-live. Deploy Metatag via `updb` (prod-owned). Sitemap XML fica fora desta feature.
 
 ### 6.6 Observabilidade
 

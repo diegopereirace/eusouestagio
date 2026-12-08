@@ -925,10 +925,22 @@ function _default_theme_preprocess_beneficios_estudantes_orbit(array &$variables
  * Injects breakpoint media queries from the active theme into drupalSettings
  * so block_breakpoint JS can evaluate data-breakpoint attributes.
  *
- * Feature 076: removed temporary noindex/nofollow (site is indexable).
+ * Mantém noindex/nofollow até liberação explícita de indexação (pré-lançamento).
  */
 function default_page_attachments_alter(array &$attachments)
 {
+  // Temporário: bloquear Google/crawlers até o go-live de indexação.
+  $attachments['#attached']['html_head'][] = [
+    [
+      '#tag' => 'meta',
+      '#attributes' => [
+        'name' => 'robots',
+        'content' => 'noindex, nofollow',
+      ],
+    ],
+    'robots_noindex',
+  ];
+
   $map = _default_theme_breakpoint_media_queries();
   if (!empty($map)) {
     $attachments['#attached']['drupalSettings']['blockBreakpoint']['breakpoints'] = $map;

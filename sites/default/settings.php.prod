@@ -874,7 +874,9 @@ $settings['config_sync_directory'] = 'config/sync';
 // Feature 071: na importação, usar a lista de ignore da config ATIVA (não a do sync).
 // Garante que ignored=['*'] definido pelo hook/admin não seja trocado pelo YAML do Git.
 $settings['config_ignore_storage'] = 'active';
-$config['system.logging']['error_level'] = 'verbose';
+// Produção: nunca exibir erros PHP na tela (segurança + UX).
+// Continua logando em Reports > Recent log messages / syslog.
+$config['system.logging']['error_level'] = 'hide';
 
 // Segredos reCAPTCHA: preencher no settings.php ativo antes do drush cim.
 // Não versionar o valor. Par v2 e par v3 são chaves diferentes.

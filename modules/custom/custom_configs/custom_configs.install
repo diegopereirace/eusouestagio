@@ -20322,3 +20322,55 @@ function custom_configs_update_11109(): string {
   return (string) t('field_vaga_beneficios_t agora é opcional.');
 }
 
+/**
+ * Garante alias limpo /painel/empresa/vagas/nova → /node/add/vagas.
+ *
+ * Idempotente: reusa alias existente se já aponta para o path canônico;
+ * corrige path divergente; não cria duplicata do mesmo alias.
+ */
+function _custom_configs_ensure_empresa_vagas_nova_alias(): string {
+  $alias = '/painel/empresa/vagas/nova';
+  $system_path = '/node/add/vagas';
+  $alias_storage = \Drupal::entityTypeManager()->getStorage('path_alias');
+
+  $existing = $alias_storage->loadByProperties(['alias' => $alias]);
+  if ($existing) {
+    /** @var \Drupal\path_alias\PathAliasInterface $path_alias */
+    $path_alias = reset($existing);
+    if ((string) $path_alias->getPath() === $system_path) {
+      return (string) t('Alias @a já aponta para @p.', [
+        '@a' => $alias,
+        '@p' => $system_path,
+      ]);
+    }
+    $path_alias->setPath($system_path);
+    $path_alias->save();
+    \Drupal::service('path_alias.manager')->cacheClear();
+    return (string) t('Alias @a atualizado para @p.', [
+      '@a' => $alias,
+      '@p' => $system_path,
+    ]);
+  }
+
+  $alias_storage->create([
+    'path' => $system_path,
+    'alias' => $alias,
+    'langcode' => 'pt-br',
+  ])->save();
+  \Drupal::service('path_alias.manager')->cacheClear();
+  return (string) t('Alias @a criado apontando para @p.', [
+    '@a' => $alias,
+    '@p' => $system_path,
+  ]);
+}
+
+/**
+ * Cria alias /painel/empresa/vagas/nova → /node/add/vagas (Abrir Vaga).
+ *
+ * Rota canônica já usada no rodapé/CTAs; o form real permanece node.add.
+ * Deploy destino: updb → cim → updb → cim → cr (scripts/deploy-prod.sh).
+ */
+function custom_configs_update_11110(): string {
+  return _custom_configs_ensure_empresa_vagas_nova_alias();
+}
+

@@ -526,6 +526,7 @@ Pergunta padrão: *“Essa alteração estrutural exige atualização no PRD.md?
 | `/painel/empresa/perfil` | empresa |
 | `/painel/empresa/alterar-senha` | empresa |
 | `/painel/empresa/candidaturas` | empresa |
+| `/painel/empresa/vagas/nova` | empresa/moderador/admin — alias limpo → `/node/add/vagas` (`create vagas content`; `custom_configs_update_11110`) |
 | `/painel/moderador/candidaturas` | moderador+admin |
 | `/painel/moderador/vagas/lista` | moderador+admin — listagem operacional (feature **072**; menu sidebar) |
 | `/painel/moderador/candidatos/lista` | moderador+admin — View estudantes (menu sidebar **072**) |

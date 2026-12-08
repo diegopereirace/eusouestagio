@@ -5,10 +5,15 @@
  *
  * O template do Barrio omite o id do bloco. Aqui o id nativo
  * (block-default-primary-local-tasks) permanece no <nav>.
+ * "Criar conta" aponta ao cadastro canônico (/cadastro/candidato),
+ * não à aba nativa /user/register (ocultada de propósito).
  */
 #}
 {% if content %}
   <nav{{ attributes.addClass('tabs', 'login-card__tasks') }} aria-label="{{ 'Tabs'|t }}">
     {{ content }}
+    <p class="login-card__signup">
+      <a href="{{ path('custom_configs_users.candidato_registration') }}" class="login-card__signup-link">{{ 'Criar conta'|t }}</a>
+    </p>
   </nav>
 {% endif %}

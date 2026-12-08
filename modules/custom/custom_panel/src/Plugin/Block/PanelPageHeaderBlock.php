@@ -109,6 +109,13 @@ class PanelPageHeaderBlock extends BlockBase implements ContainerFactoryPluginIn
 
     $request = $this->requestStack->getCurrentRequest();
     $title = $this->titleResolver->getTitle($request, $route);
+
+    // Alias limpo de criação de vaga: título amigável no cabeçalho do painel.
+    $request_path = $request ? rtrim(rawurldecode($request->getPathInfo()), '/') ?: '/' : '';
+    if ($request_path === '/painel/empresa/vagas/nova') {
+      $title = $this->t('Nova Vaga');
+    }
+
     $painel_url = Url::fromRoute('custom_panel.painel')->toString();
 
     return [

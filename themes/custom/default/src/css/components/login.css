@@ -80,6 +80,22 @@
   background-image: none;
 }
 
+.page-user-login .login-card__signup {
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+
+.page-user-login .login-card__signup-link {
+  display: inline-block;
+  color: var(--brand-navy);
+  background: transparent;
+  border: 0;
+  font-size: 0.875rem;
+  font-weight: 400;
+  padding-top: 0.25rem;
+}
+
 .page-user-login #user-login-form .form-control-lg {
   font-size: 1rem;
 }

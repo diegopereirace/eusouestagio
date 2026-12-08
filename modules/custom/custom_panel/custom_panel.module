@@ -582,7 +582,7 @@ function custom_panel_preprocess_block__block_cto(array &$variables): void
     if (!$user->isAuthenticated()) {
         $variables['cto_cta_url'] = '/cadastro/empresa';
     } elseif (in_array('empresa', $roles, TRUE)) {
-        $variables['cto_cta_url'] = '/node/add/vagas';
+        $variables['cto_cta_url'] = '/painel/empresa/vagas/nova';
     } else {
         $variables['cto_cta_url'] = '#';
         $variables['cto_cta_disabled'] = TRUE;

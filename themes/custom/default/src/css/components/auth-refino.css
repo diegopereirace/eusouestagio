@@ -221,7 +221,23 @@
   color: #fd7b1a;
 }
 
+.page-user-login .login-card__signup-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #003060;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.page-user-login .login-card__signup-link:hover,
+.page-user-login .login-card__signup-link:focus-visible {
+  color: #fd7b1a;
+}
+
 .page-user-login .nav-link--user-password:focus-visible,
+.page-user-login .login-card__signup-link:focus-visible,
 .page-user-password .tabs .nav-link:focus-visible {
   outline: 3px solid rgba(10, 74, 138, 0.45);
   outline-offset: 2px;

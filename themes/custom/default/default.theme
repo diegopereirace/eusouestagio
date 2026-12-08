@@ -78,6 +78,9 @@ function default_preprocess_html(array &$variables): void
   if (_default_path_is_empresas_landing($path_alias, $current_path)) {
     $variables['attributes']['class'][] = 'path-para-empresas';
   }
+  if (_default_path_is_pagina_legal($path_alias, $current_path)) {
+    $variables['attributes']['class'][] = 'path-pagina-legal';
+  }
 
   // Escopo de cadastro-candidato.css / cadastro-empresa.css.
   $route_name = \Drupal::routeMatch()->getRouteName();
@@ -736,6 +739,16 @@ function _default_path_is_estudantes_landing(string $path_alias, string $current
  */
 function _default_path_is_empresas_landing(string $path_alias, string $current_path): bool {
   return _default_path_matches_any($path_alias, $current_path, ['/para-sua-empresa', '/para-empresas']);
+}
+
+/**
+ * Páginas legais (Termos de Uso e Política de Privacidade).
+ */
+function _default_path_is_pagina_legal(string $path_alias, string $current_path): bool {
+  return _default_path_matches_any($path_alias, $current_path, [
+    '/termos-de-uso',
+    '/politica-de-privacidade',
+  ]);
 }
 
 /**

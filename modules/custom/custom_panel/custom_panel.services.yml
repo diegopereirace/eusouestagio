@@ -1,0 +1,7 @@
+services:
+  custom_panel.theme_negotiator.painel:
+    class: Drupal\custom_panel\Theme\PainelThemeNegotiator
+    arguments: ['@config.factory', '@request_stack']
+    tags:
+      # Acima do AdminNegotiator (-40) para URLs limpas /painel/* ganharem o tema front.
+      - { name: theme_negotiator, priority: 0 }

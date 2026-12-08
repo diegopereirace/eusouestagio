@@ -83,3 +83,6 @@ Thumbs.db
 # Composer local baixado no host Windows (usar PATH/global em CI)
 /composer.phar
 /composer-setup.php
+
+# Dumps locais de banco — nunca versionar
+/_db/

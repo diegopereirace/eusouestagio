@@ -59,7 +59,7 @@
                   </picture>
                   {% set ctas = slide.ctas|default({}) %}
                   {% if ctas.primary or ctas.secondary %}
-                    <div class="banner-para-empresas__ctas d-flex gap-3 flex-wrap">
+                    <div class="banner-para-empresas__ctas">
                       {% if ctas.primary %}
                         <a class="banner-para-empresas__btn banner-para-empresas__btn--primary" href="{{ ctas.primary.url|e('html_attr') }}">{{ ctas.primary.title }}</a>
                       {% endif %}

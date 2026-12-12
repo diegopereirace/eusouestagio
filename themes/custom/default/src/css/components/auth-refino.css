@@ -299,7 +299,7 @@
   margin: 0;
 }
 
-.page-user-logout-confirm #user-logout-confirm .logout-card__cancel {
+.page-user-logout-confirm #user-logout-confirm :is(.logout-card__cancel, #edit-cancel) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -314,12 +314,16 @@
   text-underline-offset: 3px;
   background: transparent;
   border: 0;
+  border-radius: 0;
   box-shadow: none;
 }
 
-.page-user-logout-confirm #user-logout-confirm .logout-card__cancel:hover,
-.page-user-logout-confirm #user-logout-confirm .logout-card__cancel:focus-visible {
+.page-user-logout-confirm #user-logout-confirm :is(.logout-card__cancel, #edit-cancel):hover,
+.page-user-logout-confirm #user-logout-confirm :is(.logout-card__cancel, #edit-cancel):focus-visible {
   color: #fd7b1a;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 /* ---- Reset one-time login: card CSS-only (como /user/password) ---- */

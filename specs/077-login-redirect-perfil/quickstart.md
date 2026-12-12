@@ -11,22 +11,21 @@ Modelo: [data-model.md](data-model.md). Contrato: [contracts/post-login-redirect
 1. Stack local no ar.
 2. Contas de teste: **candidato**, **empresa**, **moderador** (ou administrator), com senhas conhecidas.
 3. Código do handler de login atualizado e commitado na branch da feature.
-4. **Nenhuma** config estrutural nova — sem `cim`/`updb` necessários (ver [research.md](research.md) R5).
+4. Código do handler atualizado. O redirect 077 em si não exige `cim`; se o deploy incluir `custom_configs_update_11114` (foto opcional), rodar a esteira com `updb`.
 
 ---
 
-## A) Deploy (apenas cache)
+## A) Deploy (cache; updb se houver 11114)
 
 ### Qualquer ambiente
 
 ```bash
 git pull
+# Se o release incluir update 11114 (foto opcional): preferir scripts/deploy-prod.sh
 docker compose exec -T drupal vendor/bin/drush cr
 ```
 
-Não há `drush cex`/`cim`/`updb` nesta feature.
-
-Em produção, preferir a esteira `scripts/deploy-prod.sh` após o `git pull` (o `cr` final cobre o registry de hooks); sem passos manuais no admin.
+O redirect pós-login ativa só com código + `drush cr`. Em produção, preferir `scripts/deploy-prod.sh` após o `git pull`.
 
 ---
 
@@ -51,6 +50,12 @@ Em produção, preferir a esteira `scripts/deploy-prod.sh` após o `git pull` (o
 1. Abrir `/user/login?destination=/vagas` (ou outro path interno válido).
 2. Autenticar como candidato **ou** empresa.
 3. **Esperado**: URL final respeita o destino informado (ex.: `/vagas`); **não** força `/painel/.../perfil`.
+
+### D2) Destination externo (não forçar 400)
+
+1. Abrir `/user/login?destination=https://example.com`.
+2. Autenticar como candidato **ou** empresa.
+3. **Esperado**: URL final = perfil do papel (`/painel/.../perfil`); **não** resposta 400 do core.
 
 ---
 
@@ -79,7 +84,7 @@ Em produção, preferir a esteira `scripts/deploy-prod.sh` após o `git pull` (o
 
 ## Checklist “deploy fácil”
 
-- [ ] Diff limitado a `custom_panel` (handler / helper); sem `core/`/`vendor/`
-- [ ] Sem YAML novo em `config/sync` exigindo `cim` para ativar a feature
-- [ ] `drush cr` após deploy
-- [ ] Cenários B–F (e G se houver conta dual-role) validados
+- [x] Diff de redirect em `custom_panel` (handler / helper); sem `core/`/`vendor/` (foto opcional 11114 e polish auth são entregas adjacentes no mesmo release)
+- [x] Sem YAML novo em `config/sync` exigindo `cim` para ativar o redirect
+- [x] `drush cr` após deploy
+- [x] Cenários B–F (+ D2 externo) validados; G coberto pelo helper `empresa+candidato`

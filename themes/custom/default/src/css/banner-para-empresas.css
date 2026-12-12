@@ -86,6 +86,9 @@ body.path-para-empresas .banner .region-wrapper-banner {
 	z-index: 3;
 	left: clamp(1rem, 4vw, 3rem);
 	bottom: 2.75rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
 	align-items: center;
 	max-width: calc(100% - 6rem);
 	line-height: 1.2;
@@ -255,33 +258,46 @@ body.path-para-empresas .banner .region-wrapper-banner {
 		aspect-ratio: 16 / 10;
 	}
 
+	/* CTAs compactos: lado a lado com larguras iguais; empilham sozinhos em telas
+	   muito estreitas (~320px) por causa do flex-basis de 9.5rem + wrap.
+	   Tamanho/cores dos botões: overrides mobile em empresas-figma.css (mesma especificidade). */
 	.banner-para-empresas-wrapper .banner-para-empresas__ctas {
 		position: static;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem;
+		align-items: stretch; /* botões da mesma linha com a mesma altura se um quebrar em 2 linhas */
+		gap: 0.5rem;
 		width: 100%;
-		margin-top: 1rem;
-		padding-inline: 1rem;
 		max-width: 100%;
+		margin: 0;
+		padding: 1rem 1rem 0.75rem;
 		pointer-events: auto;
 	}
 
+	/* Slide único: sem dots, então o respiro inferior fica no próprio CTA. */
+	.banner-para-empresas-wrapper .banner-para-empresas__carousel--single .banner-para-empresas__ctas {
+		padding-bottom: 1.25rem;
+	}
+
 	.banner-para-empresas-wrapper .banner-para-empresas__ctas > a {
-		flex: 1 1 0;
+		flex: 1 1 9.5rem;
 		min-width: 0;
 		text-align: center;
 	}
 
-	/* Viewports muito estreitos: empilha com largura plena igual. */
-	.banner-para-empresas-wrapper .banner-para-empresas__ctas > a {
-		flex-basis: calc(50% - 0.375rem);
+	/* Dots abaixo dos botões (fluxo normal): nunca sobre o CTA. */
+	.banner-para-empresas-wrapper .carousel-indicators {
+		position: static;
+		justify-content: center;
+		width: auto;
+		margin: 0;
+		padding: 0 0 0.75rem;
 	}
 
-	@media (max-width: 379.98px) {
-		.banner-para-empresas-wrapper .banner-para-empresas__ctas > a {
-			flex: 1 1 100%;
-		}
+	/* Setas ancoradas à altura da arte (16/10 em largura total = 62.5vw), não aos CTAs. */
+	.banner-para-empresas-wrapper .carousel-control-prev,
+	.banner-para-empresas-wrapper .carousel-control-next {
+		bottom: auto;
+		width: 44px;
+		height: 62.5vw;
 	}
 }
 

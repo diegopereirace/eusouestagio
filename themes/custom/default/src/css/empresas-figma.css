@@ -102,6 +102,44 @@ body.path-para-empresas .banner-para-empresas-wrapper .carousel-indicators [data
   outline-offset: -2px;
 }
 
+/* Mobile (<= 767.98px): botões compactos e navegação sem sobreposição.
+ * Mesma especificidade das regras do hero acima; layout em banner-para-empresas.css. */
+@media (max-width: 767.98px) {
+  body.path-para-empresas .banner-para-empresas-wrapper .banner-para-empresas__btn {
+    min-height: 44px; /* alvo de toque mínimo (WCAG 2.5.5 / HIG) */
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  body.path-para-empresas .banner-para-empresas-wrapper .banner-para-empresas__btn--primary {
+    box-shadow: 0 2px 8px rgba(253, 123, 26, 0.3);
+  }
+
+  body.path-para-empresas .banner-para-empresas-wrapper .carousel-control-prev {
+    left: 0.5rem;
+  }
+
+  body.path-para-empresas .banner-para-empresas-wrapper .carousel-control-next {
+    right: 0.5rem;
+  }
+
+  body.path-para-empresas .banner-para-empresas-wrapper .carousel-indicators {
+    right: auto;
+    bottom: auto;
+  }
+
+  /* Ponto inativo com contraste >= 3:1 no fundo claro (#f5f7f8). */
+  body.path-para-empresas .banner-para-empresas-wrapper .carousel-indicators [data-bs-target] {
+    background-color: #8a94a6;
+  }
+
+  body.path-para-empresas .banner-para-empresas-wrapper .carousel-indicators .active {
+    background-color: #fd761a;
+  }
+}
+
 /* ============================================================
  * Container comum (Figma: conteúdo 52–1228 em 1280).
  * ============================================================ */

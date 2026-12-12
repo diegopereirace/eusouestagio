@@ -90,7 +90,10 @@ function default_preprocess_html(array &$variables): void
   if ($route_name === 'custom_configs_users.empresa_registration') {
     $variables['attributes']['class'][] = 'page-cadastro-empresa';
   }
-  // Classe estável para /user/reset/{uid} (path gera page-user-reset-N variável).
+  // Classes estáveis: logout confirm (path vira page-user-logout) e reset (page-user-reset-N).
+  if ($route_name === 'user.logout.confirm') {
+    $variables['attributes']['class'][] = 'page-user-logout-confirm';
+  }
   if ($route_name === 'user.reset.form') {
     $variables['attributes']['class'][] = 'page-user-pass-reset';
   }

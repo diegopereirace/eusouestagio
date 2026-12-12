@@ -36,7 +36,7 @@
 
 - [X] T003 Confirmar que `custom_panel_form_user_login_form_alter()` em `modules/custom/custom_panel/custom_panel.module` continua anexando `_custom_panel_login_redirect` ao `#submit` de `user_login_form` (sem EventSubscriber novo — research R4)
 - [X] T004 Extrair helper privado `_custom_panel_resolve_post_login_route(\Drupal\user\UserInterface $user): ?string` em `modules/custom/custom_panel/custom_panel.module` com precedência `empresa` → `candidato` → (`moderador` \| `administrator`), retornando as rotas canônicas de [contracts/post-login-redirect.md](contracts/post-login-redirect.md) / [data-model.md](data-model.md) §2
-- [X] T005 Refatorar `_custom_panel_login_redirect()` em `modules/custom/custom_panel/custom_panel.module` para: (1) early-return se `destination` na query não for vazio; (2) carregar o usuário autenticado; (3) chamar o helper e, se houver rota, `FormState::setRedirect($route)`; (4) atualizar o comentário do handler (deixar de falar só em “`/painel`” genérico)
+- [X] T005 Refatorar `_custom_panel_login_redirect()` em `modules/custom/custom_panel/custom_panel.module` para: (1) early-return se `destination` for path interno válido; (2) se destination for externo, `setIgnoreDestination()` + redirect do papel; (3) carregar o usuário autenticado; (4) chamar o helper e, se houver rota, `FormState::setRedirect($route)`; (5) atualizar o comentário do handler
 
 **Checkpoint**: handler usa helper com precedência correta e bypass de `destination`; ainda sem validação de histórias.
 
@@ -49,7 +49,7 @@
 **Independent Test**: sessão anônima → `/user/login` sem query → autenticar só `candidato` → URL final `/painel/estudante/perfil` com conteúdo do painel do estudante.
 
 - [X] T006 [US1] Garantir que o helper em `modules/custom/custom_panel/custom_panel.module` mapeia papel `candidato` (sem `empresa`) para `custom_panel.painel_estudante_perfil` (`/painel/estudante/perfil`) conforme FR-001 e contrato
-- [ ] T007 [US1] Validar no navegador o cenário B de [quickstart.md](quickstart.md) (SC-001, SC-004): login candidato sem `destination` → perfil estudante, não home pública nem `/user`
+- [X] T007 [US1] Validar no navegador o cenário B de [quickstart.md](quickstart.md) (SC-001, SC-004): login candidato sem `destination` → perfil estudante, não home pública nem `/user`
 
 **Checkpoint**: US1 funcional e testável sozinha.
 
@@ -62,7 +62,7 @@
 **Independent Test**: sessão anônima → `/user/login` sem query → autenticar só `empresa` → URL final `/painel/empresa/perfil` com conteúdo do painel da empresa.
 
 - [X] T008 [US2] Garantir que o helper em `modules/custom/custom_panel/custom_panel.module` avalia `empresa` **antes** de `candidato` e mapeia para `custom_panel.painel_empresa_perfil` (`/painel/empresa/perfil`) conforme FR-002, Assumptions e paridade com `PanelController::index()` em `modules/custom/custom_panel/src/Controller/PanelController.php`
-- [ ] T009 [US2] Validar no navegador o cenário C de [quickstart.md](quickstart.md) (SC-002, SC-004): login empresa sem `destination` → perfil empresa
+- [X] T009 [US2] Validar no navegador o cenário C de [quickstart.md](quickstart.md) (SC-002, SC-004): login empresa sem `destination` → perfil empresa
 
 **Checkpoint**: US2 funcional. US1 + US2 cobrem o MVP de papéis comuns.
 
@@ -74,8 +74,8 @@
 
 **Independent Test**: abrir `/user/login?destination=/vagas`, autenticar como candidato ou empresa → URL final respeita `/vagas` (não força `/painel/.../perfil`).
 
-- [X] T010 [US3] Confirmar em `_custom_panel_login_redirect()` em `modules/custom/custom_panel/custom_panel.module` que `destination` não vazio provoca return **antes** de qualquer `setRedirect` por papel (FR-006 / research R1); não reimplementar sanitização além do core
-- [ ] T011 [US3] Validar no navegador o cenário D de [quickstart.md](quickstart.md): login com `?destination=/vagas` (candidato e empresa) não força perfil; e, sem destination, o fallback por papel continua válido (aceitação 2 da US3)
+- [X] T010 [US3] Confirmar em `_custom_panel_login_redirect()` em `modules/custom/custom_panel/custom_panel.module` que `destination` **interno** provoca return antes de `setRedirect`; destination **externo** usa `setIgnoreDestination()` + rota do papel (FR-006 / research R1; `UrlHelper::isExternal`)
+- [X] T011 [US3] Validar no navegador o cenário D / D2 de [quickstart.md](quickstart.md): `?destination=/vagas` respeitado; `?destination=https://…` cai no perfil sem 400
 
 **Checkpoint**: US3 funcional; jornadas com retorno explícito preservadas.
 
@@ -86,9 +86,9 @@
 **Purpose**: edge cases, regressão de moderação, cache, documentação e escopo fechado.
 
 - [X] T012 Validar cenário G de [quickstart.md](quickstart.md) (dual-role `empresa`+`candidato` → `/painel/empresa/perfil`) e, na mesma sessão, `/painel` com destino semântico equivalente; se o diff for mínimo e sem regressão, opcionalmente reutilizar `_custom_panel_resolve_post_login_route()` em `modules/custom/custom_panel/src/Controller/PanelController.php` (plan WS2)
-- [ ] T013 [P] Validar cenários E e F de [quickstart.md](quickstart.md): falha de login permanece em `/user/login` (FR-005); moderador/administrator sem destination mantém listagem administrativa (FR-004 / SC-003)
-- [ ] T014 Executar `docker compose exec -T drupal vendor/bin/drush cr` (ou equivalente) após alterar `modules/custom/custom_panel/custom_panel.module`
-- [ ] T015 Confirmar com o PO se o fluxo “login → painel” exige nota cirúrgica em `PRD.md` (guardião §10/rotas ou fluxos de conta); atualizar só se indicado — caso contrário, pular
+- [X] T013 [P] Validar cenários E e F de [quickstart.md](quickstart.md): falha de login permanece em `/user/login` (FR-005); moderador/administrator sem destination mantém listagem administrativa (FR-004 / SC-003)
+- [X] T014 Executar `docker compose exec -T drupal vendor/bin/drush cr` (ou equivalente) após alterar `modules/custom/custom_panel/custom_panel.module`
+- [X] T015 Nota cirúrgica em `PRD.md` UC-03 (login → perfil por papel + destination interno/externo; feature 077)
 - [X] T016 [P] Atualizar a linha de Tasks em `.cursor/rules/specify-rules.mdc` para `specs/077-login-redirect-perfil/tasks.md`
 - [X] T017 Revisar o checklist “deploy fácil” de [quickstart.md](quickstart.md): diff só em `custom_panel`; sem YAML novo em `config/sync`; sem alterações em `core/`/`vendor/`; cadastros (`CandidatoRegistrationForm` / `EmpresaRegistrationForm`) **não** alterados (fora de escopo)
 

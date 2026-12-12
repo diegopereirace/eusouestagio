@@ -8,12 +8,13 @@ Todas as decisões priorizam: **reuso do submit handler já existente**, **parid
 
 ## R1 — Destino explícito na URL (`destination`) vs. perfil obrigatório
 
-**Decision**: Quando a URL de login trouxer `?destination=...` (ou equivalente já processado pelo core), **respeitar esse destino** e não forçar o redirecionamento para o perfil. Sem destino, aplicar o redirecionamento por papel para a home do painel.
+**Decision**: Quando a URL de login trouxer `?destination=...` **interno** (path local, após trim), **respeitar esse destino** e não forçar o redirecionamento para o perfil. Sem destino, ou com destination **externo** (`UrlHelper::isExternal`), aplicar o redirecionamento por papel e, no caso externo, `FormState::setIgnoreDestination()` para o `RedirectResponseSubscriber` não trocar o Location por URL externa (400).
 
-**Rationale**: Atende US3/FR-006 (clarificado em 2026-05-12); preserva conversões (ex.: candidatar-se a uma vaga após autenticar); é o comportamento atual de `_custom_panel_login_redirect` e o padrão Drupal (`UserLoginForm` + query `destination`).
+**Rationale**: Atende US3/FR-006 (clarificado em 2026-05-12 — “destino explícito **válido**”); preserva conversões; evita regressão de UX/segurança quando a query traz URL externa.
 
 **Alternatives considered**:
 - Sempre forçar perfil após login, ignorando `destination` — rejeitado: quebra o retorno à página de origem e a jornada de candidatura.
+- Early-return em qualquer `destination` não vazio (sem checar externo) — rejeitado: destination externo pode resultar em 400 do core em vez do perfil.
 - Forçar perfil só para candidato e respeitar destino para empresa (ou o inverso) — rejeitado: regra assimétrica, difícil de explicar e testar.
 
 ---

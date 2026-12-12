@@ -92,7 +92,7 @@ Quando o login é iniciado a partir de um link que já indica para onde voltar (
 - **FR-003**: O redirecionamento DEVE ocorrer sempre que o login for concluído com sucesso por esses papéis a partir do formulário de login do site (e fluxos equivalentes cobertos no plano).
 - **FR-004**: Moderadores e administradores NÃO DEVEM ter o destino pós-login alterado por esta feature.
 - **FR-005**: Em caso de falha de autenticação, o sistema NÃO DEVE enviar o visitante para páginas de perfil.
-- **FR-006**: Quando a URL de login trouxer um destino explícito válido, o sistema DEVE respeitar esse destino e NÃO forçar o redirecionamento para o perfil do papel.
+- **FR-006**: Quando a URL de login trouxer um destino explícito **válido** (path interno), o sistema DEVE respeitar esse destino e NÃO forçar o redirecionamento para o perfil do papel. Destination externo/inválido NÃO DEVE gerar erro 400; o sistema DEVE aplicar o redirect de perfil do papel.
 
 ### Key Entities
 

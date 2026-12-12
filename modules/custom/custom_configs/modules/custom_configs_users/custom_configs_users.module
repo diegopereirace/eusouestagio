@@ -38,6 +38,17 @@ function custom_configs_users_theme(): array
  */
 function custom_configs_users_form_user_form_alter(array &$form, FormStateInterface $form_state, $form_id)
 {
+    // Foto do perfil é sempre opcional na edição (admin e front).
+    if (isset($form['user_picture'])) {
+        $form['user_picture']['#required'] = FALSE;
+        if (isset($form['user_picture']['widget'])) {
+            $form['user_picture']['widget']['#required'] = FALSE;
+            foreach (\Drupal\Core\Render\Element::children($form['user_picture']['widget']) as $delta) {
+                $form['user_picture']['widget'][$delta]['#required'] = FALSE;
+            }
+        }
+    }
+
     $pass_reset_token = \Drupal::request()->query->get('pass-reset-token');
     $translation = \Drupal::translation();
 

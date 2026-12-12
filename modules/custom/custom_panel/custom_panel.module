@@ -1,5 +1,6 @@
 <?php
 
+use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Cache\RefinableCacheableDependencyInterface;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -70,6 +71,42 @@ function custom_panel_form_user_login_form_alter(array &$form, FormStateInterfac
     $form['actions']['submit']['#attributes']['class'][] = 'btn-lg';
     $form['actions']['submit']['#attributes']['class'][] = 'w-100';
     $form['actions']['submit']['#attributes']['class'][] = 'mt-4';
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for user_logout_confirm.
+ *
+ * Card de /user/logout/confirm: library do login + classes Bootstrap.
+ */
+function custom_panel_form_user_logout_confirm_alter(array &$form, FormStateInterface $form_state, $form_id): void
+{
+    $form['#attached']['library'][] = 'default/login_card';
+
+    $form['actions']['submit']['#attributes']['class'][] = 'btn';
+    $form['actions']['submit']['#attributes']['class'][] = 'btn-primary';
+    $form['actions']['submit']['#attributes']['class'][] = 'btn-lg';
+    $form['actions']['submit']['#attributes']['class'][] = 'w-100';
+
+    if (isset($form['actions']['cancel']['#attributes']['class'])) {
+        $form['actions']['cancel']['#attributes']['class'][] = 'logout-card__cancel';
+    }
+    else {
+        $form['actions']['cancel']['#attributes']['class'] = ['logout-card__cancel'];
+    }
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for user_pass_reset.
+ *
+ * Mínimo visual em /user/reset/{uid}: botão Bootstrap full-width.
+ */
+function custom_panel_form_user_pass_reset_alter(array &$form, FormStateInterface $form_state, $form_id): void
+{
+    $form['actions']['submit']['#attributes']['class'][] = 'btn';
+    $form['actions']['submit']['#attributes']['class'][] = 'btn-primary';
+    $form['actions']['submit']['#attributes']['class'][] = 'btn-lg';
+    $form['actions']['submit']['#attributes']['class'][] = 'w-100';
+    $form['actions']['submit']['#attributes']['class'][] = 'mt-3';
 }
 
 /**
@@ -167,13 +204,17 @@ function _custom_panel_resolve_post_login_route(UserInterface $user): ?string
 /**
  * Submit handler: redireciona para o perfil do painel após login bem-sucedido.
  *
- * Respeita ?destination= (não sobrescreve). Sem destination, aplica o
- * mapeamento papel → rota de _custom_panel_resolve_post_login_route().
+ * Respeita ?destination= interno/válido (não sobrescreve). Sem destination, ou
+ * com destination externo/inválido, aplica o mapeamento papel → rota e ignora
+ * o destination inseguro para evitar 400 do RedirectResponseSubscriber.
  */
 function _custom_panel_login_redirect(array &$form, FormStateInterface $form_state)
 {
     $destination = \Drupal::request()->query->get('destination');
-    if (!empty($destination)) {
+    $destination = is_string($destination) ? trim($destination) : '';
+
+    // Path interno não vazio: deixa o core/Form API honrar o destination.
+    if ($destination !== '' && !UrlHelper::isExternal($destination)) {
         return;
     }
 
@@ -183,9 +224,17 @@ function _custom_panel_login_redirect(array &$form, FormStateInterface $form_sta
     }
 
     $route = _custom_panel_resolve_post_login_route($user);
-    if ($route) {
-        $form_state->setRedirect($route);
+    if (!$route) {
+        return;
     }
+
+    // Destination externo/lixo na query: não deixar o subscriber sobrescrever
+    // o redirect do painel (evita 400 "external URLs are not allowed").
+    if ($destination !== '') {
+        $form_state->setIgnoreDestination();
+    }
+
+    $form_state->setRedirect($route);
 }
 
 /**

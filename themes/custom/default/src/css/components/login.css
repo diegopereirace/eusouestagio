@@ -1,6 +1,7 @@
 /**
  * @file
- * Card de login. Escopo exclusivo da rota /user/login (.page-user-login).
+ * Card de login e logout confirm.
+ * Escopo: /user/login (.page-user-login) e /user/logout/confirm (.page-user-logout-confirm).
  * Library default/login_card — não entra em global-styling.
  *
  * Highlighted e content usam region--nowrap: os blocos são filhos diretos
@@ -10,16 +11,16 @@
  * A aba "Criar nova conta" continua em style.css (.nav-link--user-register).
  */
 
-.page-user-login .login-page__row {
+:is(.page-user-login, .page-user-logout-confirm) .login-page__row {
   min-height: 70vh;
 }
 
-.page-user-login .login-card {
+:is(.page-user-login, .page-user-logout-confirm) .login-card {
   display: flex;
   flex-direction: column;
 }
 
-.page-user-login .login-card__title {
+:is(.page-user-login, .page-user-logout-confirm) .login-card__title {
   font-family: "Poppins", sans-serif;
   font-size: 1.75rem;
   font-weight: 600;
@@ -28,7 +29,7 @@
   text-align: center;
 }
 
-.page-user-login #block-default-page-title {
+:is(.page-user-login, .page-user-logout-confirm) #block-default-page-title {
   display: none;
 }
 
@@ -126,23 +127,23 @@
 }
 
 @media (max-width: 767.98px) {
-  .page-user-login {
+  :is(.page-user-login, .page-user-logout-confirm) {
     overflow-x: hidden;
   }
 
-  .page-user-login .login-page {
+  :is(.page-user-login, .page-user-logout-confirm) .login-page {
     max-width: 100vw;
   }
 
-  .page-user-login .login-page__row {
+  :is(.page-user-login, .page-user-logout-confirm) .login-page__row {
     min-height: auto;
   }
 
-  .page-user-login .login-card {
+  :is(.page-user-login, .page-user-logout-confirm) .login-card {
     overflow-x: hidden;
   }
 
-  .page-user-login .login-card__title {
+  :is(.page-user-login, .page-user-logout-confirm) .login-card__title {
     font-size: 1.5rem;
   }
 }

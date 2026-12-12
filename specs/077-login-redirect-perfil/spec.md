@@ -8,6 +8,12 @@
 
 **Input**: User description: "Para os usuarios comuns(usuario, empresa), sempre que fizer login é preciso redirecinar para a página inicial do seu perfil"
 
+## Clarifications
+
+### Session 2026-05-12
+
+- Q: Ao logar com destino explícito na URL (`destination`), o sistema deve ir ao perfil ou respeitar o destino? → A: **Respeitar o destino explícito** quando presente e seguro; sem destino, redirecionar para a página inicial do perfil conforme o papel (candidato/empresa).
+
 ## Escopo
 
 ### Inclui
@@ -65,7 +71,8 @@ Quando o login é iniciado a partir de um link que já indica para onde voltar (
 
 **Acceptance Scenarios**:
 
-1. **Given** a tela de login aberta com um destino explícito na URL, **When** um candidato ou empresa autentica com sucesso, **Then** o sistema segue a regra acordada em [NEEDS CLARIFICATION: ao logar com destino explícito na URL, deve ir ao perfil ou respeitar o destino?] (perfil obrigatório vs. respeitar o destino informado).
+1. **Given** a tela de login aberta com um destino explícito na URL, **When** um candidato ou empresa autentica com sucesso, **Then** o sistema respeita esse destino (não força o redirecionamento para o perfil).
+2. **Given** a tela de login **sem** destino explícito na URL, **When** um candidato ou empresa autentica com sucesso, **Then** o sistema redireciona para a página inicial do perfil correspondente ao papel.
 
 ---
 
@@ -85,7 +92,7 @@ Quando o login é iniciado a partir de um link que já indica para onde voltar (
 - **FR-003**: O redirecionamento DEVE ocorrer sempre que o login for concluído com sucesso por esses papéis a partir do formulário de login do site (e fluxos equivalentes cobertos no plano).
 - **FR-004**: Moderadores e administradores NÃO DEVEM ter o destino pós-login alterado por esta feature.
 - **FR-005**: Em caso de falha de autenticação, o sistema NÃO DEVE enviar o visitante para páginas de perfil.
-- **FR-006**: Quando a URL de login trouxer um destino explícito, o sistema DEVE [NEEDS CLARIFICATION: ao logar com destino explícito na URL, deve ir ao perfil ou respeitar o destino?]
+- **FR-006**: Quando a URL de login trouxer um destino explícito válido, o sistema DEVE respeitar esse destino e NÃO forçar o redirecionamento para o perfil do papel.
 
 ### Key Entities
 

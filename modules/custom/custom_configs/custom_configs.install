@@ -20647,3 +20647,32 @@ function _custom_configs_ensure_moderador_footer_block_permissions(): string {
   return 'Permissoes do bloco Rodape concedidas ao moderador: ' . implode(', ', $granted) . '.';
 }
 
+
+/**
+ * Torna opcional o campo Foto do perfil (user_picture).
+ *
+ * Idempotente: so altera quando a instancia ainda e obrigatoria.
+ * Com config_ignore=* o cim nao aplica o YAML; o updb sim.
+ *
+ * Deploy destino: updb -> cim -> updb -> cim -> cr (scripts/deploy-prod.sh).
+ */
+function custom_configs_update_11114(): string {
+  return _custom_configs_ensure_user_picture_optional();
+}
+
+/**
+ * Garante que field.field.user.user.user_picture nao seja obrigatorio.
+ */
+function _custom_configs_ensure_user_picture_optional(): string {
+  $instance = \Drupal\field\Entity\FieldConfig::loadByName('user', 'user', 'user_picture');
+  if (!$instance) {
+    return (string) t('user_picture ausente; nada a fazer.');
+  }
+  if (!$instance->isRequired()) {
+    return (string) t('user_picture ja e opcional na edicao do perfil.');
+  }
+  $instance->setRequired(FALSE)->save();
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  return (string) t('user_picture agora e opcional na edicao do perfil.');
+}
+

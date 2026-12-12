@@ -20591,19 +20591,23 @@ function _custom_configs_ensure_seo_metatags(): string {
   ]);
 }
 
-
 /**
- * Garante edição do bloco Rodapé (footer) para o papel moderador.
+ * Garante edicao do bloco Rodape (footer) para o papel moderador.
  *
- * Com config_ignore=* o cim não aplica user.role.moderador; o updb sim.
+ * Com config_ignore=* o cim nao aplica user.role.moderador; o updb sim.
  * Destino: /admin/content/block/{id} do block_content tipo footer.
+ *
+ * Nota: mensagens sem t()/acentos - o 11113 falhou em prod porque strings
+ * Windows-1252 invalidas (ex. 0x97) quebravam locale+PostgreSQL (fetchAssoc on null).
  */
 function custom_configs_update_11113(): string {
   return _custom_configs_ensure_moderador_footer_block_permissions();
 }
 
 /**
- * Concede permissões mínimas para moderador editar o bloco content footer.
+ * Concede permissoes minimas para moderador editar o bloco content footer.
+ *
+ * Usa config API (nao Role::save) e strings ASCII para ser seguro em updb.
  */
 function _custom_configs_ensure_moderador_footer_block_permissions(): string {
   $permissions = [
@@ -20614,27 +20618,32 @@ function _custom_configs_ensure_moderador_footer_block_permissions(): string {
     'access toolbar',
   ];
 
-  /** @var \Drupal\user\RoleInterface|null $role */
-  $role = \Drupal\user\Entity\Role::load('moderador');
-  if (!$role) {
-    return (string) t('Papel moderador ausente — permissões do rodapé não aplicadas.');
+  $config = \Drupal::configFactory()->getEditable('user.role.moderador');
+  if ($config->isNew()) {
+    return 'Papel moderador ausente - permissoes do rodape nao aplicadas.';
+  }
+
+  $current = $config->get('permissions') ?? [];
+  if (!is_array($current)) {
+    $current = [];
   }
 
   $granted = [];
   foreach ($permissions as $permission) {
-    if (!$role->hasPermission($permission)) {
-      $role->grantPermission($permission);
+    if (!in_array($permission, $current, TRUE)) {
+      $current[] = $permission;
       $granted[] = $permission;
     }
   }
 
   if ($granted === []) {
-    return (string) t('Permissões de edição do bloco Rodapé já ok no papel moderador.');
+    return 'Permissoes de edicao do bloco Rodape ja ok no papel moderador.';
   }
 
-  $role->save();
-  return (string) t('Permissões do bloco Rodapé concedidas ao moderador: @perms.', [
-    '@perms' => implode(', ', $granted),
-  ]);
+  sort($current);
+  $config->set('permissions', array_values($current));
+  $config->save();
+
+  return 'Permissoes do bloco Rodape concedidas ao moderador: ' . implode(', ', $granted) . '.';
 }
 

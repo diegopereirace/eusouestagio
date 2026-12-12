@@ -85,7 +85,7 @@ body.path-vagas .css-vagas-page .item-vaga--lista--destaque .vaga-lista__inner {
   padding: 23px;
 }
 
-/* O corpo vira "transparente" para o grid: published e CTA dividem a última linha. */
+/* O corpo vira "transparente" para o grid: o CTA ocupa a última linha. */
 body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__body {
   display: contents;
 }
@@ -163,7 +163,7 @@ body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__tag--more {
   background: #dce9ff;
 }
 
-/* Divisor + linha final (publicação à esquerda, botão à direita). */
+/* Divisor + linha final com o botão à direita. */
 body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__inner::after {
   content: '';
   grid-column: 2 / span 2;
@@ -171,15 +171,6 @@ body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__inner::after {
   align-self: start;
   height: 0;
   border-top: 1px solid #eeeef0;
-}
-
-body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__published {
-  grid-column: 2;
-  grid-row: 5;
-  align-self: center;
-  margin: 16px 0 0;
-  font-size: 0.875rem;
-  color: #76777d;
 }
 
 body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__actions {
@@ -259,7 +250,6 @@ body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__cta:focus-visible
   body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__meta,
   body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__facts,
   body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__tags,
-  body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__published,
   body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__actions,
   body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__inner::after {
     grid-column: 1;
@@ -280,10 +270,6 @@ body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__cta:focus-visible
 
   body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__cta {
     width: 100%;
-  }
-
-  body.path-vagas .css-vagas-page .item-vaga--lista .vaga-lista__published {
-    margin: 12px 0 0;
   }
 }
 

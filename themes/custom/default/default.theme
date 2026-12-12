@@ -1417,38 +1417,6 @@ function default_preprocess_views_view(array &$variables): void
 }
 
 /**
- * Implements hook_preprocess_views_view_field().
- *
- * Calcula “Vaga aberta há …” para o card vertical da listagem /vagas (028).
- */
-function default_preprocess_views_view_field(array &$variables): void
-{
-  $view = $variables['view'] ?? NULL;
-  $field = $variables['field'] ?? NULL;
-  if (!$view instanceof ViewExecutable || $view->id() !== 'vagas' || ($view->current_display ?? '') !== 'page_1') {
-    return;
-  }
-  if (!$field || ($field->field ?? '') !== 'nothing') {
-    return;
-  }
-
-  $row = $variables['row'] ?? NULL;
-  if (!$row instanceof ResultRow || !isset($row->_entity) || !$row->_entity instanceof NodeInterface) {
-    $variables['vaga_published_ago'] = '';
-    return;
-  }
-
-  $created = (int) $row->_entity->getCreatedTime();
-  if ($created <= 0) {
-    $variables['vaga_published_ago'] = '';
-    return;
-  }
-
-  $variables['vaga_published_ago'] = \Drupal::service('date.formatter')
-    ->formatTimeDiffSince($created, ['granularity' => 1]);
-}
-
-/**
  * Implements hook_preprocess_menu().
  *
  * Adiciona a classe 'is-active' nos links do menu do painel com base

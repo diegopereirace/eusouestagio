@@ -2,7 +2,7 @@
  * @file
  * Load more estilo Figma em /vagas (View page_1).
  * Preserva rows já carregadas e anexa a próxima página via AJAX da View.
- * Loading só no botão; sem throbber fullscreen; mantém scroll após o replace.
+ * Loading só no botão; sem throbber fullscreen; ancora no primeiro card novo.
  */
 (function (Drupal, $) {
   'use strict';
@@ -10,6 +10,7 @@
   // display_id page_1 → classe view-display-id-page_1 (underscore).
   const VIEW_SEL = '.view-id-vagas.view-display-id-page_1';
   const NEXT_SEL = `${VIEW_SEL} .vagas-lista-pager a[rel="next"]`;
+  const ANCHOR_ATTR = 'data-vagas-load-more-anchor';
 
   /** @type {string|null} */
   let preservedRowsHtml = null;
@@ -66,6 +67,46 @@
     window.requestAnimationFrame(() => {
       window.scrollTo(0, scrollY);
     });
+  }
+
+  /**
+   * Ancora a viewport no primeiro card da página recém-carregada (iOS-safe).
+   *
+   * @param {Element|null} firstNew
+   * @param {number|null} scrollYFallback
+   */
+  function scrollToFirstNew(firstNew, scrollYFallback) {
+    if (!(firstNew instanceof HTMLElement)) {
+      restoreScroll(scrollYFallback);
+      return;
+    }
+
+    document.querySelectorAll(`[${ANCHOR_ATTR}]`).forEach((el) => {
+      el.removeAttribute(ANCHOR_ATTR);
+    });
+
+    firstNew.setAttribute(ANCHOR_ATTR, '');
+    if (!firstNew.hasAttribute('tabindex')) {
+      firstNew.setAttribute('tabindex', '-1');
+      firstNew.dataset.vagasLoadMoreFocus = '1';
+    }
+
+    const run = () => {
+      firstNew.scrollIntoView({ block: 'start', behavior: 'auto' });
+      try {
+        firstNew.focus({ preventScroll: true });
+      } catch (e) {
+        // Alguns WebViews ignoram focus em elementos não interativos.
+      }
+    };
+
+    run();
+    window.requestAnimationFrame(() => {
+      run();
+      window.requestAnimationFrame(run);
+    });
+    window.setTimeout(run, 50);
+    window.setTimeout(run, 120);
   }
 
   /**
@@ -129,6 +170,8 @@
       return false;
     }
 
+    // Pós-AJAX a lista só tem a página nova; o primeiro filho é o âncora.
+    const firstNew = list.firstElementChild;
     const html = preservedRowsHtml;
     const scrollY = preservedScrollY;
     preservedRowsHtml = null;
@@ -138,7 +181,7 @@
     const viewEl = list.closest('.view');
     viewEl?.classList.remove('is-loading-more');
     enhancePager(viewEl);
-    restoreScroll(scrollY);
+    scrollToFirstNew(firstNew, scrollY);
     return true;
   }
 
@@ -183,11 +226,12 @@
     true,
   );
 
-  function patchAjaxInsert() {
+  function patchAjaxCommands() {
     if (Drupal.vagasListaLoadMorePatched || !Drupal.AjaxCommands?.prototype?.insert) {
       return;
     }
     Drupal.vagasListaLoadMorePatched = true;
+
     const originalInsert = Drupal.AjaxCommands.prototype.insert;
     Drupal.AjaxCommands.prototype.insert = function (ajax, response, status) {
       const scrollY = preservedScrollY;
@@ -201,6 +245,17 @@
       restorePreservedRows();
       enhanceAllPagers();
     };
+
+    // Core Views envia ScrollTopCommand antes do Replace; no-op só no load-more.
+    const originalScrollTop = Drupal.AjaxCommands.prototype.scrollTop;
+    if (typeof originalScrollTop === 'function') {
+      Drupal.AjaxCommands.prototype.scrollTop = function (ajax, response, status) {
+        if (preservedRowsHtml) {
+          return;
+        }
+        return originalScrollTop.call(this, ajax, response, status);
+      };
+    }
   }
 
   $(document).on('ajaxError.vagasLoadMore', () => {
@@ -210,7 +265,7 @@
   Drupal.behaviors.vagasListaLoadMore = {
     // Sem once no root da View: após AJAX o context costuma SER o .view.
     attach() {
-      patchAjaxInsert();
+      patchAjaxCommands();
       enhanceAllPagers();
       restorePreservedRows();
     },

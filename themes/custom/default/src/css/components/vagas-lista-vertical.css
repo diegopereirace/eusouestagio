@@ -326,6 +326,11 @@
   align-self: flex-end;
 }
 
+/* Âncora do primeiro card novo após "Carregar mais" (offset do header sticky). */
+.css-vagas-page .vagas-lista [data-vagas-load-more-anchor] {
+  scroll-margin-top: calc(var(--header-h, 87px) + 0.75rem);
+}
+
 /* —— Load more (Figma: hug ~310×58, borda 1px #C8C8CD, radius 12) —— */
 .css-vagas-page .vagas-lista-pager {
   display: flex;

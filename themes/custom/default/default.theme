@@ -1192,16 +1192,11 @@ function default_get_current_vaga_course_term_ids(?NodeInterface $node): array
 /**
  * Implements hook_views_pre_view().
  *
- * Desativa o AJAX da listagem principal de vagas para permitir
- * navegação completa via URL /para-estudantes e prepara o bloco de
- * vagas similares com os cursos da vaga atual.
+ * Prepara o bloco de vagas similares com os cursos da vaga atual.
+ * page_1 (/vagas) mantém use_ajax da View (FR-008 / feature 028 e 080).
  */
 function default_views_pre_view(ViewExecutable $view, $display_id, array &$args): void
 {
-  if ($view->id() === 'vagas' && $display_id === 'page_1' && $view->display_handler) {
-    $view->display_handler->setOption('use_ajax', FALSE);
-  }
-
   if ($view->id() !== 'vagas' || $display_id !== 'block_2') {
     return;
   }

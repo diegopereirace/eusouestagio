@@ -20591,3 +20591,50 @@ function _custom_configs_ensure_seo_metatags(): string {
   ]);
 }
 
+
+/**
+ * Garante edição do bloco Rodapé (footer) para o papel moderador.
+ *
+ * Com config_ignore=* o cim não aplica user.role.moderador; o updb sim.
+ * Destino: /admin/content/block/{id} do block_content tipo footer.
+ */
+function custom_configs_update_11113(): string {
+  return _custom_configs_ensure_moderador_footer_block_permissions();
+}
+
+/**
+ * Concede permissões mínimas para moderador editar o bloco content footer.
+ */
+function _custom_configs_ensure_moderador_footer_block_permissions(): string {
+  $permissions = [
+    'access block library',
+    'edit any footer block content',
+    'access administration pages',
+    'view the administration theme',
+    'access toolbar',
+  ];
+
+  /** @var \Drupal\user\RoleInterface|null $role */
+  $role = \Drupal\user\Entity\Role::load('moderador');
+  if (!$role) {
+    return (string) t('Papel moderador ausente — permissões do rodapé não aplicadas.');
+  }
+
+  $granted = [];
+  foreach ($permissions as $permission) {
+    if (!$role->hasPermission($permission)) {
+      $role->grantPermission($permission);
+      $granted[] = $permission;
+    }
+  }
+
+  if ($granted === []) {
+    return (string) t('Permissões de edição do bloco Rodapé já ok no papel moderador.');
+  }
+
+  $role->save();
+  return (string) t('Permissões do bloco Rodapé concedidas ao moderador: @perms.', [
+    '@perms' => implode(', ', $granted),
+  ]);
+}
+

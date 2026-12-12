@@ -49,11 +49,19 @@
               {% for slide in slides %}
                 <div class="carousel-item{{ loop.first ? ' active' }}">
                   <picture>
-                    <source media="(max-width: 767.98px)" srcset="{{ slide.mobile|e('html_attr') }}">
+                    <source
+                      media="(max-width: 767.98px)"
+                      srcset="{{ slide.mobile_srcset|default(slide.mobile)|e('html_attr') }}"
+                      sizes="100vw"
+                    >
                     <img
                       class="banner-para-estudantes__img d-block w-100"
                       src="{{ slide.desktop|e('html_attr') }}"
+                      srcset="{{ slide.desktop_srcset|default(slide.desktop)|e('html_attr') }}"
+                      sizes="100vw"
                       alt="{{ slide.alt|e('html_attr') }}"
+                      {% if slide.width %}width="{{ slide.width }}"{% endif %}
+                      {% if slide.height %}height="{{ slide.height }}"{% endif %}
                       {% if loop.first %}fetchpriority="high" loading="eager"{% else %}loading="lazy"{% endif %}
                     >
                   </picture>

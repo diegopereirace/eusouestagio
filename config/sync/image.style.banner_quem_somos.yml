@@ -1,0 +1,21 @@
+uuid: e78ccbcc-9d5f-4e62-9693-bcfa04b6e6df
+langcode: pt-br
+status: true
+dependencies: {  }
+name: banner_quem_somos
+label: 'Banner Quem Somos (scale + WebP)'
+effects:
+  19ca40b4-8f40-4f78-92b0-a6171a5ec823:
+    uuid: 19ca40b4-8f40-4f78-92b0-a6171a5ec823
+    id: image_scale
+    weight: 0
+    data:
+      width: 1200
+      height: null
+      upscale: false
+  5ed417b5-11f2-497e-94da-16b0dcde836f:
+    uuid: 5ed417b5-11f2-497e-94da-16b0dcde836f
+    id: image_convert_avif
+    weight: 1
+    data:
+      extension: webp

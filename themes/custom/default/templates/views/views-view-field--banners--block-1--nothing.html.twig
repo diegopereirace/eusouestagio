@@ -4,37 +4,28 @@
  * Banner de páginas internas — <picture> sem overlay (FR-5b).
  *
  * View: banners | Display: block_1 | Field: nothing
+ * Styles: banner_internas (+ md) / banner_internas_mobile (+ sm) — feature 079.
  */
 #}
 
-{% set entity = row._entity %}
-{% set desktop_uri = '' %}
-{% set mobile_uri = '' %}
-{% set alt = entity.label|default('Banner') %}
+{% set slide = banner_slide|default(null) %}
 
-{% if entity.field_imagem_desktop is not empty
-    and entity.field_imagem_desktop.entity is defined
-    and entity.field_imagem_desktop.entity.uri.value is defined %}
-  {% set desktop_uri = entity.field_imagem_desktop.entity.uri.value %}
-  {% set alt = entity.field_imagem_desktop.alt|default(alt) %}
-{% endif %}
-
-{% if entity.field_imagem_mobile is not empty
-    and entity.field_imagem_mobile.entity is defined
-    and entity.field_imagem_mobile.entity.uri.value is defined %}
-  {% set mobile_uri = entity.field_imagem_mobile.entity.uri.value %}
-{% else %}
-  {% set mobile_uri = desktop_uri %}
-{% endif %}
-
-{% if desktop_uri %}
+{% if slide %}
   <section class="banner-image banner-image--interna">
     <picture>
-      <source media="(max-width: 767.98px)" srcset="{{ mobile_uri|image_style('banner_internas_mobile')|e('html_attr') }}">
+      <source
+        media="(max-width: 767.98px)"
+        srcset="{{ slide.mobile_srcset|default(slide.mobile)|e('html_attr') }}"
+        sizes="100vw"
+      >
       <img
-        src="{{ desktop_uri|image_style('banner_internas')|e('html_attr') }}"
-        alt="{{ alt|e('html_attr') }}"
+        src="{{ slide.desktop|e('html_attr') }}"
+        srcset="{{ slide.desktop_srcset|default(slide.desktop)|e('html_attr') }}"
+        sizes="100vw"
+        alt="{{ slide.alt|e('html_attr') }}"
         class="banner-interna-img d-block w-100"
+        {% if slide.width %}width="{{ slide.width }}"{% endif %}
+        {% if slide.height %}height="{{ slide.height }}"{% endif %}
         loading="eager"
         fetchpriority="high"
       >

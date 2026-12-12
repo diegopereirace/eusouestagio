@@ -1,0 +1,23 @@
+uuid: f75d7a16-f9bd-4272-8c87-05103b7ebd6f
+langcode: pt-br
+status: true
+dependencies:
+  module:
+    - focal_point
+name: banner_hero_mobile_sm
+label: 'Banner hero mobile 3:4 sm (480x640)'
+effects:
+  b54d6714-dccb-4a76-b811-95af12c4348f:
+    uuid: b54d6714-dccb-4a76-b811-95af12c4348f
+    id: focal_point_scale_and_crop
+    weight: 0
+    data:
+      width: 480
+      height: 640
+      crop_type: focal_point
+  79db4d90-5d5c-4561-9440-51ac0e256b98:
+    uuid: 79db4d90-5d5c-4561-9440-51ac0e256b98
+    id: image_convert_avif
+    weight: 1
+    data:
+      extension: webp

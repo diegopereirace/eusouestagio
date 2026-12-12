@@ -1,0 +1,23 @@
+uuid: 5d09691b-5826-4dc5-8df2-a9c084726fca
+langcode: pt-br
+status: true
+dependencies:
+  module:
+    - focal_point
+name: banner_internas_md
+label: 'Banner Internas md (1200x333)'
+effects:
+  40cd021e-d32d-43cb-a870-198b0c8647e1:
+    uuid: 40cd021e-d32d-43cb-a870-198b0c8647e1
+    id: focal_point_scale_and_crop
+    weight: 0
+    data:
+      width: 1200
+      height: 333
+      crop_type: focal_point
+  e0bc1e09-1ae6-469d-b663-9be21368d7d5:
+    uuid: e0bc1e09-1ae6-469d-b663-9be21368d7d5
+    id: image_convert_avif
+    weight: 1
+    data:
+      extension: webp

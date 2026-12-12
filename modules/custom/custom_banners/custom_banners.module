@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Element;
+use Drupal\custom_banners\BannerImageGuide;
+use Drupal\file\FileInterface;
 use Drupal\node\NodeInterface;
 
 /**
@@ -82,6 +84,7 @@ function custom_banners_form_node_form_alter(array &$form, FormStateInterface $f
 
   $form['#entity_builders'][] = 'custom_banners_banners_node_entity_builder';
   $form['#validate'][] = 'custom_banners_banners_node_form_validate';
+  $form['#validate'][] = 'custom_banners_banners_ratio_warning_validate';
 }
 
 /**
@@ -132,4 +135,108 @@ function custom_banners_banners_node_form_validate(array &$form, FormStateInterf
     }
     $form_state->setErrorByName($name_str, $message);
   }
+}
+
+/**
+ * Avisos nao bloqueantes: proporcao >3% fora ou arte menor que o recomendado.
+ *
+ * Feature 079: o Focal Point ainda salva; o editor so e avisado.
+ * Quem Somos fica de fora (sem min_resolution de campo; arte ~1200 px).
+ */
+function custom_banners_banners_ratio_warning_validate(array &$form, FormStateInterface $form_state): void {
+  $local = (string) ($form_state->getValue(['field_local_exibicao', 0, 'value']) ?? '');
+  if ($local === '' || $local === 'quem_somos') {
+    return;
+  }
+
+  $expected = BannerImageGuide::expectedRatios($local);
+  $recommended = BannerImageGuide::recommendedPixels($local);
+  if ($expected === [] && $recommended === []) {
+    return;
+  }
+
+  foreach (['field_imagem_desktop' => 'desktop', 'field_imagem_mobile' => 'mobile'] as $field => $key) {
+    $dims = _custom_banners_image_dims_from_form($form_state, $field);
+    if ($dims === NULL) {
+      continue;
+    }
+    [$width, $height] = $dims;
+    if ($height <= 0) {
+      continue;
+    }
+
+    $field_label = $field === 'field_imagem_desktop' ? 'Imagem Desktop' : 'Imagem Mobile';
+
+    if (isset($recommended[$key])) {
+      [$min_w, $min_h] = $recommended[$key];
+      if ($width < $min_w || $height < $min_h) {
+        \Drupal::messenger()->addWarning(t(
+          'A arte de @field (@wx@h) esta abaixo do tamanho recomendado para "@local" (@rwx@rh). Prefira exportar nesse tamanho para evitar perda de nitidez apos o recorte.',
+          [
+            '@field' => $field_label,
+            '@w' => $width,
+            '@h' => $height,
+            '@local' => $local,
+            '@rw' => $min_w,
+            '@rh' => $min_h,
+          ]
+        ));
+      }
+    }
+
+    if (!isset($expected[$key])) {
+      continue;
+    }
+    $actual = $width / $height;
+    $target = $expected[$key];
+    if (abs($actual - $target) / $target > 0.03) {
+      \Drupal::messenger()->addWarning(t(
+        'A arte de @field (@wx@h) nao esta na proporcao esperada para "@local" (~@ratio). Ela sera recortada ao redor do ponto focal. Ajuste a arte ou o ponto de interesse.',
+        [
+          '@field' => $field_label,
+          '@w' => $width,
+          '@h' => $height,
+          '@local' => $local,
+          '@ratio' => number_format($target, 2, ',', ''),
+        ]
+      ));
+    }
+  }
+}
+
+/**
+ * Dimensoes da imagem no form (fid enviado ou arquivo ja referenciado).
+ *
+ * @return array{0: int, 1: int}|null
+ */
+function _custom_banners_image_dims_from_form(FormStateInterface $form_state, string $field_name): ?array {
+  $values = $form_state->getValue($field_name);
+  if (!is_array($values) || empty($values[0])) {
+    return NULL;
+  }
+  $item = $values[0];
+  $fid = NULL;
+  if (!empty($item['fids'][0])) {
+    $fid = (int) $item['fids'][0];
+  }
+  elseif (!empty($item['target_id'])) {
+    $fid = (int) $item['target_id'];
+  }
+  if (!$fid) {
+    return NULL;
+  }
+  $file = \Drupal::entityTypeManager()->getStorage('file')->load($fid);
+  if (!$file instanceof FileInterface) {
+    return NULL;
+  }
+  $uri = $file->getFileUri();
+  $realpath = \Drupal::service('file_system')->realpath($uri);
+  if (!$realpath || !is_file($realpath)) {
+    return NULL;
+  }
+  $size = @getimagesize($realpath);
+  if (!is_array($size) || empty($size[0]) || empty($size[1])) {
+    return NULL;
+  }
+  return [(int) $size[0], (int) $size[1]];
 }

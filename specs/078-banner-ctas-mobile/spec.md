@@ -30,8 +30,8 @@
 ## Requisitos
 
 - **FR-001**: No mobile, os dois CTAs ficam na mesma linha, com larguras iguais, abaixo da arte; um CTA único ocupa a linha inteira; em telas muito estreitas (cerca de 320px) empilham.
-- **FR-002**: Cada botão tem altura mínima de 44px (alvo de toque), fonte 0.875rem, padding compacto e sombra reduzida; cores, raio e fonte seguem o estilo atual.
-- **FR-003**: Os dots ficam abaixo dos botões (fluxo normal, centralizados), com alvo de toque de 24px e contraste mínimo de 3:1 nos dois fundos (claro e navy).
+- **FR-002**: Cada botão tem altura mínima de 34px (acima do mínimo de 24px da WCAG 2.5.8), fonte 0.8125rem, padding compacto (`0.25rem 0.5rem`) e sombra reduzida; cores, raio e fonte seguem o estilo atual. Os CTAs ficam em `bottom: 2.5rem` sobre a arte 4:3 (828×621, spec 079), ocupando ~25% inferiores.
+- **FR-003**: Os dots ficam sempre centralizados no bottom da arte (`bottom: 0.5rem`), com alvo de toque de 24px e contraste mínimo de 3:1 nos dois fundos (claro e navy). Os CTAs ficam acima dos dots (`bottom: 3rem`), então nunca há sobreposição, com ou sem botões.
 - **FR-004**: As setas ficam ancoradas verticalmente à altura da arte (16/10), nunca sobre os botões.
 - **FR-005**: Nenhum elemento de navegação se sobrepõe aos botões.
 - **FR-006**: O layout base dos CTAs deixa de depender das utilitárias Bootstrap `d-flex gap-3 flex-wrap` (definido no CSS).

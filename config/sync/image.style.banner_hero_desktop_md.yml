@@ -1,0 +1,23 @@
+uuid: 13341ba8-c892-4351-8d99-56a311e1ccbc
+langcode: pt-br
+status: true
+dependencies:
+  module:
+    - focal_point
+name: banner_hero_desktop_md
+label: 'Banner hero desktop md (1280x487)'
+effects:
+  e33e8fb2-cfce-4f95-8d48-3ed1f1155036:
+    uuid: e33e8fb2-cfce-4f95-8d48-3ed1f1155036
+    id: focal_point_scale_and_crop
+    weight: 0
+    data:
+      width: 1280
+      height: 487
+      crop_type: focal_point
+  06f9ea70-e352-4191-b427-d12a35cf0de5:
+    uuid: 06f9ea70-e352-4191-b427-d12a35cf0de5
+    id: image_convert_avif
+    weight: 1
+    data:
+      extension: webp

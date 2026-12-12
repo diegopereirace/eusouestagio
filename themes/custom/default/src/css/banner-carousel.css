@@ -8,6 +8,14 @@
 	--brand-navy: #003060;
 	--brand-orange: #ff8a22;
 	--hero-bg: #f5f7f8;
+	/* Feature 079: proporcoes alinhadas aos image styles. */
+	--banner-ratio-hero-desktop: 1920 / 730;
+	--banner-ratio-hero-mobile: 3 / 4;
+	--banner-ratio-pe-desktop: 1920 / 730;
+	/* PE/PS mobile 4:3 (828x621): mais altura para os CTAs em overlay nao cobrirem a arte. */
+	--banner-ratio-pe-mobile: 4 / 3;
+	--banner-ratio-internas-desktop: 1800 / 500;
+	--banner-ratio-internas-mobile: 828 / 460;
 }
 
 /* Barrio region--full-width: outer full-width + inner .container. */
@@ -54,11 +62,11 @@
 	overflow: hidden;
 }
 
-/* Reserva CLS alinhada à arte home (1280×720). 1200/433 (PE) cortava a altura. */
+/* Reserva CLS alinhada ao style banner_hero_desktop (1920×730). */
 .home-hero__carousel .carousel-inner {
 	width: 100%;
 	line-height: 0;
-	aspect-ratio: 16 / 9;
+	aspect-ratio: var(--banner-ratio-hero-desktop);
 }
 
 .home-hero__carousel .carousel-item,
@@ -90,10 +98,10 @@
 	object-position: center;
 }
 
-/* Mobile troca para field_imagem_mobile (864×1152). */
+/* Mobile: style banner_hero_mobile (828×1104, 3:4). */
 @media (max-width: 767.98px) {
 	.home-hero__carousel .carousel-inner {
-		aspect-ratio: 3 / 4;
+		aspect-ratio: var(--banner-ratio-hero-mobile);
 	}
 }
 
@@ -259,12 +267,10 @@
 /* Transição cinematográfica: assets/css/banner-carousel-cinematic.css
    (library default/banner_carousel_cinematic). */
 
-/* Home desktop (>=1200px, header de 99px): Figma "home v2" = banner 1280×487.
-   Acima de 1280 mantém a proporção 1280:487. Arte publicada é 16:9 com texto à
-   esquerda: object-position left 35% mantém o título inteiro e corta o rodapé (contatos) e o lado direito. */
+/* Desktop largo: mesma proporção do style (1920/730 ≈ 1280/487). Sem crop CSS. */
 @media (min-width: 1200px) {
 	.home-hero__carousel .carousel-inner {
-		aspect-ratio: 1280 / 487;
+		aspect-ratio: var(--banner-ratio-hero-desktop);
 		grid-template-rows: minmax(0, 1fr);
 	}
 
@@ -275,6 +281,6 @@
 	}
 
 	.home-hero__img {
-		object-position: left 35%;
+		object-position: center;
 	}
 }

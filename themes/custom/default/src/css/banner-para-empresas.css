@@ -61,7 +61,7 @@ body.path-para-empresas .banner .region-wrapper-banner {
 .banner-para-empresas-wrapper .banner-para-empresas__carousel .carousel-inner {
 	width: 100%;
 	line-height: 0;
-	aspect-ratio: 1200 / 433;
+	aspect-ratio: var(--banner-ratio-pe-desktop, 1920 / 730);
 }
 
 .banner-para-empresas-wrapper .banner-para-empresas__carousel .carousel-item,
@@ -212,10 +212,10 @@ body.path-para-empresas .banner .region-wrapper-banner {
 	opacity: 1;
 }
 
-/* Tablet intermediário: aspect do slide; CTAs ainda em overlay (≥768px). */
+/* Tablet intermediário: mantém proporção desktop do style; CTAs em overlay (≥768px). */
 @media (max-width: 991.98px) {
 	.banner-para-empresas-wrapper .banner-para-empresas__carousel .carousel-inner {
-		aspect-ratio: 16 / 10;
+		aspect-ratio: var(--banner-ratio-pe-desktop, 1920 / 730);
 	}
 
 	.banner-para-empresas-wrapper .carousel-control-prev,
@@ -235,69 +235,55 @@ body.path-para-empresas .banner .region-wrapper-banner {
 	}
 }
 
-/* Mobile / Figma: CTAs do slide ativo, abaixo da arte, com larguras iguais. */
+/* Mobile: CTAs em overlay sobre a arte, larguras iguais. */
 @media (max-width: 767.98px) {
 	.banner-para-empresas-wrapper .banner-para-empresas__carousel .carousel-inner {
-		aspect-ratio: auto;
-		height: auto;
+		aspect-ratio: var(--banner-ratio-pe-mobile, 4 / 3);
 	}
 
-	.banner-para-empresas-wrapper .banner-para-empresas__carousel .carousel-item {
-		height: auto;
-		overflow: visible;
-	}
-
+	.banner-para-empresas-wrapper .banner-para-empresas__carousel .carousel-item,
 	.banner-para-empresas-wrapper .banner-para-empresas__carousel picture {
-		display: block;
-		height: auto;
-		aspect-ratio: 16 / 10;
+		height: 100%;
+		min-height: 0;
 		overflow: hidden;
 	}
 
-	.banner-para-empresas-wrapper .banner-para-empresas__img {
-		aspect-ratio: 16 / 10;
-	}
-
-	/* CTAs compactos: lado a lado com larguras iguais; empilham sozinhos em telas
+	/* CTAs compactos sobre a base da arte; empilham sozinhos em telas
 	   muito estreitas (~320px) por causa do flex-basis de 9.5rem + wrap.
-	   Tamanho/cores dos botões: overrides mobile em empresas-figma.css (mesma especificidade). */
+	   Tamanho/cores dos botões: overrides mobile em empresas-figma.css. */
 	.banner-para-empresas-wrapper .banner-para-empresas__ctas {
-		position: static;
-		align-items: stretch; /* botões da mesma linha com a mesma altura se um quebrar em 2 linhas */
+		left: 1rem;
+		right: 1rem;
+		bottom: 2.5rem; /* acima dos dots (0.5rem + 24px + folga) */
+		align-items: stretch;
 		gap: 0.5rem;
-		width: 100%;
-		max-width: 100%;
+		width: auto;
+		max-width: none;
 		margin: 0;
-		padding: 1rem 1rem 0.75rem;
-		pointer-events: auto;
-	}
-
-	/* Slide único: sem dots, então o respiro inferior fica no próprio CTA. */
-	.banner-para-empresas-wrapper .banner-para-empresas__carousel--single .banner-para-empresas__ctas {
-		padding-bottom: 1.25rem;
+		padding: 0;
 	}
 
 	.banner-para-empresas-wrapper .banner-para-empresas__ctas > a {
-		flex: 1 1 9.5rem;
+		flex: 1 1 8.5rem;
 		min-width: 0;
 		text-align: center;
 	}
 
-	/* Dots abaixo dos botões (fluxo normal): nunca sobre o CTA. */
+	/* Dots sempre no bottom da arte (24px de alvo); CTAs ficam acima deles. */
 	.banner-para-empresas-wrapper .carousel-indicators {
-		position: static;
+		left: 50%;
+		right: auto;
+		bottom: 0.5rem;
+		transform: translateX(-50%);
 		justify-content: center;
 		width: auto;
 		margin: 0;
-		padding: 0 0 0.75rem;
+		padding: 0;
 	}
 
-	/* Setas ancoradas à altura da arte (16/10 em largura total = 62.5vw), não aos CTAs. */
 	.banner-para-empresas-wrapper .carousel-control-prev,
 	.banner-para-empresas-wrapper .carousel-control-next {
-		bottom: auto;
 		width: 44px;
-		height: 62.5vw;
 	}
 }
 

@@ -15,6 +15,7 @@ module:
   config: 0
   config_ignore: 0
   contextual: 0
+  crop: 0
   custom_banners: 0
   custom_candidaturas: 0
   custom_configs: 0
@@ -32,6 +33,7 @@ module:
   field_ui: 0
   file: 0
   filter: 0
+  focal_point: 0
   image: 0
   language: 0
   link: 0

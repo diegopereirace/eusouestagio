@@ -1694,19 +1694,31 @@ html[dir='rtl'] .js input.form-autocomplete.ui-autocomplete-loading {
 	outline: none;
 }
 
-/* ── Banner Interno (páginas internas) ─────────────────────── */
+/* ── Banner Interno (páginas internas) — style 1800×500 / 828×460 (079) ── */
 .banner-image--interna {
-	min-height: 320px;
-	padding: 60px 80px;
-	align-items: flex-end;
+	min-height: 0;
+	padding: 0;
+	align-items: stretch;
+	aspect-ratio: var(--banner-ratio-internas-desktop, 1800 / 500);
+	line-height: 0;
+}
+
+.banner-image--interna picture {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.banner-image--interna .banner-interna-img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center;
 }
 
 .banner-image--interna::before {
-	background: linear-gradient(
-		180deg,
-		rgba(0, 0, 0, 0.08) 0%,
-		rgba(0, 18, 48, 0.65) 100%
-	);
+	display: none;
 }
 
 .banner-title--interna {
@@ -1723,8 +1735,9 @@ html[dir='rtl'] .js input.form-autocomplete.ui-autocomplete-loading {
 
 @media (max-width: 767.98px) {
 	.banner-image--interna {
-		min-height: 200px;
-		padding: 40px 24px;
+		min-height: 0;
+		padding: 0;
+		aspect-ratio: var(--banner-ratio-internas-mobile, 828 / 460);
 	}
 
 	.banner-title--interna {

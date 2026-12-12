@@ -200,8 +200,8 @@ Tipo único de banners do site (absorve o legado `banner_internas` e o antigo bl
 
 | Campo | Tipo / uso |
 |-------|------------|
-| `field_imagem_desktop` | Image (obrigatório; alt obrigatório) |
-| `field_imagem_mobile` | Image (opcional; fallback para desktop) |
+| `field_imagem_desktop` | Image (obrigatório; alt obrigatório). Widget Focal Point; min 1800×500; ≤2 MB; PNG/JPG/WebP. Styles hero 1920×730 / internas 1800×500 (feature **079**) |
+| `field_imagem_mobile` | Image (obrigatório na maioria dos locais; oculto em Quem Somos; fallback desktop). Styles home 828×1104 (3:4), PE/PS 828×621 (4:3, hook `11117`), internas 828×460 (**079**) |
 | `field_local_exibicao` | list_string obrigatório: `home` \| `internas` \| `quem_somos` \| `para_empresas` \| `para_estudantes` |
 | `field_peso` | Integer obrigatório (default 0); quanto menor, mais cedo aparece |
 | `field_text_simple` | Tag/badge (Quem Somos); opcional nos demais |
@@ -344,6 +344,7 @@ User(candidato) ──< candidatura >── Node(vagas) ──> User(empresa)
 | `drupal/smtp` + `mimemail` + phpmailer | Entrega de e-mail |
 | `drupal/twig_tweak` | Templates |
 | `drupal/coffee` | Atalhos admin |
+| `drupal/focal_point` (+ `drupal/crop`) | Ponto focal + crop nos image styles de banners (feature **079**) |
 | `drush/drush` | Ops |
 | `drupal/devel` (+ devel_php) | **Somente não-produção** |
 

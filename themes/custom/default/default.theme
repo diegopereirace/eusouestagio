@@ -124,56 +124,17 @@ function default_preprocess_views_view__banners__block_home(array &$variables): 
     return;
   }
 
-  $file_url_generator = \Drupal::service('file_url_generator');
-  $style_desktop = \Drupal\image\Entity\ImageStyle::load('banner_carousel');
-  $style_mobile = \Drupal\image\Entity\ImageStyle::load('banner_carousel_mobile');
   $slides = [];
-
   foreach ($view->result as $row) {
     /** @var \Drupal\node\NodeInterface|null $node */
     $node = $row->_entity ?? NULL;
-    if (!$node || !$node->hasField('field_imagem_desktop') || $node->get('field_imagem_desktop')->isEmpty()) {
+    if (!$node) {
       continue;
     }
-    $desktop_item = $node->get('field_imagem_desktop')->first();
-    if (empty($desktop_item->entity)) {
-      continue;
+    $slide = _default_banner_slide_data($node, 'home');
+    if ($slide) {
+      $slides[] = $slide;
     }
-    $desktop_uri = $desktop_item->entity->getFileUri();
-    if (!$desktop_uri || !$style_desktop) {
-      continue;
-    }
-
-    $mobile_uri = $desktop_uri;
-    if ($node->hasField('field_imagem_mobile') && !$node->get('field_imagem_mobile')->isEmpty()) {
-      $mobile_item = $node->get('field_imagem_mobile')->first();
-      if (!empty($mobile_item->entity)) {
-        $mobile_uri = $mobile_item->entity->getFileUri() ?: $desktop_uri;
-      }
-    }
-
-    $desktop_url = $style_desktop->buildUrl($desktop_uri);
-    $mobile_url = $style_mobile ? $style_mobile->buildUrl($mobile_uri) : $desktop_url;
-
-    // Dimensões intrínsecas do original (CLS); aspect-ratio no CSS reserva o box.
-    $width = NULL;
-    $height = NULL;
-    $realpath = \Drupal::service('file_system')->realpath($desktop_uri);
-    if ($realpath && is_file($realpath)) {
-      $size = @getimagesize($realpath);
-      if (is_array($size) && !empty($size[0]) && !empty($size[1])) {
-        $width = (int) $size[0];
-        $height = (int) $size[1];
-      }
-    }
-
-    $slides[] = [
-      'desktop' => $file_url_generator->transformRelative($desktop_url),
-      'mobile' => $file_url_generator->transformRelative($mobile_url ?: $desktop_url),
-      'alt' => (string) ($desktop_item->alt ?? $node->label()),
-      'width' => $width,
-      'height' => $height,
-    ];
   }
 
   $variables['banner_slides'] = $slides;
@@ -182,8 +143,7 @@ function default_preprocess_views_view__banners__block_home(array &$variables): 
 /**
  * Implements hook_preprocess_HOOK() for View banners block_para_empresas.
  *
- * Monta banner_slides (URI crua — preserva alpha PNG) a partir dos nodes.
- * Cada slide leva os CTAs do próprio node (field_link / field_link_2).
+ * Monta banner_slides via image styles (feature 079) + CTAs por node.
  */
 function default_preprocess_views_view__banners__block_para_empresas(array &$variables): void
 {
@@ -196,43 +156,24 @@ function default_preprocess_views_view__banners__block_para_empresas(array &$var
     return;
   }
 
-  $file_url_generator = \Drupal::service('file_url_generator');
   $slides = [];
   $first_node = NULL;
 
   foreach ($view->result as $row) {
     /** @var \Drupal\node\NodeInterface|null $node */
     $node = $row->_entity ?? NULL;
-    if (!$node || !$node->hasField('field_imagem_desktop') || $node->get('field_imagem_desktop')->isEmpty()) {
+    if (!$node) {
       continue;
     }
-    $desktop_item = $node->get('field_imagem_desktop')->first();
-    if (empty($desktop_item->entity)) {
+    $slide = _default_banner_slide_data($node, 'pe_ps');
+    if (!$slide) {
       continue;
     }
-    $desktop_uri = $desktop_item->entity->getFileUri();
-    if (!$desktop_uri) {
-      continue;
-    }
-
-    $mobile_uri = $desktop_uri;
-    if ($node->hasField('field_imagem_mobile') && !$node->get('field_imagem_mobile')->isEmpty()) {
-      $mobile_item = $node->get('field_imagem_mobile')->first();
-      if (!empty($mobile_item->entity)) {
-        $mobile_uri = $mobile_item->entity->getFileUri() ?: $desktop_uri;
-      }
-    }
-
     if ($first_node === NULL) {
       $first_node = $node;
     }
-
-    $slides[] = [
-      'desktop' => $file_url_generator->generateString($desktop_uri),
-      'mobile' => $file_url_generator->generateString($mobile_uri),
-      'alt' => (string) ($desktop_item->alt ?? $node->label()),
-      'ctas' => _default_banner_ctas_from_node($node),
-    ];
+    $slide['ctas'] = _default_banner_ctas_from_node($node);
+    $slides[] = $slide;
   }
 
   $variables['banner_slides'] = $slides;
@@ -244,7 +185,7 @@ function default_preprocess_views_view__banners__block_para_empresas(array &$var
 /**
  * Implements hook_preprocess_HOOK() for View banners block_quem_somos.
  *
- * Monta banner_media (URI crua — preserva alpha PNG) a partir do 1º row.
+ * Monta banner_media via style banner_quem_somos (scale + WebP, sem crop).
  * Só desktop: no mobile a coluna é oculta e o <picture> não pede arte (047).
  */
 function default_preprocess_views_view_unformatted__banners__block_quem_somos(array &$variables): void
@@ -260,24 +201,20 @@ function default_preprocess_views_view_unformatted__banners__block_quem_somos(ar
 
   /** @var \Drupal\node\NodeInterface|null $node */
   $node = $view->result[0]->_entity ?? NULL;
-  if (!$node || !$node->hasField('field_imagem_desktop') || $node->get('field_imagem_desktop')->isEmpty()) {
+  if (!$node) {
     return;
   }
 
-  $desktop_item = $node->get('field_imagem_desktop')->first();
-  if (empty($desktop_item->entity)) {
+  $slide = _default_banner_slide_data($node, 'quem_somos');
+  if (!$slide) {
     return;
   }
 
-  $desktop_uri = $desktop_item->entity->getFileUri();
-  if (!$desktop_uri) {
-    return;
-  }
-
-  $file_url_generator = \Drupal::service('file_url_generator');
   $variables['banner_media'] = [
-    'desktop' => $file_url_generator->generateString($desktop_uri),
-    'alt' => (string) ($desktop_item->alt ?? $node->label()),
+    'desktop' => $slide['desktop'],
+    'alt' => $slide['alt'],
+    'width' => $slide['width'],
+    'height' => $slide['height'],
   ];
 
   $ctas = _default_banner_ctas_from_node($node);
@@ -294,8 +231,7 @@ function default_preprocess_views_view_unformatted__banners__block_quem_somos(ar
 /**
  * Implements hook_preprocess_HOOK() for View banners block_para_estudantes.
  *
- * Monta banner_slides (URI crua — preserva alpha PNG) a partir dos nodes.
- * Mesmo contrato de block_para_empresas: CTAs independentes por node.
+ * Monta banner_slides via image styles (feature 079) + CTAs por node.
  */
 function default_preprocess_views_view__banners__block_para_estudantes(array &$variables): void
 {
@@ -308,51 +244,65 @@ function default_preprocess_views_view__banners__block_para_estudantes(array &$v
     return;
   }
 
-  $file_url_generator = \Drupal::service('file_url_generator');
   $slides = [];
   $first_node = NULL;
 
   foreach ($view->result as $row) {
     /** @var \Drupal\node\NodeInterface|null $node */
     $node = $row->_entity ?? NULL;
-    if (!$node || !$node->hasField('field_imagem_desktop') || $node->get('field_imagem_desktop')->isEmpty()) {
+    if (!$node) {
       continue;
     }
-    $desktop_item = $node->get('field_imagem_desktop')->first();
-    if (empty($desktop_item->entity)) {
+    $slide = _default_banner_slide_data($node, 'pe_ps');
+    if (!$slide) {
       continue;
     }
-    $desktop_uri = $desktop_item->entity->getFileUri();
-    if (!$desktop_uri) {
-      continue;
-    }
-
-    $mobile_uri = $desktop_uri;
-    if ($node->hasField('field_imagem_mobile') && !$node->get('field_imagem_mobile')->isEmpty()) {
-      $mobile_item = $node->get('field_imagem_mobile')->first();
-      if (!empty($mobile_item->entity)) {
-        $mobile_uri = $mobile_item->entity->getFileUri() ?: $desktop_uri;
-      }
-    }
-
     if ($first_node === NULL) {
       $first_node = $node;
     }
-
-    // ?v=mtime: files públicos saem com cache de 1 ano. Sem isto o navegador
-    // continua no placeholder 1200×433 mesmo com o hero.png já restaurado.
-    $slides[] = [
-      'desktop' => _default_banner_file_url($file_url_generator, $desktop_uri),
-      'mobile' => _default_banner_file_url($file_url_generator, $mobile_uri),
-      'alt' => (string) ($desktop_item->alt ?? $node->label()),
-      'ctas' => _default_banner_ctas_from_node($node),
-    ];
+    $slide['ctas'] = _default_banner_ctas_from_node($node);
+    $slides[] = $slide;
   }
 
   $variables['banner_slides'] = $slides;
   if ($first_node) {
     $variables['banner_heading'] = _default_banner_plain_value($first_node, 'field_titulo');
   }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for internas (block_1 / block_2 / block_3).
+ *
+ * Expõe banner_slide com srcset 1x/2x via helper único (FR-003).
+ */
+function default_preprocess_views_view_field__banners__block_1__nothing(array &$variables): void {
+  _default_preprocess_banner_interna_field($variables);
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for banners block_2 nothing.
+ */
+function default_preprocess_views_view_field__banners__block_2__nothing(array &$variables): void {
+  _default_preprocess_banner_interna_field($variables);
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for banners block_3 nothing.
+ */
+function default_preprocess_views_view_field__banners__block_3__nothing(array &$variables): void {
+  _default_preprocess_banner_interna_field($variables);
+}
+
+/**
+ * Preenche banner_slide para templates de banner interno.
+ */
+function _default_preprocess_banner_interna_field(array &$variables): void {
+  $variables['banner_slide'] = NULL;
+  $node = $variables['row']->_entity ?? NULL;
+  if (!$node instanceof \Drupal\node\NodeInterface) {
+    return;
+  }
+  $variables['banner_slide'] = _default_banner_slide_data($node, 'internas');
 }
 
 /**
@@ -417,6 +367,149 @@ function _default_banner_file_url($file_url_generator, string $uri): string {
     $url .= (str_contains($url, '?') ? '&' : '?') . 'v=' . filemtime($real);
   }
   return $url;
+}
+
+/**
+ * Monta URLs/srcset de um banner a partir do node e do preset de layout.
+ *
+ * Feature 079: styles com proporcao fixa + WebP; width/height do style (CLS).
+ *
+ * @param string $preset
+ *   home | pe_ps | internas | quem_somos
+ *
+ * @return array{
+ *   desktop: string,
+ *   desktop_srcset: string,
+ *   mobile: string,
+ *   mobile_srcset: string,
+ *   alt: string,
+ *   width: int,
+ *   height: int,
+ *   mobile_width: int|null,
+ *   mobile_height: int|null
+ * }|null
+ */
+function _default_banner_slide_data(\Drupal\node\NodeInterface $node, string $preset): ?array {
+  if (!$node->hasField('field_imagem_desktop') || $node->get('field_imagem_desktop')->isEmpty()) {
+    return NULL;
+  }
+  $desktop_item = $node->get('field_imagem_desktop')->first();
+  if (empty($desktop_item->entity)) {
+    return NULL;
+  }
+  $desktop_uri = $desktop_item->entity->getFileUri();
+  if (!$desktop_uri) {
+    return NULL;
+  }
+
+  $mobile_uri = $desktop_uri;
+  if ($node->hasField('field_imagem_mobile') && !$node->get('field_imagem_mobile')->isEmpty()) {
+    $mobile_item = $node->get('field_imagem_mobile')->first();
+    if (!empty($mobile_item->entity)) {
+      $mobile_uri = $mobile_item->entity->getFileUri() ?: $desktop_uri;
+    }
+  }
+
+  $map = match ($preset) {
+    'home' => [
+      'desktop' => ['banner_hero_desktop', 1920, 730],
+      'desktop_md' => ['banner_hero_desktop_md', 1280, 487],
+      'mobile' => ['banner_hero_mobile', 828, 1104],
+      'mobile_sm' => ['banner_hero_mobile_sm', 480, 640],
+    ],
+    'pe_ps' => [
+      'desktop' => ['banner_hero_desktop', 1920, 730],
+      'desktop_md' => ['banner_hero_desktop_md', 1280, 487],
+      'mobile' => ['banner_hero_mobile_4x3', 828, 621],
+      'mobile_sm' => ['banner_hero_mobile_4x3_sm', 480, 360],
+    ],
+    'internas' => [
+      'desktop' => ['banner_internas', 1800, 500],
+      'desktop_md' => ['banner_internas_md', 1200, 333],
+      'mobile' => ['banner_internas_mobile', 828, 460],
+      'mobile_sm' => ['banner_internas_mobile_sm', 480, 267],
+    ],
+    'quem_somos' => [
+      'desktop' => ['banner_quem_somos', 1200, NULL],
+    ],
+    default => [],
+  };
+  if ($map === []) {
+    return NULL;
+  }
+
+  $file_url_generator = \Drupal::service('file_url_generator');
+  $build = static function (string $style_id, string $uri) use ($file_url_generator): ?string {
+    $style = \Drupal\image\Entity\ImageStyle::load($style_id);
+    if (!$style) {
+      return NULL;
+    }
+    return $file_url_generator->transformRelative($style->buildUrl($uri));
+  };
+
+  $desktop_url = $build($map['desktop'][0], $desktop_uri);
+  if (!$desktop_url) {
+    return NULL;
+  }
+
+  $desktop_srcset_parts = [];
+  if (!empty($map['desktop_md'])) {
+    $md = $build($map['desktop_md'][0], $desktop_uri);
+    if ($md) {
+      $desktop_srcset_parts[] = $md . ' ' . $map['desktop_md'][1] . 'w';
+    }
+  }
+  $desktop_srcset_parts[] = $desktop_url . ' ' . $map['desktop'][1] . 'w';
+
+  $mobile_url = $desktop_url;
+  $mobile_srcset = '';
+  $mobile_width = NULL;
+  $mobile_height = NULL;
+  if (!empty($map['mobile'])) {
+    $mobile_built = $build($map['mobile'][0], $mobile_uri);
+    if ($mobile_built) {
+      $mobile_url = $mobile_built;
+      $mobile_width = $map['mobile'][1];
+      $mobile_height = $map['mobile'][2];
+      $mobile_parts = [];
+      if (!empty($map['mobile_sm'])) {
+        $sm = $build($map['mobile_sm'][0], $mobile_uri);
+        if ($sm) {
+          $mobile_parts[] = $sm . ' ' . $map['mobile_sm'][1] . 'w';
+        }
+      }
+      $mobile_parts[] = $mobile_url . ' ' . $map['mobile'][1] . 'w';
+      $mobile_srcset = implode(', ', $mobile_parts);
+    }
+  }
+
+  $height = $map['desktop'][2];
+  // Quem Somos: height do style e null (so scale); usa dimensoes do original se houver.
+  if ($height === NULL) {
+    $height = 0;
+    $realpath = \Drupal::service('file_system')->realpath($desktop_uri);
+    if ($realpath && is_file($realpath)) {
+      $size = @getimagesize($realpath);
+      if (is_array($size) && !empty($size[0]) && !empty($size[1]) && (int) $size[0] > 0) {
+        $height = (int) round($map['desktop'][1] * ((int) $size[1] / (int) $size[0]));
+      }
+    }
+    if ($height <= 0) {
+      $height = 800;
+    }
+  }
+
+  return [
+    'desktop' => $desktop_url,
+    'desktop_srcset' => implode(', ', $desktop_srcset_parts),
+    'mobile' => $mobile_url,
+    'mobile_srcset' => $mobile_srcset !== '' ? $mobile_srcset : $mobile_url,
+    'alt' => (string) ($desktop_item->alt ?? $node->label()),
+    'width' => (int) $map['desktop'][1],
+    'height' => (int) $height,
+    'mobile_width' => $mobile_width,
+    'mobile_height' => $mobile_height,
+  ];
 }
 
 /**
@@ -987,49 +1080,39 @@ function _default_attach_home_hero_lcp_preload(array &$attachments): void {
 
   /** @var \Drupal\node\NodeInterface|null $node */
   $node = \Drupal::entityTypeManager()->getStorage('node')->load(reset($nids));
-  if (!$node || !$node->hasField('field_imagem_desktop') || $node->get('field_imagem_desktop')->isEmpty()) {
-    return;
-  }
-  $desktop_item = $node->get('field_imagem_desktop')->first();
-  if (empty($desktop_item->entity)) {
-    return;
-  }
-  $desktop_uri = $desktop_item->entity->getFileUri();
-  if (!$desktop_uri) {
+  if (!$node) {
     return;
   }
 
-  $style_desktop = \Drupal\image\Entity\ImageStyle::load('banner_carousel');
-  $style_mobile = \Drupal\image\Entity\ImageStyle::load('banner_carousel_mobile');
-  if (!$style_desktop) {
+  $slide = _default_banner_slide_data($node, 'home');
+  if (!$slide) {
     return;
   }
 
-  $file_url_generator = \Drupal::service('file_url_generator');
-  $desktop_url = $file_url_generator->transformRelative($style_desktop->buildUrl($desktop_uri));
-
-  $mobile_uri = $desktop_uri;
-  if ($node->hasField('field_imagem_mobile') && !$node->get('field_imagem_mobile')->isEmpty()) {
-    $mobile_item = $node->get('field_imagem_mobile')->first();
-    if (!empty($mobile_item->entity)) {
-      $mobile_uri = $mobile_item->entity->getFileUri() ?: $desktop_uri;
-    }
-  }
-  $mobile_url = $style_mobile
-    ? $file_url_generator->transformRelative($style_mobile->buildUrl($mobile_uri))
-    : $desktop_url;
-
-  // Desktop (default) + mobile via imagesrcset/imagesizes.
+  // Art-direction: dois preloads com media (evita misturar crops 3:4 e 16:9).
   $attachments['#attached']['html_head_link'][] = [
     [
       'rel' => 'preload',
       'as' => 'image',
-      'href' => $desktop_url,
-      'imagesrcset' => $mobile_url . ' 828w, ' . $desktop_url . ' 1920w',
-      'imagesizes' => '(max-width: 767.98px) 100vw, 100vw',
+      'href' => $slide['mobile'],
+      'imagesrcset' => $slide['mobile_srcset'],
+      'imagesizes' => '100vw',
+      'media' => '(max-width: 767.98px)',
       'fetchpriority' => 'high',
     ],
-    'home_hero_lcp_preload',
+    'home_hero_lcp_preload_mobile',
+  ];
+  $attachments['#attached']['html_head_link'][] = [
+    [
+      'rel' => 'preload',
+      'as' => 'image',
+      'href' => $slide['desktop'],
+      'imagesrcset' => $slide['desktop_srcset'],
+      'imagesizes' => '100vw',
+      'media' => '(min-width: 768px)',
+      'fetchpriority' => 'high',
+    ],
+    'home_hero_lcp_preload_desktop',
   ];
   $attachments['#cache']['contexts'][] = 'url.path';
   $attachments['#cache']['tags'][] = 'node_list:banners';

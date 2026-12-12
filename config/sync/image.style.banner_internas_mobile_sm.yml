@@ -1,0 +1,23 @@
+uuid: 517a64cf-017e-4fdd-998e-df0c9ec7ba78
+langcode: pt-br
+status: true
+dependencies:
+  module:
+    - focal_point
+name: banner_internas_mobile_sm
+label: 'Banner Internas Mobile sm (480x267)'
+effects:
+  7e0dcc85-7286-48c6-b36c-e95352dd2050:
+    uuid: 7e0dcc85-7286-48c6-b36c-e95352dd2050
+    id: focal_point_scale_and_crop
+    weight: 0
+    data:
+      width: 480
+      height: 267
+      crop_type: focal_point
+  296dfca7-f58e-4de1-afa5-e8d407d96c20:
+    uuid: 296dfca7-f58e-4de1-afa5-e8d407d96c20
+    id: image_convert_avif
+    weight: 1
+    data:
+      extension: webp

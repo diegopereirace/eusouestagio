@@ -12,7 +12,13 @@ field_name: field_imagem_mobile
 entity_type: node
 bundle: banners
 label: 'Imagem Mobile'
-description: ''
+description: |-
+  Tamanhos recomendados por local de exibicao:
+  - Home: 828 x 1104 px (3:4)
+  - Para Empresas / Para Estudantes: 828 x 621 px (4:3) - botoes ficam sobre os ~30% inferiores da arte
+  - Internas: 828 x 460 px
+  - Quem Somos: nao e necessario (campo oculto)
+  Formato: PNG, JPG ou WebP. Maximo 2 MB. Monte uma arte especifica para mobile.
 required: true
 translatable: false
 default_value: {  }
@@ -21,10 +27,10 @@ settings:
   handler: 'default:file'
   handler_settings: {  }
   file_directory: 'imagem-mobile/[date:custom:Y]-[date:custom:m]'
-  file_extensions: 'png gif jpg jpeg webp'
-  max_filesize: ''
+  file_extensions: 'png jpg jpeg webp'
+  max_filesize: '2 MB'
   max_resolution: ''
-  min_resolution: ''
+  min_resolution: 828x460
   alt_field: true
   alt_field_required: false
   title_field: true

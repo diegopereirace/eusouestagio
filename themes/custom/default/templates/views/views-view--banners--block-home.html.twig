@@ -47,9 +47,15 @@
               {% for slide in slides %}
                 <div class="carousel-item{{ loop.first ? ' active' }}">
                   <picture>
-                    <source media="(max-width: 767.98px)" srcset="{{ slide.mobile|e('html_attr') }}">
+                    <source
+                      media="(max-width: 767.98px)"
+                      srcset="{{ slide.mobile_srcset|default(slide.mobile)|e('html_attr') }}"
+                      sizes="100vw"
+                    >
                     <img
                       src="{{ slide.desktop|e('html_attr') }}"
+                      srcset="{{ slide.desktop_srcset|default(slide.desktop)|e('html_attr') }}"
+                      sizes="100vw"
                       alt="{{ slide.alt|e('html_attr') }}"
                       class="banner-slide-img home-hero__img d-block"
                       {% if slide.width %}width="{{ slide.width }}"{% endif %}

@@ -1,15 +1,23 @@
 uuid: aaf8ed3e-1b2b-481d-9cc0-6116f70e61ed
 langcode: pt-br
 status: true
-dependencies: {  }
+dependencies:
+  module:
+    - focal_point
 name: banner_internas
 label: 'Banner Internas'
 effects:
-  1e5ea420-23c1-48a2-9b33-c01284162e94:
-    uuid: 1e5ea420-23c1-48a2-9b33-c01284162e94
-    id: image_scale_and_crop
-    weight: 1
+  010f1a49-075c-4bbd-813d-07295cdbdc20:
+    uuid: 010f1a49-075c-4bbd-813d-07295cdbdc20
+    id: focal_point_scale_and_crop
+    weight: 0
     data:
       width: 1800
       height: 500
-      anchor: center-center
+      crop_type: focal_point
+  1e4db3e7-4338-4aa1-912c-4b4bf2ad5f40:
+    uuid: 1e4db3e7-4338-4aa1-912c-4b4bf2ad5f40
+    id: image_convert_avif
+    weight: 1
+    data:
+      extension: webp

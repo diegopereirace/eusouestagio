@@ -1,0 +1,23 @@
+uuid: 68324ea7-5740-44f0-be6d-61e02e9b1803
+langcode: pt-br
+status: true
+dependencies:
+  module:
+    - focal_point
+name: banner_hero_mobile
+label: 'Banner hero mobile 3:4 (828x1104)'
+effects:
+  2efba05b-4952-4175-b47e-573772ab23ee:
+    uuid: 2efba05b-4952-4175-b47e-573772ab23ee
+    id: focal_point_scale_and_crop
+    weight: 0
+    data:
+      width: 828
+      height: 1104
+      crop_type: focal_point
+  09081895-8b28-4786-b519-486cbddd1db2:
+    uuid: 09081895-8b28-4786-b519-486cbddd1db2
+    id: image_convert_avif
+    weight: 1
+    data:
+      extension: webp

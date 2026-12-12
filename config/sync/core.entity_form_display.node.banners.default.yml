@@ -16,7 +16,7 @@ dependencies:
     - image.style.thumbnail
     - node.type.banners
   module:
-    - image
+    - focal_point
     - link
     - path
 id: node.banners.default
@@ -31,20 +31,24 @@ content:
     settings: {  }
     third_party_settings: {  }
   field_imagem_desktop:
-    type: image_image
+    type: image_focal_point
     weight: 121
     region: content
     settings:
       progress_indicator: throbber
       preview_image_style: thumbnail
+      preview_link: true
+      offsets: '50,50'
     third_party_settings: {  }
   field_imagem_mobile:
-    type: image_image
+    type: image_focal_point
     weight: 122
     region: content
     settings:
       progress_indicator: throbber
       preview_image_style: thumbnail
+      preview_link: true
+      offsets: '50,50'
     third_party_settings: {  }
   field_link:
     type: link_default

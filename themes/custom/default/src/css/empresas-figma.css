@@ -106,9 +106,9 @@ body.path-para-empresas .banner-para-empresas-wrapper .carousel-indicators [data
  * Mesma especificidade das regras do hero acima; layout em banner-para-empresas.css. */
 @media (max-width: 767.98px) {
   body.path-para-empresas .banner-para-empresas-wrapper .banner-para-empresas__btn {
-    min-height: 44px; /* alvo de toque mínimo (WCAG 2.5.5 / HIG) */
-    padding: 0.5rem 0.75rem;
-    font-size: 0.875rem;
+    min-height: 34px; /* compacto: cobre menos a arte (WCAG 2.5.8 exige >= 24px) */
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8125rem;
     line-height: 1.2;
     text-wrap: balance;
   }
@@ -125,9 +125,15 @@ body.path-para-empresas .banner-para-empresas-wrapper .carousel-indicators [data
     right: 0.5rem;
   }
 
+  /* Dots sempre no bottom; CTAs (bottom 2.5rem) ficam acima, sem sobreposição. */
   body.path-para-empresas .banner-para-empresas-wrapper .carousel-indicators {
     right: auto;
-    bottom: auto;
+    bottom: 0.5rem;
+  }
+
+  body.path-para-empresas .banner-para-empresas-wrapper .banner-para-empresas__ctas {
+    left: 1rem;
+    bottom: 2.5rem;
   }
 
   /* Ponto inativo com contraste >= 3:1 no fundo claro (#f5f7f8). */

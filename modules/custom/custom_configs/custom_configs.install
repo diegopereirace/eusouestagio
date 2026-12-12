@@ -20676,3 +20676,323 @@ function _custom_configs_ensure_user_picture_optional(): string {
   return (string) t('user_picture agora e opcional na edicao do perfil.');
 }
 
+
+
+/**
+ * Feature 079: Focal Point + image styles + form de banners.
+ *
+ * Idempotente. Instala crop/focal_point, garante styles, widget, validacoes
+ * e descricoes dos campos. Flush dos derivatives.
+ *
+ * Deploy destino: updb -> cim -> updb -> cim -> cr (scripts/deploy-prod.sh).
+ */
+function custom_configs_update_11115(): string {
+  $messages = [];
+  $messages[] = _custom_configs_079_install_focal_point();
+  $messages[] = _custom_configs_079_ensure_banner_image_styles();
+  $messages[] = _custom_configs_079_ensure_banner_field_settings();
+  $messages[] = _custom_configs_079_ensure_banner_form_display();
+  return implode(' ', array_filter($messages));
+}
+
+/**
+ * Feature 079 follow-up: libera upload Quem Somos (~1200 px) e srcset internas.
+ *
+ * Remove min_resolution bloqueante do desktop; garante styles md/sm das internas.
+ * Idempotente. Deploy destino: scripts/deploy-prod.sh (updb).
+ */
+function custom_configs_update_11116(): string {
+  $messages = [];
+  $messages[] = _custom_configs_079_ensure_banner_field_settings();
+  $messages[] = _custom_configs_079_ensure_banner_image_styles();
+  return implode(' ', array_filter($messages));
+}
+
+/**
+ * Feature 079: banner mobile PE/PS passa de 16:10 (828x518) para 4:3 (828x621).
+ *
+ * Mais altura de arte para os CTAs (menores) nao cobrirem o conteudo. Cria os
+ * styles banner_hero_mobile_4x3(_sm) e atualiza a descricao-guia do campo
+ * mobile. Idempotente.
+ * Deploy destino: scripts/deploy-prod.sh (updb).
+ */
+function custom_configs_update_11117(): string {
+  $messages = [];
+  $messages[] = _custom_configs_079_ensure_banner_image_styles();
+  $messages[] = _custom_configs_079_ensure_banner_field_settings();
+  return implode(' ', array_filter($messages));
+}
+
+/**
+ * Habilita crop + focal_point se ainda nao estiverem ativos.
+ */
+function _custom_configs_079_install_focal_point(): string {
+  $installer = \Drupal::service('module_installer');
+  $extension_list = \Drupal::service('extension.list.module');
+  $to_install = [];
+  foreach (['crop', 'focal_point'] as $module) {
+    if (!\Drupal::moduleHandler()->moduleExists($module)) {
+      if (!$extension_list->exists($module)) {
+        return (string) t('079: modulo @m ausente no codebase - rode composer require.', ['@m' => $module]);
+      }
+      $to_install[] = $module;
+    }
+  }
+  if ($to_install) {
+    $installer->install($to_install);
+    return (string) t('079: modulos instalados: @list.', ['@list' => implode(', ', $to_install)]);
+  }
+  return (string) t('079: crop e focal_point ja ativos.');
+}
+
+/**
+ * Garante image styles dos banners (proporcao fixa + WebP).
+ */
+function _custom_configs_079_ensure_banner_image_styles(): string {
+  $defs = [
+    'banner_hero_desktop' => [
+      'label' => 'Banner hero desktop (1920x730)',
+      'effects' => [
+        ['id' => 'focal_point_scale_and_crop', 'width' => 1920, 'height' => 730],
+        ['id' => 'image_convert_avif', 'extension' => 'webp'],
+      ],
+    ],
+    'banner_hero_desktop_md' => [
+      'label' => 'Banner hero desktop md (1280x487)',
+      'effects' => [
+        ['id' => 'focal_point_scale_and_crop', 'width' => 1280, 'height' => 487],
+        ['id' => 'image_convert_avif', 'extension' => 'webp'],
+      ],
+    ],
+    'banner_hero_mobile' => [
+      'label' => 'Banner hero mobile 3:4 (828x1104)',
+      'effects' => [
+        ['id' => 'focal_point_scale_and_crop', 'width' => 828, 'height' => 1104],
+        ['id' => 'image_convert_avif', 'extension' => 'webp'],
+      ],
+    ],
+    'banner_hero_mobile_sm' => [
+      'label' => 'Banner hero mobile 3:4 sm (480x640)',
+      'effects' => [
+        ['id' => 'focal_point_scale_and_crop', 'width' => 480, 'height' => 640],
+        ['id' => 'image_convert_avif', 'extension' => 'webp'],
+      ],
+    ],
+    // PE/PS mobile 4:3 (11117): substitui os styles 16:10 (828x518), que
+    // nunca foram versionados/deployados (079 ainda nao estava em producao).
+    'banner_hero_mobile_4x3' => [
+      'label' => 'Banner hero mobile 4:3 (828x621)',
+      'effects' => [
+        ['id' => 'focal_point_scale_and_crop', 'width' => 828, 'height' => 621],
+        ['id' => 'image_convert_avif', 'extension' => 'webp'],
+      ],
+    ],
+    'banner_hero_mobile_4x3_sm' => [
+      'label' => 'Banner hero mobile 4:3 sm (480x360)',
+      'effects' => [
+        ['id' => 'focal_point_scale_and_crop', 'width' => 480, 'height' => 360],
+        ['id' => 'image_convert_avif', 'extension' => 'webp'],
+      ],
+    ],
+    'banner_quem_somos' => [
+      'label' => 'Banner Quem Somos (scale + WebP)',
+      'effects' => [
+        ['id' => 'image_scale', 'width' => 1200, 'height' => NULL, 'upscale' => FALSE],
+        ['id' => 'image_convert_avif', 'extension' => 'webp'],
+      ],
+    ],
+    'banner_internas' => [
+      'label' => 'Banner Internas',
+      'effects' => [
+        ['id' => 'focal_point_scale_and_crop', 'width' => 1800, 'height' => 500],
+        ['id' => 'image_convert_avif', 'extension' => 'webp'],
+      ],
+      'replace' => TRUE,
+    ],
+    'banner_internas_md' => [
+      'label' => 'Banner Internas md (1200x333)',
+      'effects' => [
+        ['id' => 'focal_point_scale_and_crop', 'width' => 1200, 'height' => 333],
+        ['id' => 'image_convert_avif', 'extension' => 'webp'],
+      ],
+    ],
+    'banner_internas_mobile' => [
+      'label' => 'Banner Internas Mobile',
+      'effects' => [
+        ['id' => 'focal_point_scale_and_crop', 'width' => 828, 'height' => 460],
+        ['id' => 'image_convert_avif', 'extension' => 'webp'],
+      ],
+      'replace' => TRUE,
+    ],
+    'banner_internas_mobile_sm' => [
+      'label' => 'Banner Internas Mobile sm (480x267)',
+      'effects' => [
+        ['id' => 'focal_point_scale_and_crop', 'width' => 480, 'height' => 267],
+        ['id' => 'image_convert_avif', 'extension' => 'webp'],
+      ],
+    ],
+  ];
+
+  $touched = [];
+  foreach ($defs as $name => $def) {
+    /** @var \Drupal\image\Entity\ImageStyle|null $style */
+    $style = \Drupal\image\Entity\ImageStyle::load($name);
+    $needs_rebuild = !empty($def['replace']);
+    if (!$style) {
+      $style = \Drupal\image\Entity\ImageStyle::create([
+        'name' => $name,
+        'label' => $def['label'],
+      ]);
+      $needs_rebuild = TRUE;
+    }
+    elseif (!$needs_rebuild) {
+      // Style novo ja existe: verifica se tem o effect principal esperado.
+      $has_main = FALSE;
+      $main_id = $def['effects'][0]['id'];
+      foreach ($style->getEffects() as $effect) {
+        if (($effect->getConfiguration()['id'] ?? '') === $main_id) {
+          $has_main = TRUE;
+          break;
+        }
+      }
+      if (!$has_main) {
+        $needs_rebuild = TRUE;
+      }
+    }
+
+    if ($needs_rebuild) {
+      foreach ($style->getEffects() as $uuid => $effect) {
+        $style->deleteImageEffect($effect);
+      }
+      $weight = 0;
+      foreach ($def['effects'] as $effect_def) {
+        $data = [];
+        if (($effect_def['id'] ?? '') === 'image_convert_avif') {
+          $data = ['extension' => $effect_def['extension']];
+        }
+        elseif (($effect_def['id'] ?? '') === 'image_scale') {
+          $data = [
+            'width' => $effect_def['width'],
+            'height' => $effect_def['height'],
+            'upscale' => !empty($effect_def['upscale']),
+          ];
+        }
+        else {
+          $data = [
+            'width' => $effect_def['width'],
+            'height' => $effect_def['height'],
+            'crop_type' => 'focal_point',
+          ];
+        }
+        $style->addImageEffect([
+          'id' => $effect_def['id'],
+          'weight' => $weight++,
+          'data' => $data,
+        ]);
+      }
+      $style->set('label', $def['label']);
+      $style->save();
+      $touched[] = $name;
+    }
+    $style->flush();
+  }
+
+  if ($touched) {
+    return (string) t('079: image styles criados/atualizados: @list.', ['@list' => implode(', ', $touched)]);
+  }
+  return (string) t('079: image styles de banner ja ok; derivatives flushed.');
+}
+
+/**
+ * Validacoes e descricao-guia dos campos de imagem do Banner.
+ */
+function _custom_configs_079_ensure_banner_field_settings(): string {
+  $guide_desktop = "Tamanhos recomendados por local de exibicao:\n"
+    . "- Home / Para Empresas / Para Estudantes: 1920 x 730 px\n"
+    . "- Internas: 1800 x 500 px\n"
+    . "- Quem Somos: PNG com transparencia (sem corte; ate ~1200 px de largura)\n"
+    . "Formato: PNG, JPG ou WebP. Maximo 2 MB. Mantenha texto e rostos na area central (margem ~8%).";
+  $guide_mobile = "Tamanhos recomendados por local de exibicao:\n"
+    . "- Home: 828 x 1104 px (3:4)\n"
+    . "- Para Empresas / Para Estudantes: 828 x 621 px (4:3) - botoes ficam sobre os ~30% inferiores da arte\n"
+    . "- Internas: 828 x 460 px\n"
+    . "- Quem Somos: nao e necessario (campo oculto)\n"
+    . "Formato: PNG, JPG ou WebP. Maximo 2 MB. Monte uma arte especifica para mobile.";
+
+  $changed = [];
+  $desktop = \Drupal\field\Entity\FieldConfig::loadByName('node', 'banners', 'field_imagem_desktop');
+  if ($desktop) {
+    $settings = $desktop->getSettings();
+    $settings['file_extensions'] = 'png jpg jpeg webp';
+    $settings['max_filesize'] = '2 MB';
+    // Sem min_resolution de campo: Quem Somos usa ~1200 px e o upload
+    // ocorre antes do local. Tamanhos por local = aviso nao bloqueante
+    // em custom_banners (BannerImageGuide).
+    $settings['min_resolution'] = '';
+    $desktop->setSettings($settings);
+    $desktop->setDescription($guide_desktop);
+    $desktop->save();
+    $changed[] = 'field_imagem_desktop';
+  }
+
+  $mobile = \Drupal\field\Entity\FieldConfig::loadByName('node', 'banners', 'field_imagem_mobile');
+  if ($mobile) {
+    $settings = $mobile->getSettings();
+    $settings['file_extensions'] = 'png jpg jpeg webp';
+    $settings['max_filesize'] = '2 MB';
+    $settings['min_resolution'] = '828x460';
+    $mobile->setSettings($settings);
+    $mobile->setDescription($guide_mobile);
+    $mobile->save();
+    $changed[] = 'field_imagem_mobile';
+  }
+
+  if ($changed) {
+    \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+    return (string) t('079: campos atualizados: @list.', ['@list' => implode(', ', $changed)]);
+  }
+  return (string) t('079: campos de imagem do Banner ausentes.');
+}
+
+/**
+ * Widget Focal Point no form display do Banner.
+ */
+function _custom_configs_079_ensure_banner_form_display(): string {
+  /** @var \Drupal\Core\Entity\Display\EntityFormDisplayInterface|null $display */
+  $display = \Drupal::entityTypeManager()
+    ->getStorage('entity_form_display')
+    ->load('node.banners.default');
+  if (!$display) {
+    return (string) t('079: form display node.banners.default ausente.');
+  }
+
+  $widget = [
+    'type' => 'image_focal_point',
+    'weight' => 121,
+    'region' => 'content',
+    'settings' => [
+      'progress_indicator' => 'throbber',
+      // Preview nao deve usar effect de focal point (doc do modulo).
+      'preview_image_style' => 'thumbnail',
+      'preview_link' => TRUE,
+      'offsets' => '50,50',
+    ],
+    'third_party_settings' => [],
+  ];
+
+  $changed = FALSE;
+  foreach (['field_imagem_desktop' => 121, 'field_imagem_mobile' => 122] as $field => $weight) {
+    $current = $display->getComponent($field);
+    $widget['weight'] = $weight;
+    if (!$current || ($current['type'] ?? '') !== 'image_focal_point') {
+      $display->setComponent($field, $widget);
+      $changed = TRUE;
+    }
+  }
+
+  if ($changed) {
+    $display->save();
+    return (string) t('079: form display Banner com widget Focal Point.');
+  }
+  return (string) t('079: form display Banner ja usa Focal Point.');
+}

@@ -1,0 +1,14 @@
+uuid: b36640ed-6f85-4292-9300-8c614fd1f4af
+langcode: pt-br
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: flCi9IdafdLXlJqvoHguutUOiC05-aynK4niYN4YZ3o
+label: 'Ponto Focal'
+id: focal_point
+description: 'Tipo de corte usado pelo módulo Focal point.'
+aspect_ratio: ''
+soft_limit_width: null
+soft_limit_height: null
+hard_limit_width: null
+hard_limit_height: null

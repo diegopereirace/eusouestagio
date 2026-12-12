@@ -12,7 +12,12 @@ field_name: field_imagem_desktop
 entity_type: node
 bundle: banners
 label: 'Imagem Desktop'
-description: ''
+description: |-
+  Tamanhos recomendados por local de exibicao:
+  - Home / Para Empresas / Para Estudantes: 1920 x 730 px
+  - Internas: 1800 x 500 px
+  - Quem Somos: PNG com transparencia (sem corte; ate ~1200 px de largura)
+  Formato: PNG, JPG ou WebP. Maximo 2 MB. Mantenha texto e rostos na area central (margem ~8%).
 required: true
 translatable: false
 default_value: {  }
@@ -21,8 +26,8 @@ settings:
   handler: 'default:file'
   handler_settings: {  }
   file_directory: 'banners/imagem-desktop/[date:custom:Y]-[date:custom:m]'
-  file_extensions: 'png gif jpg jpeg webp'
-  max_filesize: ''
+  file_extensions: 'png jpg jpeg webp'
+  max_filesize: '2 MB'
   max_resolution: ''
   min_resolution: ''
   alt_field: true

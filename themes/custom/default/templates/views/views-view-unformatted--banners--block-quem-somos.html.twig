@@ -47,6 +47,8 @@
               class="banner-quem-somos__img"
               src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
               alt="{{ media.alt|e('html_attr') }}"
+              {% if media.width %}width="{{ media.width }}"{% endif %}
+              {% if media.height %}height="{{ media.height }}"{% endif %}
               loading="eager"
               fetchpriority="high"
             >

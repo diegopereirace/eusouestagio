@@ -1,0 +1,23 @@
+uuid: e6a01b5d-126e-46e3-8c50-0066821ec1c0
+langcode: pt-br
+status: true
+dependencies:
+  module:
+    - focal_point
+name: banner_hero_desktop
+label: 'Banner hero desktop (1920x730)'
+effects:
+  72c7a602-583d-4ec4-8f4b-c8d33386ef32:
+    uuid: 72c7a602-583d-4ec4-8f4b-c8d33386ef32
+    id: focal_point_scale_and_crop
+    weight: 0
+    data:
+      width: 1920
+      height: 730
+      crop_type: focal_point
+  e010fc7b-63a1-40b2-98c9-3c1fa2b64598:
+    uuid: e010fc7b-63a1-40b2-98c9-3c1fa2b64598
+    id: image_convert_avif
+    weight: 1
+    data:
+      extension: webp

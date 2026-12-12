@@ -62,7 +62,7 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 .banner-para-estudantes-wrapper .banner-para-estudantes__carousel .carousel-inner {
 	width: 100%;
 	line-height: 0;
-	aspect-ratio: 1200 / 433;
+	aspect-ratio: var(--banner-ratio-pe-desktop, 1920 / 730);
 }
 
 .banner-para-estudantes-wrapper .banner-para-estudantes__carousel .carousel-item,
@@ -232,10 +232,10 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 	outline-offset: 2px;
 }
 
-/* Tablet intermediário: aspect do slide; CTAs ainda em overlay (≥768px). */
+/* Tablet intermediário: mantém proporção desktop do style; CTAs em overlay (≥768px). */
 @media (max-width: 991.98px) {
 	.banner-para-estudantes-wrapper .banner-para-estudantes__carousel .carousel-inner {
-		aspect-ratio: 16 / 10;
+		aspect-ratio: var(--banner-ratio-pe-desktop, 1920 / 730);
 	}
 
 	.banner-para-estudantes-wrapper .carousel-control-prev,
@@ -256,57 +256,43 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 	}
 }
 
-/* Mobile / Figma: CTAs do slide ativo, abaixo da arte, com larguras iguais (paridade PE). */
+/* Mobile: CTAs em overlay sobre a arte, larguras iguais (paridade PE). */
 @media (max-width: 767.98px) {
 	.banner-para-estudantes-wrapper .banner-para-estudantes__carousel .carousel-inner {
-		aspect-ratio: auto;
-		height: auto;
+		aspect-ratio: var(--banner-ratio-pe-mobile, 4 / 3);
 	}
 
-	.banner-para-estudantes-wrapper .banner-para-estudantes__carousel .carousel-item {
-		height: auto;
-		overflow: visible;
-	}
-
+	.banner-para-estudantes-wrapper .banner-para-estudantes__carousel .carousel-item,
 	.banner-para-estudantes-wrapper .banner-para-estudantes__carousel picture {
-		display: block;
-		height: auto;
-		aspect-ratio: 16 / 10;
+		height: 100%;
+		min-height: 0;
 		overflow: hidden;
 	}
 
-	.banner-para-estudantes-wrapper .banner-para-estudantes__img {
-		aspect-ratio: 16 / 10;
-	}
-
-	/* CTAs compactos: lado a lado com larguras iguais; empilham sozinhos em telas
+	/* CTAs compactos sobre a base da arte; empilham sozinhos em telas
 	   muito estreitas (~320px) por causa do flex-basis de 9.5rem + wrap. */
 	.banner-para-estudantes-wrapper .banner-para-estudantes__ctas {
-		position: static;
-		align-items: stretch; /* botões da mesma linha com a mesma altura se um quebrar em 2 linhas */
+		left: 1rem;
+		right: 1rem;
+		bottom: 2.5rem; /* acima dos dots (0.5rem + 24px + folga) */
+		align-items: stretch;
 		gap: 0.5rem;
-		width: 100%;
-		max-width: 100%;
+		width: auto;
+		max-width: none;
 		margin: 0;
-		padding: 1rem 1rem 0.75rem;
-		pointer-events: auto;
-	}
-
-	/* Slide único: sem dots, então o respiro inferior fica no próprio CTA. */
-	.banner-para-estudantes-wrapper .banner-para-estudantes__carousel--single .banner-para-estudantes__ctas {
-		padding-bottom: 1.25rem;
+		padding: 0;
 	}
 
 	.banner-para-estudantes-wrapper .banner-para-estudantes__ctas > a {
-		flex: 1 1 9.5rem;
+		flex: 1 1 8.5rem;
 		min-width: 0;
 		text-align: center;
 	}
 
 	.banner-para-estudantes-wrapper .banner-para-estudantes__btn {
-		min-height: 44px; /* alvo de toque mínimo (WCAG 2.5.5 / HIG) */
-		padding: 0.5rem 0.75rem;
-		font-size: 0.875rem;
+		min-height: 34px;
+		padding: 0.25rem 0.5rem;
+		font-size: 0.8125rem;
 		line-height: 1.2;
 		text-wrap: balance;
 	}
@@ -315,13 +301,16 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 		box-shadow: 0 2px 8px rgba(253, 123, 26, 0.3);
 	}
 
-	/* Dots abaixo dos botões (fluxo normal): nunca sobre o CTA. Alvo de toque de 24px. */
+	/* Dots sempre no bottom da arte (alvo 24px); CTAs ficam acima deles. */
 	.banner-para-estudantes-wrapper .carousel-indicators {
-		position: static;
+		left: 50%;
+		right: auto;
+		bottom: 0.5rem;
+		transform: translateX(-50%);
 		justify-content: center;
 		width: auto;
 		margin: 0;
-		padding: 0 0 0.75rem;
+		padding: 0;
 		gap: 0;
 	}
 
@@ -329,8 +318,9 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 		width: 24px;
 		height: 24px;
 		padding: 8px;
-		background-color: #8a94a6; /* contraste >= 3:1 no fundo navy */
+		background-color: #fff;
 		background-clip: content-box;
+		filter: drop-shadow(0 1px 2px rgb(0 0 0 / 45%));
 	}
 
 	.banner-para-estudantes-wrapper .carousel-indicators .active {
@@ -339,16 +329,13 @@ body.path-para-estudantes .banner .region-wrapper-banner {
 	}
 
 	.banner-para-estudantes-wrapper .carousel-indicators [data-bs-target]:focus-visible {
-		outline: 2px solid #fff;
+		outline: 2px solid var(--bpes-navy);
 		outline-offset: -2px;
 	}
 
-	/* Setas ancoradas à altura da arte (16/10 em largura total = 62.5vw), não aos CTAs. */
 	.banner-para-estudantes-wrapper .carousel-control-prev,
 	.banner-para-estudantes-wrapper .carousel-control-next {
-		bottom: auto;
 		width: 44px;
-		height: 62.5vw;
 	}
 
 	.banner-para-estudantes-wrapper .carousel-control-prev {

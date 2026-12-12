@@ -99,6 +99,11 @@ body.path-para-empresas .banner .region-wrapper-banner {
 	pointer-events: auto;
 }
 
+/* Slide único: sem dots — CTAs alinhados à base da arte. */
+.banner-para-empresas-wrapper .banner-carousel--single .banner-para-empresas__ctas {
+	bottom: 1.25rem;
+}
+
 .banner-para-empresas-wrapper .banner-para-empresas__btn {
 	display: inline-flex;
 	align-items: center;
@@ -261,6 +266,10 @@ body.path-para-empresas .banner .region-wrapper-banner {
 		max-width: none;
 		margin: 0;
 		padding: 0;
+	}
+
+	.banner-para-empresas-wrapper .banner-carousel--single .banner-para-empresas__ctas {
+		bottom: 1rem; /* sem dots: base da arte */
 	}
 
 	.banner-para-empresas-wrapper .banner-para-empresas__ctas > a {

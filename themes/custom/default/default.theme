@@ -90,8 +90,19 @@ function default_preprocess_html(array &$variables): void
   if ($route_name === 'custom_configs_users.empresa_registration') {
     $variables['attributes']['class'][] = 'page-cadastro-empresa';
   }
-  // Refino de login/recuperar senha/registro: CSS só nessas rotas (spec 060, sem carregar em todas as páginas).
-  if (in_array($route_name, ['user.login', 'user.pass', 'user.register'], TRUE)) {
+  // Classe estável para /user/reset/{uid} (path gera page-user-reset-N variável).
+  if ($route_name === 'user.reset.form') {
+    $variables['attributes']['class'][] = 'page-user-pass-reset';
+  }
+
+  // Refino de login/recuperar senha/registro/logout/reset: CSS só nessas rotas (spec 060).
+  if (in_array($route_name, [
+    'user.login',
+    'user.pass',
+    'user.register',
+    'user.logout.confirm',
+    'user.reset.form',
+  ], TRUE)) {
     $variables['#attached']['library'][] = 'default/auth_refino';
   }
   $variables['#cache']['contexts'][] = 'route';

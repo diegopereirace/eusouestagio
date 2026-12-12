@@ -1,12 +1,12 @@
 /**
  * @file
- * Refino de UI/UX de /user/login e /user/password (sem layout no Figma).
+ * Refino de UI/UX de /user/login, /user/password, /user/logout/confirm e /user/reset.
  * Mesmos tokens e critérios de cadastro-refino.css (contraste AA, foco/erro acessíveis,
- * campos de 48px/16px, botão laranja #FD7B1A de 48px). Escopo: body.page-user-login / body.page-user-password.
- * Carregado em global-styling (não há template para /user/password onde anexar uma library).
+ * campos de 48px/16px, botão laranja #FD7B1A de 48px).
+ * Anexado só nas rotas auth via default_preprocess_html (não é global-styling).
  */
 
-:is(.page-user-login, .page-user-password) {
+:is(.page-user-login, .page-user-password, .page-user-logout-confirm, .page-user-pass-reset) {
   --cad-border: #7d8da1;
   --cad-border-hover: #4a5d73;
   --cad-focus: #0a4a8a;
@@ -15,27 +15,27 @@
 }
 
 /* Fonte: o body de /user/login não herda Poppins; campos e botões não herdam a fonte do pai por padrão. */
-:is(.page-user-login .login-page, .page-user-password, .page-user-register) :is(input, select, textarea, button, label, .alert) {
+:is(.page-user-login .login-page, .page-user-password, .page-user-register, .page-user-logout-confirm .login-page, .page-user-pass-reset) :is(input, select, textarea, button, label, .alert) {
   font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
-.page-user-login .login-page {
+:is(.page-user-login, .page-user-logout-confirm) .login-page {
   font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 /* ---- Cartão: estreito (480px) e centralizado ---- */
-.page-user-login .login-page__row > [class*='col-'] {
+:is(.page-user-login, .page-user-logout-confirm) .login-page__row > [class*='col-'] {
   flex: 0 0 100%;
   max-width: 480px;
 }
 
-.page-user-login .login-card {
+:is(.page-user-login, .page-user-logout-confirm) .login-card {
   padding: 2.5rem 2rem !important;
   border-radius: 16px !important;
   box-shadow: 0 8px 28px rgba(7, 19, 46, 0.1) !important;
 }
 
-.page-user-login .login-card__title {
+:is(.page-user-login, .page-user-logout-confirm) .login-card__title {
   font-size: 1.75rem;
   color: #0f2438;
   margin-bottom: 1.5rem;
@@ -172,8 +172,18 @@
 }
 
 /* ---- Botão principal único (laranja, 48px) ---- */
-:is(.page-user-login #user-login-form, .page-user-password #user-pass) input.btn-primary,
-:is(.page-user-login #user-login-form, .page-user-password #user-pass) input[type='submit'] {
+:is(
+  .page-user-login #user-login-form,
+  .page-user-password #user-pass,
+  .page-user-logout-confirm #user-logout-confirm,
+  .page-user-pass-reset #user-pass-reset
+) input.btn-primary,
+:is(
+  .page-user-login #user-login-form,
+  .page-user-password #user-pass,
+  .page-user-logout-confirm #user-logout-confirm,
+  .page-user-pass-reset #user-pass-reset
+) input[type='submit'] {
   width: 100%;
   min-height: 48px;
   margin-top: 0.5rem !important;
@@ -188,10 +198,30 @@
   filter: none;
 }
 
-:is(.page-user-login #user-login-form, .page-user-password #user-pass) input.btn-primary:hover,
-:is(.page-user-login #user-login-form, .page-user-password #user-pass) input.btn-primary:focus,
-:is(.page-user-login #user-login-form, .page-user-password #user-pass) input[type='submit']:hover,
-:is(.page-user-login #user-login-form, .page-user-password #user-pass) input[type='submit']:focus {
+:is(
+  .page-user-login #user-login-form,
+  .page-user-password #user-pass,
+  .page-user-logout-confirm #user-logout-confirm,
+  .page-user-pass-reset #user-pass-reset
+) input.btn-primary:hover,
+:is(
+  .page-user-login #user-login-form,
+  .page-user-password #user-pass,
+  .page-user-logout-confirm #user-logout-confirm,
+  .page-user-pass-reset #user-pass-reset
+) input.btn-primary:focus,
+:is(
+  .page-user-login #user-login-form,
+  .page-user-password #user-pass,
+  .page-user-logout-confirm #user-logout-confirm,
+  .page-user-pass-reset #user-pass-reset
+) input[type='submit']:hover,
+:is(
+  .page-user-login #user-login-form,
+  .page-user-password #user-pass,
+  .page-user-logout-confirm #user-logout-confirm,
+  .page-user-pass-reset #user-pass-reset
+) input[type='submit']:focus {
   color: #fff;
   background-color: #e66e15;
   border-color: #e66e15;
@@ -199,8 +229,18 @@
   filter: none;
 }
 
-:is(.page-user-login #user-login-form, .page-user-password #user-pass) input.btn-primary:focus-visible,
-:is(.page-user-login #user-login-form, .page-user-password #user-pass) input[type='submit']:focus-visible {
+:is(
+  .page-user-login #user-login-form,
+  .page-user-password #user-pass,
+  .page-user-logout-confirm #user-logout-confirm,
+  .page-user-pass-reset #user-pass-reset
+) input.btn-primary:focus-visible,
+:is(
+  .page-user-login #user-login-form,
+  .page-user-password #user-pass,
+  .page-user-logout-confirm #user-logout-confirm,
+  .page-user-pass-reset #user-pass-reset
+) input[type='submit']:focus-visible {
   outline: 3px solid #b85209;
   outline-offset: 3px;
 }
@@ -238,23 +278,92 @@
 
 .page-user-login .nav-link--user-password:focus-visible,
 .page-user-login .login-card__signup-link:focus-visible,
-.page-user-password .tabs .nav-link:focus-visible {
+.page-user-password .tabs .nav-link:focus-visible,
+.page-user-logout-confirm .logout-card__cancel:focus-visible {
   outline: 3px solid rgba(10, 74, 138, 0.45);
   outline-offset: 2px;
+}
+
+/* ---- Logout confirm: descrição vazia + Cancelar ---- */
+.page-user-logout-confirm #user-logout-confirm > .form-item,
+.page-user-logout-confirm #user-logout-confirm > [id^='edit-description'],
+.page-user-logout-confirm #user-logout-confirm .form-item:has(> :empty:only-child) {
+  display: none;
+}
+
+.page-user-logout-confirm #user-logout-confirm .form-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.page-user-logout-confirm #user-logout-confirm .logout-card__cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  min-height: 44px;
+  margin-top: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  color: #003060;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.page-user-logout-confirm #user-logout-confirm .logout-card__cancel:hover,
+.page-user-logout-confirm #user-logout-confirm .logout-card__cancel:focus-visible {
+  color: #fd7b1a;
+}
+
+/* ---- Reset one-time login: card CSS-only (como /user/password) ---- */
+.page-user-pass-reset {
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.page-user-pass-reset #user-pass-reset {
+  max-width: 480px;
+  margin: 1.5rem auto 4rem;
+  padding: 2rem;
+  background: #fff;
+  border: 1px solid #e6ebf2;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(7, 19, 46, 0.1);
+  color: #1f2d3d;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.page-user-pass-reset #user-pass-reset p {
+  margin-bottom: 0.75rem;
+}
+
+.page-user-pass-reset #user-pass-reset .form-actions {
+  margin-top: 1rem;
+  margin-bottom: 0;
 }
 
 /* ---- Mobile: sem overflow causado pelo menu fora da tela ---- */
 @media (max-width: 767.98px) {
   html:has(body.page-user-login),
-  html:has(body.page-user-password) {
+  html:has(body.page-user-password),
+  html:has(body.page-user-logout-confirm),
+  html:has(body.page-user-pass-reset) {
     overflow-x: clip;
   }
 
-  .page-user-login .login-card {
+  :is(.page-user-login, .page-user-logout-confirm) .login-card {
     padding: 1.75rem 1.25rem !important;
   }
 
-  .page-user-password #user-pass {
+  .page-user-password #user-pass,
+  .page-user-pass-reset #user-pass-reset {
     margin-inline: 1rem;
     padding: 1.5rem 1.25rem;
   }
@@ -267,14 +376,14 @@
 }
 
 /* Vence a regra antiga de login.css (.form-actions .btn-primary com --brand-orange e filter). */
-.page-user-login #user-login-form .form-actions input.btn-primary {
+:is(.page-user-login #user-login-form, .page-user-logout-confirm #user-logout-confirm) .form-actions input.btn-primary {
   background-color: #fd7b1a;
   border-color: #fd7b1a;
   filter: none;
 }
 
-.page-user-login #user-login-form .form-actions input.btn-primary:hover,
-.page-user-login #user-login-form .form-actions input.btn-primary:focus {
+:is(.page-user-login #user-login-form, .page-user-logout-confirm #user-logout-confirm) .form-actions input.btn-primary:hover,
+:is(.page-user-login #user-login-form, .page-user-logout-confirm #user-logout-confirm) .form-actions input.btn-primary:focus {
   background-color: #e66e15;
   border-color: #e66e15;
   filter: none;
@@ -282,7 +391,11 @@
 
 @media (max-width: 767.98px) {
   body.page-user-password,
-  .page-user-password #page-wrapper {
+  .page-user-password #page-wrapper,
+  body.page-user-pass-reset,
+  .page-user-pass-reset #page-wrapper,
+  body.page-user-logout-confirm,
+  .page-user-logout-confirm #page-wrapper {
     overflow-x: clip;
   }
 }

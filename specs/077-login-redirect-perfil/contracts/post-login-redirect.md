@@ -1,0 +1,43 @@
+# Contract: Redirecionamento pós-login (papéis comuns)
+
+**Feature**: 077-login-redirect-perfil  
+**Consumidor**: formulário core `user_login_form` (`/user/login`) via submit `_custom_panel_login_redirect`  
+**Modelo**: [data-model.md](../data-model.md)
+
+## Entrada
+
+| Entrada | Tipo | Obrigatório |
+|---------|------|-------------|
+| Sessão autenticada após submit bem-sucedido | `AccountInterface` / uid atual | Sim |
+| Papéis do usuário | `roles[]` Drupal | Sim |
+| `destination` na query da requisição de login | string path interno | Não |
+
+## Saída (redirect)
+
+| Condição | Redirect | HTTP |
+|----------|----------|------|
+| `destination` presente e não vazio | **Não** sobrescrever; core/Form API usa o destination | 302 (destino informado) |
+| Sem `destination` + role `empresa` | Rota `custom_panel.painel_empresa_perfil` (`/painel/empresa/perfil`) | 302 |
+| Sem `destination` + role `candidato` (e sem `empresa`) | Rota `custom_panel.painel_estudante_perfil` (`/painel/estudante/perfil`) | 302 |
+| Sem `destination` + só `moderador`/`administrator` | Rota `custom_panel.moderador_candidaturas_listagem` (inalterada por esta feature) | 302 |
+| Sem `destination` + nenhum papel acima | Sem `setRedirect` desta feature | Destino nativo do core |
+
+## Precedência de papéis
+
+`empresa` > `candidato` > (`moderador` \| `administrator`)
+
+Deve ser idêntica à lógica de `PanelController::index()` para `/painel`.
+
+## Não-objetivos deste contrato
+
+- Cadastro (`CandidatoRegistrationForm` / `EmpresaRegistrationForm`) — redirects próprios.
+- Alterar permissões das rotas de painel (`_role` em `custom_panel.routing.yml`).
+- Validar/sanitizar `destination` além do que o core já faz.
+
+## Critérios de conformidade (aceitação)
+
+1. Login candidato sem query → URL final `/painel/estudante/perfil` e formulário de perfil do estudante.
+2. Login empresa sem query → URL final `/painel/empresa/perfil` e formulário de perfil da empresa.
+3. Login com `?destination=/vagas` (ou path interno válido) → URL final respeita `/vagas` (ou o path pedido), não o perfil.
+4. Login inválido → permanece em `/user/login`.
+5. Login moderador/admin sem destination → continua no destino administrativo já esperado (sem regressão).

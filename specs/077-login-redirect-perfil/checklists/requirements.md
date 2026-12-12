@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,4 @@
 
 ## Notes
 
-- Pendente: 1 marcador `[NEEDS CLARIFICATION]` sobre destino explícito na URL de login (US3 / FR-006).
-- Itens marcados incompletos exigem resposta do produto antes de `/speckit-clarify` (já em curso) ou `/speckit-plan`.
+- Clarificação US3 / FR-006 resolvida em 2026-05-12: com `destination` na URL, respeitar o destino; sem destino, ir ao perfil do papel (ver `spec.md` → Clarifications).

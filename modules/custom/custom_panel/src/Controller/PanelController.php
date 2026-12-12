@@ -23,18 +23,9 @@ class PanelController extends ControllerBase
       return new RedirectResponse(Url::fromRoute('<front>')->toString());
     }
 
-    $roles = $user->getRoles();
-
-    if (in_array('empresa', $roles, TRUE)) {
-      return new RedirectResponse(Url::fromRoute('custom_panel.painel_empresa_perfil')->toString());
-    }
-
-    if (in_array('candidato', $roles, TRUE)) {
-      return new RedirectResponse(Url::fromRoute('custom_panel.painel_estudante_perfil')->toString());
-    }
-
-    if (in_array('moderador', $roles, TRUE) || in_array('administrator', $roles, TRUE)) {
-      return new RedirectResponse(Url::fromRoute('custom_panel.moderador_candidaturas_listagem')->toString());
+    $route = _custom_panel_resolve_post_login_route($user);
+    if ($route) {
+      return new RedirectResponse(Url::fromRoute($route)->toString());
     }
 
     // Usuários sem role de painel vão para o perfil padrão do Drupal.

@@ -1,6 +1,5 @@
 <?php
 
-use Drupal\Component\Utility\Html;
 use Drupal\Core\Form\FormStateInterface;
 
 /**
@@ -148,111 +147,118 @@ function custom_configs_users_user_pass_reset_submit(array &$form, FormStateInte
 
 /**
  * Implements hook_mail_alter().
+ *
+ * E-mails de conta usam o mesmo fragmento do restante da plataforma.
  */
-function custom_configs_users_mail_alter(array &$message)
+function custom_configs_users_mail_alter(array &$message): void
 {
-    $target_keys = [
-        'register_no_approval_required',
-        'register_pending_approval',
-        'password_reset',
-    ];
+    if (($message['module'] ?? '') !== 'user') {
+        return;
+    }
 
-    if (($message['module'] ?? '') !== 'user' || !in_array(($message['key'] ?? ''), $target_keys, TRUE)) {
+    $key = (string) ($message['key'] ?? '');
+    $copy = _custom_configs_users_account_mail_copy($key);
+    if ($copy === NULL) {
         return;
     }
 
     $raw_body = implode("\n", array_map('strval', (array) ($message['body'] ?? [])));
-    $cta_url = custom_configs_users_extract_first_url($raw_body);
+    $cta_url = '';
+    if (!empty($copy['cta']) && preg_match('/https?:\/\/[^\s<>"\']+/i', $raw_body, $matches)) {
+        $cta_url = rtrim($matches[0], '.,);');
+    }
 
-    $site_name = (string) \Drupal::config('system.site')->get('name');
     $account_name = '';
-    if (!empty($message['params']['account']) && is_object($message['params']['account']) && method_exists($message['params']['account'], 'getAccountName')) {
-        $account_name = (string) $message['params']['account']->getAccountName();
+    $account = $message['params']['account'] ?? NULL;
+    if (is_object($account) && method_exists($account, 'getDisplayName')) {
+        $account_name = (string) $account->getDisplayName();
     }
 
-    $title = 'Atualizacao de acesso';
-    $intro = 'Confira as instrucoes abaixo para continuar.';
-
-    switch ($message['key']) {
-        case 'register_no_approval_required':
-            $title = 'Confirme seu acesso';
-            $intro = 'Sua conta foi criada. Para concluir o acesso, defina sua senha pelo botao abaixo.';
-            break;
-
-        case 'password_reset':
-            $title = 'Redefinicao de senha';
-            $intro = 'Recebemos uma solicitacao para redefinir sua senha. Use o botao abaixo para continuar.';
-            break;
-
-        case 'register_pending_approval':
-            $title = 'Cadastro recebido';
-            $intro = 'Seu cadastro foi recebido e esta aguardando aprovacao.';
-            break;
+    $paragraphs = [
+        $account_name !== ''
+            ? (string) t('Olá, @nome.', ['@nome' => $account_name])
+            : (string) t('Olá.'),
+        $copy['intro'],
+    ];
+    if (!empty($copy['note'])) {
+        $paragraphs[] = $copy['note'];
     }
 
-    $html = custom_configs_users_build_mail_html($title, $intro, $cta_url, $account_name, $site_name);
-
-    $message['headers']['MIME-Version'] = '1.0';
-    $message['headers']['Content-Type'] = 'text/html; charset=UTF-8; format=flowed; delsp=yes';
-    $message['headers']['Content-Transfer-Encoding'] = '8Bit';
-    $message['body'] = [$html];
+    \Drupal::service('custom_configs.mail_fragment')->apply(
+        $message,
+        $copy['title'],
+        $paragraphs,
+        [],
+        $cta_url,
+        $cta_url !== '' ? $copy['cta'] : '',
+    );
 }
 
 /**
- * Extrai a primeira URL de um texto.
+ * Textos dos e-mails de conta. Chave ausente devolve NULL.
+ *
+ * @return array{title: string, intro: string, note: string, cta: string}|null
  */
-function custom_configs_users_extract_first_url(string $text): string
+function _custom_configs_users_account_mail_copy(string $key): ?array
 {
-    if (preg_match('/https?:\/\/[^\s<>"\']+/i', $text, $matches)) {
-        return rtrim($matches[0], '.,);');
-    }
+    $note_once = (string) t('Este link pode ser usado uma vez e leva à página para definir a senha.');
 
-    return '';
-}
+    $map = [
+        'register_no_approval_required' => [
+            'title' => (string) t('Confirme seu acesso'),
+            'intro' => (string) t('Sua conta foi criada. Para concluir o acesso, defina sua senha pelo botão abaixo.'),
+            'note' => $note_once,
+            'cta' => (string) t('Definir senha'),
+        ],
+        'register_admin_created' => [
+            'title' => (string) t('Sua conta foi criada'),
+            'intro' => (string) t('Um administrador criou uma conta para você. Defina sua senha pelo botão abaixo para acessar a plataforma.'),
+            'note' => $note_once,
+            'cta' => (string) t('Definir senha'),
+        ],
+        'register_pending_approval' => [
+            'title' => (string) t('Cadastro recebido'),
+            'intro' => (string) t('Seu cadastro foi recebido e está aguardando aprovação. Você receberá outro e-mail quando a conta for liberada.'),
+            'note' => '',
+            'cta' => '',
+        ],
+        'register_pending_approval_admin' => [
+            'title' => (string) t('Cadastro aguardando aprovação'),
+            'intro' => (string) t('Um usuário solicitou a criação de uma conta e ela aguarda aprovação.'),
+            'note' => '',
+            'cta' => (string) t('Revisar cadastro'),
+        ],
+        'password_reset' => [
+            'title' => (string) t('Redefinição de senha'),
+            'intro' => (string) t('Recebemos uma solicitação para redefinir sua senha. Use o botão abaixo para continuar.'),
+            'note' => (string) t('O link expira em um dia e vale para um único acesso. Se você não pediu a redefinição, ignore este e-mail.'),
+            'cta' => (string) t('Redefinir senha'),
+        ],
+        'status_activated' => [
+            'title' => (string) t('Conta ativada'),
+            'intro' => (string) t('Sua conta foi ativada. Defina sua senha pelo botão abaixo para entrar.'),
+            'note' => $note_once,
+            'cta' => (string) t('Acessar'),
+        ],
+        'status_blocked' => [
+            'title' => (string) t('Conta bloqueada'),
+            'intro' => (string) t('Sua conta foi bloqueada.'),
+            'note' => '',
+            'cta' => '',
+        ],
+        'status_canceled' => [
+            'title' => (string) t('Conta cancelada'),
+            'intro' => (string) t('Sua conta foi cancelada.'),
+            'note' => '',
+            'cta' => '',
+        ],
+        'cancel_confirm' => [
+            'title' => (string) t('Cancelamento de conta'),
+            'intro' => (string) t('Recebemos um pedido para cancelar sua conta.'),
+            'note' => (string) t('O cancelamento não pode ser desfeito. O link expira em um dia. Se você não fez este pedido, ignore este e-mail.'),
+            'cta' => (string) t('Cancelar conta'),
+        ],
+    ];
 
-/**
- * Monta HTML de e-mail com estilo inline (sem imagens).
- */
-function custom_configs_users_build_mail_html(string $title, string $intro, string $cta_url, string $account_name, string $site_name): string
-{
-    $title_safe = Html::escape($title);
-    $intro_safe = Html::escape($intro);
-    $site_safe = Html::escape($site_name !== '' ? $site_name : 'Eu Sou Estagio');
-    $account_safe = Html::escape($account_name);
-
-    $hello = $account_safe !== '' ? "Ola, {$account_safe}." : 'Ola,';
-    $hello_safe = Html::escape($hello);
-
-    $button_html = '';
-    if ($cta_url !== '') {
-        $cta_safe = Html::escape($cta_url);
-        $button_html = '<tr><td style="padding:0 32px 28px 32px;">'
-            . '<a href="' . $cta_safe . '" style="display:inline-block;background:#e67e22;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:6px;">Continuar</a>'
-            . '</td></tr>'
-            . '<tr><td style="padding:0 32px 18px 32px;font-size:13px;line-height:1.5;color:#5a6473;">'
-            . 'Se o botao nao funcionar, copie e cole este link no navegador:<br>'
-            . '<span style="word-break:break-all;color:#0b4a74;">' . $cta_safe . '</span>'
-            . '</td></tr>';
-    } else {
-        $button_html = '<tr><td style="padding:0 32px 20px 32px;font-size:14px;line-height:1.6;color:#5a6473;">'
-            . 'Nenhuma acao adicional e necessaria neste momento. Aguarde novas instrucoes por e-mail.'
-            . '</td></tr>';
-    }
-
-    return '<!doctype html>'
-        . '<html><body style="margin:0;padding:0;background:#f4f7fb;font-family:Arial,Helvetica,sans-serif;color:#1d2430;">'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f7fb;padding:20px 0;">'
-        . '<tr><td align="center">'
-        . '<table role="presentation" width="620" cellpadding="0" cellspacing="0" style="max-width:620px;width:100%;background:#ffffff;border-radius:8px;overflow:hidden;border-top:6px solid #0b4a74;">'
-        . '<tr><td style="padding:26px 32px 6px 32px;font-size:24px;line-height:1.2;font-weight:700;color:#0b4a74;">' . $site_safe . '</td></tr>'
-        . '<tr><td style="padding:0 32px 8px 32px;font-size:20px;line-height:1.3;font-weight:700;color:#1d2430;">' . $title_safe . '</td></tr>'
-        . '<tr><td style="padding:4px 32px 14px 32px;font-size:15px;line-height:1.6;color:#2b3445;">' . $hello_safe . '</td></tr>'
-        . '<tr><td style="padding:0 32px 22px 32px;font-size:15px;line-height:1.7;color:#2b3445;">' . $intro_safe . '</td></tr>'
-        . $button_html
-        . '<tr><td style="padding:18px 32px 26px 32px;border-top:1px solid #e8edf3;font-size:12px;line-height:1.6;color:#6f7a8a;">'
-        . 'Este e-mail foi enviado por ' . $site_safe . '.'
-        . '</td></tr>'
-        . '</table>'
-        . '</td></tr></table>'
-        . '</body></html>';
+    return $map[$key] ?? NULL;
 }

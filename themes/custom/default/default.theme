@@ -6,6 +6,7 @@
  */
 
 use Drupal\block\Entity\Block;
+use Drupal\Component\Utility\Html;
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -1656,4 +1657,114 @@ function default_preprocess_menu(array &$variables): void
     $attrs['class'] = $classes;
     $url->setOption('attributes', $attrs);
   }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for mimemail_message.
+ *
+ * Entrega home absoluta, assunto e logo. Texto puro vira parágrafos com links.
+ */
+function default_preprocess_mimemail_message(array &$variables): void {
+  $body = $variables['body'] ?? '';
+  if (is_array($body)) {
+    $body = (string) \Drupal::service('renderer')->renderInIsolation($body);
+  }
+  else {
+    $body = (string) $body;
+  }
+
+  $trimmed = trim($body);
+  if ($trimmed === '' || !preg_match('/<(p|div|table|br|ul|ol|h[1-6]|a)\b/i', $trimmed)) {
+    $body = _default_mail_plaintext_to_fragment($trimmed);
+  }
+  $variables['body'] = Markup::create($body);
+
+  $site_name = (string) \Drupal::config('system.site')->get('name');
+  $variables['site_name'] = $site_name !== '' ? $site_name : 'Eu Sou Estágio';
+  $front = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
+  $variables['front_url'] = $front;
+  $host = parse_url($front, PHP_URL_HOST);
+  $variables['front_label'] = is_string($host) && $host !== '' ? $host : $front;
+  $variables['mail_subject'] = trim(strip_tags((string) ($variables['subject'] ?? '')));
+  $variables['logo_alt'] = 'Eu Sou Estágio';
+  $variables['logo_src'] = '';
+  if (\Drupal::moduleHandler()->moduleExists('custom_configs') && function_exists('_custom_configs_ensure_email_logo')) {
+    $uri = _custom_configs_ensure_email_logo();
+    $real = \Drupal::service('file_system')->realpath($uri);
+    if (is_string($real) && is_readable($real)) {
+      $variables['logo_src'] = $uri;
+    }
+  }
+}
+
+/**
+ * Converte texto puro em parágrafos com links absolutos e mailto.
+ */
+function _default_mail_plaintext_to_fragment(string $text): string {
+  $text = trim($text);
+  if ($text === '') {
+    return '';
+  }
+
+  $blocks = preg_split("/\r\n|\n|\r/", $text) ?: [];
+  $paragraphs = [];
+  $current = [];
+  foreach ($blocks as $line) {
+    if (trim($line) === '') {
+      if ($current) {
+        $paragraphs[] = implode("\n", $current);
+        $current = [];
+      }
+      continue;
+    }
+    $current[] = $line;
+  }
+  if ($current) {
+    $paragraphs[] = implode("\n", $current);
+  }
+
+  $html = '';
+  foreach ($paragraphs as $paragraph) {
+    $html .= '<p style="margin:0 0 14px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.7;color:#17324d;">'
+      . _default_mail_escape_and_linkify($paragraph)
+      . '</p>';
+  }
+  return $html;
+}
+
+/**
+ * Escapa o texto e transforma URLs e e-mails em links.
+ */
+function _default_mail_escape_and_linkify(string $text): string {
+  $pattern = '/(https?:\/\/[^\s<>"\']+)|(\b[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}\b)/i';
+  if (!preg_match_all($pattern, $text, $matches, PREG_OFFSET_CAPTURE)) {
+    return nl2br(Html::escape($text), FALSE);
+  }
+
+  $html = '';
+  $offset = 0;
+  foreach ($matches[0] as $i => $full) {
+    $start = (int) $full[1];
+    if ($start > $offset) {
+      $html .= nl2br(Html::escape(substr($text, $offset, $start - $offset)), FALSE);
+    }
+    $url = (string) ($matches[1][$i][0] ?? '');
+    $email = (string) ($matches[2][$i][0] ?? '');
+    if ($url !== '') {
+      $clean = rtrim($url, '.,);');
+      $tail = substr($url, strlen($clean));
+      $safe = Html::escape($clean);
+      $html .= '<a href="' . $safe . '" target="_blank" style="color:#003060;text-decoration:underline;word-break:break-all;">' . $safe . '</a>'
+        . Html::escape($tail);
+    }
+    elseif ($email !== '') {
+      $safe = Html::escape($email);
+      $html .= '<a href="mailto:' . $safe . '" style="color:#003060;text-decoration:underline;">' . $safe . '</a>';
+    }
+    $offset = $start + strlen((string) $full[0]);
+  }
+  if ($offset < strlen($text)) {
+    $html .= nl2br(Html::escape(substr($text, $offset)), FALSE);
+  }
+  return $html;
 }

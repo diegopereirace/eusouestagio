@@ -586,3 +586,27 @@ function _custom_configs_migrate_whatsapp_number_from_legacy(): string {
 
   return '';
 }
+
+/**
+ * Garante a logo colorida dos e-mails em public:// (CID do Mime Mail).
+ *
+ * Não reescreve o arquivo se ele já existe.
+ */
+function _custom_configs_ensure_email_logo(): string {
+  $uri = 'public://email/logo-email.png';
+  $real = \Drupal::service('file_system')->realpath($uri);
+  if (is_string($real) && is_readable($real)) {
+    return $uri;
+  }
+
+  \Drupal::moduleHandler()->loadInclude('custom_configs', 'install');
+  if (function_exists('_custom_configs_seed_file_from_module_asset')) {
+    _custom_configs_seed_file_from_module_asset(
+      'email/logo-email.png',
+      $uri,
+      'email_logo',
+      1,
+    );
+  }
+  return $uri;
+}

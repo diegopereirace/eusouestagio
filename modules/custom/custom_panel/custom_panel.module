@@ -755,28 +755,59 @@ function custom_panel_preprocess_pager(array &$variables): void
 function custom_panel_mail(string $key, array &$message, array $params): void
 {
     $site_name = \Drupal::config('system.site')->get('name');
+    $builder = \Drupal::service('custom_configs.mail_fragment');
+    $vaga_url = (string) ($params['vaga_url'] ?? '');
+    $vaga_titulo = (string) ($params['vaga_titulo'] ?? '');
 
     switch ($key) {
         case 'candidatura_confirmacao':
             $message['subject'] = t('@site — Sua candidatura foi recebida!', ['@site' => $site_name]);
-            $message['body'][]  = t('Olá, @nome!', ['@nome' => $params['candidato_nome']]);
-            $message['body'][]  = t(
-                'Recebemos sua candidatura para a vaga "@vaga". Sua inscrição está em triagem e nossa equipe irá analisar seu perfil em breve.',
-                ['@vaga' => $params['vaga_titulo']]
+            $builder->apply(
+                $message,
+                (string) t('Candidatura recebida'),
+                [
+                    (string) t('Olá, @nome!', ['@nome' => $params['candidato_nome']]),
+                    (string) t(
+                        'Recebemos sua candidatura para a vaga "@vaga". Sua inscrição está em triagem e nossa equipe irá analisar seu perfil em breve.',
+                        ['@vaga' => $vaga_titulo]
+                    ),
+                ],
+                [
+                    [
+                        'label' => (string) t('Vaga'),
+                        'value' => $vaga_titulo,
+                    ],
+                ],
+                $vaga_url,
+                (string) t('Ver vaga'),
             );
-            $message['body'][]  = t('Você pode acompanhar o andamento acessando seu painel em: @url', ['@url' => $params['vaga_url']]);
-            $message['body'][]  = t('Atenciosamente,') . "\n" . $site_name;
             break;
 
         case 'candidatura_status_alterado':
             $message['subject'] = t('@site — Atualização na sua candidatura', ['@site' => $site_name]);
-            $message['body'][]  = t('Olá, @nome!', ['@nome' => $params['candidato_nome']]);
-            $message['body'][]  = t(
-                'O status da sua candidatura para a vaga "@vaga" foi atualizado para: @status.',
-                ['@vaga' => $params['vaga_titulo'], '@status' => $params['status_label']]
+            $builder->apply(
+                $message,
+                (string) t('Atualização na sua candidatura'),
+                [
+                    (string) t('Olá, @nome!', ['@nome' => $params['candidato_nome']]),
+                    (string) t(
+                        'O status da sua candidatura para a vaga "@vaga" foi atualizado.',
+                        ['@vaga' => $vaga_titulo]
+                    ),
+                ],
+                [
+                    [
+                        'label' => (string) t('Vaga'),
+                        'value' => $vaga_titulo,
+                    ],
+                    [
+                        'label' => (string) t('Status'),
+                        'value' => (string) ($params['status_label'] ?? ''),
+                    ],
+                ],
+                $vaga_url,
+                (string) t('Ver vaga'),
             );
-            $message['body'][]  = t('Acesse a vaga para mais detalhes: @url', ['@url' => $params['vaga_url']]);
-            $message['body'][]  = t('Atenciosamente,') . "\n" . $site_name;
             break;
     }
 }

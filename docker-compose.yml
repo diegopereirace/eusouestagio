@@ -16,9 +16,24 @@ services:
       DRUPAL_DB_NAME: ${POSTGRES_DB}
       DRUPAL_DB_USER: ${POSTGRES_USER}
       DRUPAL_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      # Só o container local. A VPS não recebe esta variável.
+      DRUPAL_DOCKER_LOCAL: "1"
+    # core/vendor/contrib sobem para volumes locais no entrypoint.
+    # modules/custom, themes e files permanecem no bind do Windows.
+    entrypoint: ["/bin/sh", "/opt/dev-entrypoint.sh"]
+    command: ["apache2-foreground"]
     volumes:
       - ./:/var/www/html
-      - ./docker/php/custom.ini:/usr/local/etc/php/conf.d/custom.ini:ro
+      - ./core:/opt/sync/core
+      - ./vendor:/opt/sync/vendor
+      - ./modules/contrib:/opt/sync/modules-contrib
+      - drupal_core:/opt/drupal/web/core
+      - drupal_vendor:/opt/drupal/web/vendor
+      - drupal_contrib:/opt/drupal/web/modules/contrib
+      - drupal_runtime:/var/cache/drupal-runtime
+      - ./docker/entrypoint.sh:/opt/dev-entrypoint.sh:ro
+      # zz- carrega depois de opcache-recommended.ini (que limita o cache a 4000 arquivos).
+      - ./docker/php/custom.ini:/usr/local/etc/php/conf.d/zz-custom.ini:ro
       - ./docker/apache/000-default.conf:/etc/apache2/sites-available/000-default.conf:ro
       - ./docker/apache/default-ssl.conf:/etc/apache2/sites-available/default-ssl.conf:ro
     working_dir: /var/www/html
@@ -44,3 +59,7 @@ services:
 
 volumes:
   postgres_data:
+  drupal_core:
+  drupal_vendor:
+  drupal_contrib:
+  drupal_runtime:

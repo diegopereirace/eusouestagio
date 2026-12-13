@@ -35,6 +35,6 @@ RUN set -eux; \
 
 RUN composer --version
 
-COPY ./docker/php/custom.ini /usr/local/etc/php/conf.d/custom.ini
+COPY ./docker/php/custom.ini /usr/local/etc/php/conf.d/zz-custom.ini
 COPY ./docker/apache/000-default.conf /etc/apache2/sites-available/000-default.conf
 COPY ./docker/apache/default-ssl.conf /etc/apache2/sites-available/default-ssl.conf

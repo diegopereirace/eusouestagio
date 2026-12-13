@@ -4,5 +4,6 @@ description: 'Gestão, cálculo e listagem de candidaturas de vagas via field_ca
 core_version_requirement: ^10 || ^11
 package: 'Custom'
 dependencies:
+  - custom_configs:custom_configs
   - drupal:node
   - drupal:user

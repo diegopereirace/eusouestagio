@@ -20724,6 +20724,37 @@ function custom_configs_update_11117(): string {
 }
 
 /**
+ * Logo dos e-mails e tema do Mime Mail no subtema do site.
+ *
+ * O valor `default` do Mail System é o tema padrão do site (machine name
+ * default). `bootstrap_barrio` pulava o template mimemail-message.html.twig.
+ * Idempotente. Deploy destino: scripts/deploy-prod.sh (updb).
+ */
+function custom_configs_update_11118(): string {
+  $messages = [];
+  $file = _custom_configs_seed_file_from_module_asset(
+    'email/logo-email.png',
+    'public://email/logo-email.png',
+    'email_logo',
+    1,
+  );
+  $messages[] = $file
+    ? (string) t('Logo de e-mail disponível em public://email/logo-email.png.')
+    : (string) t('Asset email/logo-email.png ausente; logo não copiada.');
+
+  $mailsystem = \Drupal::configFactory()->getEditable('mailsystem.settings');
+  if ($mailsystem->get('theme') !== 'default') {
+    $mailsystem->set('theme', 'default')->save(TRUE);
+    $messages[] = (string) t('Tema dos e-mails definido como o tema padrão do site.');
+  }
+  else {
+    $messages[] = (string) t('Tema dos e-mails já é o tema padrão do site.');
+  }
+
+  return implode(' ', array_filter($messages));
+}
+
+/**
  * Habilita crop + focal_point se ainda nao estiverem ativos.
  */
 function _custom_configs_079_install_focal_point(): string {

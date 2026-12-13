@@ -1,6 +1,6 @@
 _core:
   default_config_hash: IhwTepsVwtbtbcT5GzQKhCXDCRvbk3MNkWqPiuiZ10s
-theme: bootstrap_barrio
+theme: default
 defaults:
   sender: SMTPMailSystem
   formatter: mime_mail

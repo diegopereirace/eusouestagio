@@ -403,7 +403,10 @@ Endpoints JSON existentes são **auxiliares ao front Twig/JS**, não API públic
 | `custom_notifications` | `novo_candidato_moderadores` | Moderadores |
 | `custom_candidaturas` | `nova_candidatura_moderadores` | Moderadores |
 | `custom_panel` | `candidatura_confirmacao` | Candidato |
-| Core user | notify de registro | Usuário |
+| `custom_panel` | `candidatura_status_alterado` | Candidato |
+| Core user | conta, senha, ativação, bloqueio e cancelamento | Usuário |
+
+O invólucro de todos os disparos é `themes/custom/default/templates/mimemail-message.html.twig` (Mail System com tema `default`, o tema do site). O miolo é o fragmento `custom_configs.mail_fragment`: logo em `public://email/logo-email.png`, botão com URL absoluta e o mesmo endereço em texto. Cadastro de estudante ou empresa inclui link para `/user/{uid}`.
 
 ### 5.4 Futuro (fora do baseline)
 

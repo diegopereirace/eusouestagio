@@ -1,4 +1,6 @@
 services:
+  custom_configs.mail_fragment:
+    class: Drupal\custom_configs\Mail\MailFragmentBuilder
   custom_configs.whatsapp_number:
     class: Drupal\custom_configs\WhatsappNumber
     arguments: ['@config.factory']

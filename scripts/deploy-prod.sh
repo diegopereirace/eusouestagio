@@ -192,6 +192,24 @@ check_config_sync_directory() {
   die "config_sync_directory='$sync_dir' (esperado config/sync). Corrija settings.php antes do deploy."
 }
 
+# Impede que o settings.php ativo da VPS carregue o atalho de desempenho do Docker local
+# (php storage em /var/cache/drupal-runtime e skip_permissions_hardening).
+check_no_local_docker_settings() {
+  local settings="$DRUPAL_ROOT/sites/default/settings.php"
+  local marker
+  for marker in \
+    'settings.performance.php' \
+    'drupal-runtime' \
+    'skip_permissions_hardening' \
+    'DRUPAL_DOCKER_LOCAL'
+  do
+    if grep -qF "$marker" "$settings"; then
+      die "settings.php de produção contém ajuste só do Docker local (${marker}). Use settings.php.prod; não copie o settings.php da máquina de desenvolvimento."
+    fi
+  done
+  log "OK settings.php sem ajustes do Docker local"
+}
+
 resolve_site_base_url() {
   local uri=""
   if [[ -n "$SITE_BASE_URL_FROM_ENV" ]]; then
@@ -322,6 +340,7 @@ preflight() {
   fi
 
   check_config_sync_directory
+  check_no_local_docker_settings
 
   if ! drush status --fields=drupal-version -n >/dev/null 2>&1; then
     if ! drush --version >/dev/null 2>&1; then

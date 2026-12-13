@@ -1,0 +1,115 @@
+{#
+/**
+ * @file
+ * Painel do moderador: candidaturas de uma vaga.
+ *
+ * Variables:
+ * - rows: candidatura_nid, candidato_nome, candidato_email, candidato_url,
+ *     data, status_key, status_label.
+ * - empty: Mensagem quando não há candidaturas.
+ * - status_options: {chave: label}.
+ * - update_url: Endpoint POST de status.
+ * - filters: candidato, status, lista_q, lista_page.
+ * - form_url, clear_url, back_url, vaga_meta.
+ */
+#}
+<div class="moderador-candidaturas">
+  <p class="candidaturas-voltar">
+    <a href="{{ back_url }}">{{ 'Voltar para as vagas'|t }}</a>
+  </p>
+  {% if vaga_meta %}
+    <p class="candidaturas-meta">{{ vaga_meta }}</p>
+  {% endif %}
+
+  <form class="candidaturas-filtros" method="get" action="{{ form_url }}">
+    {% if filters.lista_q %}
+      <input type="hidden" name="lista_q" value="{{ filters.lista_q }}">
+    {% endif %}
+    {% if filters.lista_page %}
+      <input type="hidden" name="lista_page" value="{{ filters.lista_page }}">
+    {% endif %}
+    <div class="candidaturas-filtros__item candidaturas-filtros__item--busca">
+      <label for="candidaturas-candidato">{{ 'Candidato'|t }}</label>
+      <input type="text" id="candidaturas-candidato" name="candidato" value="{{ filters.candidato }}" placeholder="{{ 'Nome ou e-mail'|t }}">
+    </div>
+    <div class="candidaturas-filtros__item candidaturas-filtros__item--status">
+      <label for="candidaturas-status">{{ 'Status'|t }}</label>
+      <select id="candidaturas-status" name="status">
+        <option value="">{{ 'Todos'|t }}</option>
+        {% for key, label in status_options %}
+          <option value="{{ key }}"{% if key == filters.status %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="candidaturas-filtros__actions">
+      <button type="submit" class="btn btn-primary">{{ 'Filtrar'|t }}</button>
+      {% if filters.candidato or filters.status %}
+        <a href="{{ clear_url }}" class="btn btn-outline-secondary">{{ 'Limpar'|t }}</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if rows is not empty %}
+    <div class="card">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="candidaturas-table" data-update-url="{{ update_url }}">
+            <thead>
+              <tr>
+                <th>{{ 'Candidato'|t }}</th>
+                <th>{{ 'Data'|t }}</th>
+                <th>{{ 'Status'|t }}</th>
+                <th class="candidaturas-table__acao">{{ 'Ação'|t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+                <tr data-nid="{{ row.candidatura_nid }}">
+                  <td class="candidaturas-table__candidato">
+                    {% if row.candidato_url %}
+                      <a class="candidaturas-table__titulo" href="{{ row.candidato_url }}" target="_blank" rel="noopener">{{ row.candidato_nome }}</a>
+                    {% else %}
+                      <span class="candidaturas-table__titulo">{{ row.candidato_nome }}</span>
+                    {% endif %}
+                    {% if row.candidato_email %}
+                      <span class="candidaturas-table__email">{{ row.candidato_email }}</span>
+                    {% endif %}
+                  </td>
+                  <td class="candidaturas-table__data">{{ row.data }}</td>
+                  <td>
+                    <span class="badge candidatura-status-badge candidatura-status--{{ row.status_key }}">
+                      {{ row.status_label }}
+                    </span>
+                  </td>
+                  <td class="candidaturas-table__acao">
+                    <div class="candidaturas-acao">
+                      <select class="form-select form-select-sm js-status-select">
+                        {% for key, label in status_options %}
+                          <option value="{{ key }}"{% if key == row.status_key %} selected{% endif %}>
+                            {{ label }}
+                          </option>
+                        {% endfor %}
+                      </select>
+                      <button type="button"
+                              class="btn btn-sm btn-primary js-salvar-status"
+                              data-nid="{{ row.candidatura_nid }}">
+                        {{ 'Salvar'|t }}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="card">
+      <div class="card-body text-center py-5">
+        <i class="fa-regular fa-inbox fa-3x text-muted mb-3 d-block"></i>
+        <p class="text-muted mb-0">{{ empty }}</p>
+      </div>
+    </div>
+  {% endif %}
+</div>

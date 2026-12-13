@@ -703,10 +703,23 @@ function custom_panel_theme(): array
         ],
         'custom_panel_moderador_candidaturas' => [
             'variables' => [
+                'rows'     => [],
+                'empty'    => NULL,
+                'filters'  => [],
+                'form_url' => NULL,
+            ],
+        ],
+        'custom_panel_moderador_candidaturas_vaga' => [
+            'variables' => [
                 'rows'           => [],
                 'empty'          => NULL,
                 'status_options' => [],
                 'update_url'     => NULL,
+                'filters'        => [],
+                'form_url'       => NULL,
+                'clear_url'      => NULL,
+                'back_url'       => NULL,
+                'vaga_meta'      => NULL,
             ],
         ],
         'custom_panel_empresa_candidaturas' => [
@@ -740,6 +753,7 @@ function custom_panel_preprocess_pager(array &$variables): void
         'custom_panel.vagas_salvas_listagem',
         'custom_panel.vagas_aplicadas_listagem',
         'custom_panel.moderador_candidaturas_listagem',
+        'custom_panel.moderador_candidaturas_vaga',
         'custom_panel.empresa_candidaturas_listagem',
     ])) {
         unset($variables['items']['first']);

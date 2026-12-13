@@ -151,9 +151,20 @@ body.path-painel {
   text-align: center;
 }
 
+.moderador-candidaturas + nav {
+  margin-top: 1rem;
+  padding: 0 5% 2rem 0;
+  text-align: center;
+}
+
 .vagas-salvas + nav.pager .pager__items,
 .vagas-aplicadas + nav.pager .pager__items {
   justify-content: center;
+}
+
+.moderador-candidaturas + nav .pagination {
+  justify-content: center;
+  margin-bottom: 0;
 }
 
 /* ── Filtro exposto da listagem de pessoas/empresas ─────────────────────── */
@@ -540,4 +551,221 @@ body.path-painel {
   padding: 0.4rem 0.85rem;
   font-size: 0.875rem;
   line-height: 1.3;
+}
+
+/* ── Candidaturas do moderador, agrupadas por vaga (081) ────────────────── */
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
+  align-items: flex-end;
+  margin-bottom: 1.25rem;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__item {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__item--busca {
+  flex: 1 1 220px;
+  min-width: 200px;
+  max-width: 320px;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__item--status {
+  flex: 0 1 220px;
+  min-width: 180px;
+  max-width: 280px;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros label {
+  margin-bottom: 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #243447;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros input[type="text"],
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros select {
+  width: 100%;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #d4dce6;
+  border-radius: 12px;
+  box-sizing: border-box;
+  background-color: #fff;
+  color: #243447;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__actions .btn {
+  width: auto;
+  min-width: 7rem;
+  min-height: 48px;
+  padding: 0.7rem 1.4rem;
+  border-radius: 12px;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-voltar {
+  margin: 0 0 0.35rem;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-voltar a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-meta {
+  margin: 0 0 1rem;
+  color: #4a5a6a;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .card {
+  border: 1px solid #e2e6ed;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07);
+  background-color: #fff;
+  overflow: hidden;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table {
+  width: 100%;
+  margin-bottom: 0;
+  font-size: 0.9375rem;
+  color: #243447;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table thead th {
+  padding: 0.75rem 1rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #4a5a6a;
+  vertical-align: middle;
+  border-bottom: 2px solid #e2e6ed;
+  background-color: #f7f9fc;
+  white-space: nowrap;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table tbody td {
+  padding: 0.85rem 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  vertical-align: middle;
+  border-bottom: 1px solid #eef2f6;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table tbody tr:nth-child(even) {
+  background-color: #fafbfc;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table tbody tr:hover {
+  background-color: #f0f5fb;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table__titulo {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table__email,
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-total__detalhe {
+  display: block;
+  margin-top: 0.15rem;
+  color: #4a5a6a;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-total {
+  font-weight: 700;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table__data {
+  white-space: nowrap;
+  color: #4a5a6a;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table__acao {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-acao {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table .js-status-select {
+  width: auto;
+  max-width: 14rem;
+  min-width: 10rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.875rem;
+  border-radius: 8px;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidatura-status-badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  background-color: #eef2f6;
+  color: #243447;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidatura-status--em_triagem {
+  background-color: #e8eef8;
+  color: #1e4b8a;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidatura-status--aprovado {
+  background-color: #e5f6ee;
+  color: #0f6b3c;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidatura-status--reprovado {
+  background-color: #fdecec;
+  color: #9b2c2c;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidatura-status--lista_espera {
+  background-color: #fff6e5;
+  color: #8a5a00;
+}
+
+#page-wrapper.is-painel-page .moderador-candidaturas .candidatura-status--entrevista_agendada {
+  background-color: #f3eefe;
+  color: #5b3d8f;
+}
+
+@media (max-width: 767.98px) {
+  #page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__item,
+  #page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__item--busca,
+  #page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__item--status,
+  #page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__actions,
+  #page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__actions .btn {
+    width: 100%;
+    max-width: none;
+  }
 }

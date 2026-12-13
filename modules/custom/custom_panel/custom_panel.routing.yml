@@ -65,6 +65,15 @@ custom_panel.moderador_candidaturas_listagem:
   requirements:
     _role: 'moderador+administrator'
 
+custom_panel.moderador_candidaturas_vaga:
+  path: '/painel/moderador/candidaturas/vaga/{vaga}'
+  defaults:
+    _title_callback: '\Drupal\custom_panel\Controller\ModeradorCandidaturasController::tituloVaga'
+    _controller: '\Drupal\custom_panel\Controller\ModeradorCandidaturasController::candidaturasDaVaga'
+  requirements:
+    _role: 'moderador+administrator'
+    vaga: \d+
+
 custom_panel.moderador_candidaturas_status:
   path: '/painel/moderador/candidaturas/status'
   defaults:

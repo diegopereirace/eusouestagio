@@ -124,6 +124,17 @@ function _custom_configs_strip_captcha_elements(array &$element): void {
 }
 
 /**
+ * Caminho web da imagem de compartilhamento (Open Graph / JSON-LD).
+ *
+ * Logo horizontal atual (veleiro). O arquivo antigo
+ * themes/custom/default/assets/images/logo-rodape.png é o ícone que o
+ * WhatsApp ainda exibia e não é mais a marca.
+ */
+function custom_configs_og_share_image_relative_path(): string {
+  return 'themes/custom/default/assets/images/og-share.png';
+}
+
+/**
  * Implements hook_page_attachments().
  *
  * Feature 076: JSON-LD Organization/WebSite na home (sem schema_metatag).
@@ -136,7 +147,7 @@ function custom_configs_page_attachments(array &$attachments): void {
   $request = \Drupal::request();
   $base_url = $request->getSchemeAndHttpHost() . $request->getBasePath();
   $base_url = rtrim($base_url, '/');
-  $logo_url = $base_url . '/' . \Drupal::service('extension.list.theme')->getPath('default') . '/assets/images/logo-rodape.png';
+  $logo_url = $base_url . '/' . custom_configs_og_share_image_relative_path();
 
   /** @var \Drupal\custom_configs\WhatsappNumber $whatsapp */
   $whatsapp = \Drupal::service('custom_configs.whatsapp_number');

@@ -15,6 +15,9 @@ tags:
   og_description: 'Encontre vagas de estágio em Fortaleza e no Ceará. A Eu Sou Estágio conecta estudantes e empresas com seleção, gestão e acompanhamento.'
   og_type: website
   og_url: '[site:url]'
-  og_image: '[site:url]themes/custom/default/assets/images/logo-rodape.png'
+  og_image: '[site:url]themes/custom/default/assets/images/og-share.png'
+  og_image_alt: 'Eu Sou Estágio'
+  og_image_width: '1200'
+  og_image_height: '630'
   og_site_name: '[site:name]'
   og_locale: pt_BR

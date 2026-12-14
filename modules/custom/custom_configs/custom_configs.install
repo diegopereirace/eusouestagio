@@ -20472,8 +20472,8 @@ function _custom_configs_ensure_seo_metatags(): string {
   $front_description = 'Encontre vagas de estágio em Fortaleza e no Ceará. A Eu Sou Estágio conecta estudantes e empresas com seleção, gestão e acompanhamento.';
   $vagas_title = 'Vagas de estágio em Fortaleza e Ceará | Eu Sou Estágio';
   $vagas_description = 'Veja vagas de estágio abertas em Fortaleza e no Ceará. Filtre por curso e cidade e candidate-se pela Eu Sou Estágio.';
-  // PNG versionado no tema (OG não deve usar SVG).
-  $og_image = '[site:url]themes/custom/default/assets/images/logo-rodape.png';
+  // PNG versionado no tema (OG não deve usar SVG). Logo atual do veleiro.
+  $og_image = '[site:url]' . custom_configs_og_share_image_relative_path();
 
   if (!\Drupal::moduleHandler()->moduleExists('metatag')) {
     return (string) t('076 SEO: módulo metatag ausente; nada aplicado.');
@@ -20752,6 +20752,117 @@ function custom_configs_update_11118(): string {
   }
 
   return implode(' ', array_filter($messages));
+}
+
+/**
+ * Troca a imagem de compartilhamento (WhatsApp/OG) pela logo atual.
+ *
+ * O og:image apontava para o ícone antigo (chapéu) em
+ * themes/custom/default/assets/images/logo-rodape.png. A marca em uso é o
+ * veleiro em og-share.png. Só substitui esse caminho; imagem editorial
+ * diferente permanece. Idempotente.
+ * Deploy destino: scripts/deploy-prod.sh (updb). Com config_ignore=* o cim
+ * não aplica; o updb sim.
+ */
+function custom_configs_update_11119(): string {
+  return _custom_configs_ensure_og_share_image();
+}
+
+/**
+ * Aponta og:image (front, global e View vagas) para a logo atual.
+ */
+function _custom_configs_ensure_og_share_image(): string {
+  $old = 'themes/custom/default/assets/images/logo-rodape.png';
+  $desired = '[site:url]' . custom_configs_og_share_image_relative_path();
+  $desired_extra = [
+    'og_image' => $desired,
+    'og_image_alt' => 'Eu Sou Estágio',
+    'og_image_width' => '1200',
+    'og_image_height' => '630',
+  ];
+  $messages = [];
+
+  if (!\Drupal::moduleHandler()->moduleExists('metatag')) {
+    return (string) t('Imagem de compartilhamento: módulo metatag ausente; nada aplicado.');
+  }
+
+  foreach (['front', 'global'] as $id) {
+    /** @var \Drupal\metatag\Entity\MetatagDefaults|null $entity */
+    $entity = \Drupal\metatag\Entity\MetatagDefaults::load($id);
+    if (!$entity) {
+      $messages[] = 'metatag.' . $id . ' ausente';
+      continue;
+    }
+    $tags = $entity->get('tags') ?? [];
+    $updated = _custom_configs_patch_og_share_tags($tags, $old, $desired_extra);
+    if ($updated === NULL) {
+      $messages[] = 'metatag.' . $id . ' preservada';
+      continue;
+    }
+    if ($updated === $tags) {
+      continue;
+    }
+    $entity->set('tags', $updated);
+    $entity->save();
+    $messages[] = 'metatag.' . $id;
+  }
+
+  /** @var \Drupal\views\Entity\View|null $view */
+  $view = \Drupal\views\Entity\View::load('vagas');
+  if ($view && \Drupal::moduleHandler()->moduleExists('metatag_views')) {
+    $displays = $view->get('display');
+    $changed = FALSE;
+    foreach ($displays as $display_id => $display) {
+      $metatags = $display['display_options']['display_extenders']['metatag_display_extender']['metatags'] ?? NULL;
+      if (!is_array($metatags)) {
+        continue;
+      }
+      $updated = _custom_configs_patch_og_share_tags($metatags, $old, $desired_extra);
+      if ($updated === NULL || $updated === $metatags) {
+        continue;
+      }
+      $displays[$display_id]['display_options']['display_extenders']['metatag_display_extender']['metatags'] = $updated;
+      $changed = TRUE;
+      $messages[] = 'views.vagas.' . $display_id;
+    }
+    if ($changed) {
+      $view->set('display', $displays);
+      $view->save();
+    }
+  }
+
+  if ($messages === []) {
+    return (string) t('Imagem de compartilhamento já usa a logo atual.');
+  }
+
+  return (string) t('Imagem de compartilhamento atualizada: @items', [
+    '@items' => implode('; ', $messages),
+  ]);
+}
+
+/**
+ * Substitui og:image antigo pela logo atual.
+ *
+ * @param array<string, mixed> $tags
+ * @param string $old_path
+ * @param array<string, string> $desired
+ *
+ * @return array<string, mixed>|null
+ *   Tags atualizadas, as mesmas tags se já estavam certas, ou NULL para
+ *   preservar uma imagem que não é a logo antiga.
+ */
+function _custom_configs_patch_og_share_tags(array $tags, string $old_path, array $desired): ?array {
+  $current = (string) ($tags['og_image'] ?? '');
+  $is_old = $current !== '' && str_contains($current, $old_path);
+  $is_new = $current === $desired['og_image'];
+  if (!$is_old && !$is_new) {
+    return NULL;
+  }
+  $updated = $tags;
+  foreach ($desired as $key => $value) {
+    $updated[$key] = $value;
+  }
+  return $updated;
 }
 
 /**

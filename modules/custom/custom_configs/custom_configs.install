@@ -20468,7 +20468,7 @@ function custom_configs_update_11112(): string {
 function _custom_configs_ensure_seo_metatags(): string {
   $messages = [];
 
-  $front_title = 'Vagas de estágio em Fortaleza, CE | Eu Sou Estágio';
+  $front_title = 'Eu Sou Estágio - Pessoas certas, no lugar certo. Vagas de estágio.';
   $front_description = 'Encontre vagas de estágio em Fortaleza e no Ceará. A Eu Sou Estágio conecta estudantes e empresas com seleção, gestão e acompanhamento.';
   $vagas_title = 'Vagas de estágio em Fortaleza e Ceará | Eu Sou Estágio';
   $vagas_description = 'Veja vagas de estágio abertas em Fortaleza e no Ceará. Filtre por curso e cidade e candidate-se pela Eu Sou Estágio.';
@@ -20766,6 +20766,43 @@ function custom_configs_update_11118(): string {
  */
 function custom_configs_update_11119(): string {
   return _custom_configs_ensure_og_share_image();
+}
+
+/**
+ * Título da home no compartilhamento (aba e WhatsApp/OG).
+ *
+ * Substitui "Vagas de estágio em Fortaleza, CE | Eu Sou Estágio" pelo
+ * slogan da marca. Só title e og_title da front; descrição permanece.
+ * Idempotente. Deploy destino: scripts/deploy-prod.sh (updb).
+ */
+function custom_configs_update_11120(): string {
+  $title = 'Eu Sou Estágio - Pessoas certas, no lugar certo. Vagas de estágio.';
+
+  if (!\Drupal::moduleHandler()->moduleExists('metatag')) {
+    return (string) t('Título da home: módulo metatag ausente; nada aplicado.');
+  }
+
+  /** @var \Drupal\metatag\Entity\MetatagDefaults|null $front */
+  $front = \Drupal\metatag\Entity\MetatagDefaults::load('front');
+  if (!$front) {
+    return (string) t('Título da home: metatag front ausente.');
+  }
+
+  $tags = $front->get('tags') ?? [];
+  $changed = FALSE;
+  foreach (['title', 'og_title'] as $key) {
+    if (($tags[$key] ?? NULL) !== $title) {
+      $tags[$key] = $title;
+      $changed = TRUE;
+    }
+  }
+  if (!$changed) {
+    return (string) t('Título da home já é o slogan da marca.');
+  }
+
+  $front->set('tags', $tags);
+  $front->save();
+  return (string) t('Título da home atualizado para o slogan da marca.');
 }
 
 /**

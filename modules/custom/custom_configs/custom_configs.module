@@ -599,7 +599,7 @@ function _custom_configs_migrate_whatsapp_number_from_legacy(): string {
 }
 
 /**
- * Garante a logo colorida dos e-mails em public:// (CID do Mime Mail).
+ * Garante a logo colorida dos e-mails em public://.
  *
  * Não reescreve o arquivo se ele já existe.
  */

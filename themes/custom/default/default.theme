@@ -1681,7 +1681,9 @@ function default_preprocess_mimemail_message(array &$variables): void {
     $uri = _custom_configs_ensure_email_logo();
     $real = \Drupal::service('file_system')->realpath($uri);
     if (is_string($real) && is_readable($real)) {
-      $variables['logo_src'] = $uri;
+      // URL pública. O Mime Mail troca public:// por cid:, e o envio SMTP
+      // não anexa essa parte: o Gmail fica com a imagem quebrada.
+      $variables['logo_src'] = \Drupal::service('file_url_generator')->generateAbsoluteString($uri);
     }
   }
 }

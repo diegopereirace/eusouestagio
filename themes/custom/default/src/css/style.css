@@ -32,8 +32,15 @@ body:has(.app-feedback-modal) > .modal-backdrop {
 	z-index: 10500 !important;
 }
 
+body:has(.app-feedback-modal.show) > .modal-backdrop {
+	--bs-backdrop-bg: #071525;
+	--bs-backdrop-opacity: 0.78;
+	background-color: #071525 !important;
+	opacity: 0.78 !important;
+}
+
 .app-feedback-modal .modal-dialog {
-	max-width: 520px;
+	max-width: 400px;
 	pointer-events: auto;
 	position: relative;
 	z-index: 1;
@@ -41,11 +48,11 @@ body:has(.app-feedback-modal) > .modal-backdrop {
 
 .app-feedback-modal__content {
 	border: 0;
-	border-radius: 20px;
+	border-radius: 16px;
 	overflow: hidden;
 	box-shadow: 0 28px 70px rgba(8, 29, 52, 0.22);
 	background: linear-gradient(180deg, #ffffff 0%, #f8fbfe 100%);
-	border-top: 5px solid var(--feedback-status);
+	border-top: 4px solid var(--feedback-status);
 }
 
 .app-feedback-modal__content--warning {
@@ -59,14 +66,14 @@ body:has(.app-feedback-modal) > .modal-backdrop {
 .app-feedback-modal__header {
 	display: block;
 	position: relative;
-	padding: 1.1rem 1.4rem 0.4rem;
+	padding: 0.85rem 1.1rem 0.15rem;
 	border-bottom: 0;
 }
 
 .app-feedback-modal__header .btn-close {
 	position: absolute;
-	top: 1rem;
-	right: 1rem;
+	top: 0.7rem;
+	right: 0.75rem;
 }
 
 .app-feedback-modal__eyebrow {
@@ -82,7 +89,7 @@ body:has(.app-feedback-modal) > .modal-backdrop {
 .app-feedback-modal__title {
 	margin: 0;
 	padding-right: 2.5rem;
-	font-size: 1.45rem;
+	font-size: 1.15rem;
 	font-weight: 700;
 	line-height: 1.2;
 	color: var(--feedback-status);
@@ -97,9 +104,9 @@ body:has(.app-feedback-modal) > .modal-backdrop {
 }
 
 .app-feedback-modal__body {
-	padding: 0.55rem 1.4rem 1.2rem;
-	font-size: 1rem;
-	line-height: 1.65;
+	padding: 0.35rem 1.1rem 0.85rem;
+	font-size: 0.95rem;
+	line-height: 1.5;
 	color: var(--feedback-ink);
 }
 
@@ -109,9 +116,9 @@ body:has(.app-feedback-modal) > .modal-backdrop {
 
 .app-feedback-modal__message-text {
 	margin: 0;
-	font-size: 1rem;
+	font-size: 0.95rem;
 	font-weight: 500;
-	line-height: 1.65;
+	line-height: 1.5;
 	color: inherit;
 }
 
@@ -123,13 +130,13 @@ body:has(.app-feedback-modal) > .modal-backdrop {
 }
 
 .app-feedback-modal__footer {
-	padding: 0 1.4rem 1.4rem;
+	padding: 0 1.1rem 1rem;
 	border-top: 0;
 }
 
 .app-feedback-modal__button {
-	min-width: 140px;
-	padding: 0.7rem 1.4rem;
+	min-width: 120px;
+	padding: 0.5rem 1.15rem;
 	border-radius: 999px;
 	font-weight: 600;
 	box-shadow: none;

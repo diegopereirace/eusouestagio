@@ -21,22 +21,35 @@
 /*
  * Modal de status acima de toolbar (1250), WhatsApp (1050) e LGPD (2000).
  * z-index também é reforçado via JS em status-messages.html.twig.
+ *
+ * O véu fica no próprio .modal (camada do diálogo). O backdrop do Bootstrap
+ * fica atrás do conteúdo em algumas páginas e a sombra some no laranja.
  */
 .app-feedback-modal {
 	--bs-modal-zindex: 10505;
 	z-index: 10505 !important;
 }
 
-body:has(.app-feedback-modal) > .modal-backdrop {
-	--bs-backdrop-zindex: 10500;
-	z-index: 10500 !important;
+.app-feedback-modal.show {
+	background-color: rgba(2, 8, 20, 0.86);
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
 }
 
-body:has(.app-feedback-modal.show) > .modal-backdrop {
-	--bs-backdrop-bg: #071525;
-	--bs-backdrop-opacity: 0.78;
-	background-color: #071525 !important;
-	opacity: 0.78 !important;
+@media (prefers-reduced-motion: reduce) {
+	.app-feedback-modal.show {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
+
+body:has(.app-feedback-modal) .modal-backdrop {
+	--bs-backdrop-zindex: 10500;
+	--bs-backdrop-bg: transparent;
+	--bs-backdrop-opacity: 0;
+	z-index: 10500 !important;
+	background-color: transparent !important;
+	opacity: 0 !important;
 }
 
 .app-feedback-modal .modal-dialog {
@@ -50,7 +63,10 @@ body:has(.app-feedback-modal.show) > .modal-backdrop {
 	border: 0;
 	border-radius: 16px;
 	overflow: hidden;
-	box-shadow: 0 28px 70px rgba(8, 29, 52, 0.22);
+	box-shadow:
+		0 0 0 1px rgba(255, 255, 255, 0.72),
+		0 12px 28px rgba(0, 0, 0, 0.34),
+		0 32px 72px rgba(0, 0, 0, 0.48);
 	background: linear-gradient(180deg, #ffffff 0%, #f8fbfe 100%);
 	border-top: 4px solid var(--feedback-status);
 }

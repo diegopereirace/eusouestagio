@@ -137,4 +137,10 @@ chmod 1777 "$RUNTIME/opcache" "$RUNTIME/php"
 
 install_composer_wrapper
 
+# Bind do Windows + drush como root deixam seed 775 root:root; Apache local
+# precisa gravar em sites/default/files (upload de depoimento, logo, banner…).
+if [ -f /var/www/html/scripts/ops/fix-public-files-writable.sh ]; then
+  bash /var/www/html/scripts/ops/fix-public-files-writable.sh || log "aviso: nao foi possivel ajustar sites/default/files"
+fi
+
 exec docker-php-entrypoint "$@"

@@ -299,6 +299,7 @@ restore_expected_deploy_drift() {
 cleanup_after_pipeline() {
   scrub_deploy_noise
   fix_web_readable_vendor
+  fix_public_files_writable || true
 }
 
 preflight() {
@@ -506,6 +507,20 @@ fix_web_readable_vendor() {
   log "OK vendor/ legível pelo web server"
 }
 
+# Seed/updb como root deixa pastas 775 root:root; Apache precisa gravar o mês do field.
+fix_public_files_writable() {
+  local fixer="${DRUPAL_ROOT}/scripts/ops/fix-public-files-writable.sh"
+  [[ -f "$fixer" ]] || die "scripts/ops/fix-public-files-writable.sh ausente"
+  bash "$fixer"
+  log "OK sites/default/files gravável pelo web server"
+}
+
+check_public_files_writable() {
+  local fixer="${DRUPAL_ROOT}/scripts/ops/fix-public-files-writable.sh"
+  [[ -f "$fixer" ]] || die "scripts/ops/fix-public-files-writable.sh ausente"
+  bash "$fixer" --check
+}
+
 # Smoke HTTP após Composer (antes de cim/updb): falha cedo se o front já quebrou.
 smoke_http_after_composer() {
   log "=== Smoke HTTP pós-composer ==="
@@ -557,6 +572,8 @@ do_drupal_pipeline() {
   log "=== cache rebuild ==="
   drush cache:rebuild
   fix_web_readable_vendor
+  log "=== arquivos públicos graváveis pelo Apache ==="
+  fix_public_files_writable
   log "OK pipeline Drupal"
 }
 
@@ -607,7 +624,8 @@ Plano da esteira (não executado no dry-run):
   8. drush updatedb -y (2ª)
   9. drush config:import -y (2ª)
  10. drush cache:rebuild + reafirma permissões vendor/
- 11. Verificar HTTP 200 em / e /sobre-nos (SITE_BASE_URL=$SITE_BASE_URL)
+ 11. chown/chmod sites/default/files para o usuário web (upload editorial)
+ 12. Verificar HTTP 200 em / e /sobre-nos (SITE_BASE_URL=$SITE_BASE_URL)
 
   Estrutura nova em prod = hook_update_N (não depender do cim).
   Restore de banco SOMENTE com: ./scripts/deploy-prod.sh --rollback (destrutivo)
@@ -652,6 +670,7 @@ do_rollback() {
     log "cache rebuild"
     drush cache:rebuild
     fix_web_readable_vendor
+    fix_public_files_writable
     do_verify
     log "Rollback concluído"
   )
@@ -695,6 +714,7 @@ do_deploy() {
   set -e
   # Sempre tenta deixar o front legível, mesmo em falha (mitiga 500 residual).
   fix_web_readable_vendor || true
+  fix_public_files_writable || true
   if [[ $rc -ne 0 ]]; then
     scrub_deploy_noise || true
     print_rollback_hint
@@ -849,6 +869,9 @@ main() {
     dry-run)
       preflight "dry-run"
       print_plan
+      if ! check_public_files_writable; then
+        log "AVISO: sites/default/files ainda sem escrita web — o deploy corrige isso"
+      fi
       log "Dry-run OK (nada alterado)"
       ;;
     rollback)

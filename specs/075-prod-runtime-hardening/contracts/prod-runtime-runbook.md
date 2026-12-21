@@ -105,6 +105,7 @@ php vendor/bin/drush.php config:get system.logging error_level
 php vendor/bin/drush.php config:get system.performance cache.page.max_age
 php vendor/bin/drush.php config:get system.performance css.preprocess
 php vendor/bin/drush.php pm:list --status=enabled | grep -E 'devel|page_cache|dynamic_page_cache|big_pipe' || true
+bash scripts/ops/fix-public-files-writable.sh --check
 curl -sI https://eusouestagio.com.br/ | grep -iE 'x-drupal-cache|cache-control|x-generator|x-powered-by'
 curl -sI https://eusouestagio.com.br/ | grep -iE 'x-drupal-cache|cache-control'
 ```
@@ -120,6 +121,7 @@ curl -sI https://eusouestagio.com.br/ | grep -iE 'x-drupal-cache|cache-control'
 | 2ª request `/` | `X-Drupal-Cache: HIT` (após warm) |
 | `X-Powered-By` | ausente |
 | UI formulário com erro | sem `Warning:` / path `modules/` |
+| `sites/default/files` | usuário web grava em todos os diretórios (`fix-public-files-writable.sh --check`) |
 
 ### UI (SC-001)
 

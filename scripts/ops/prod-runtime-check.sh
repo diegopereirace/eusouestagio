@@ -119,6 +119,18 @@ else
   bad "curl não disponível; pulei checks HTTP"
 fi
 
+# --- arquivos públicos graváveis pelo Apache ---
+FIXER="$ROOT/scripts/ops/fix-public-files-writable.sh"
+if [[ -f "$FIXER" ]]; then
+  if bash "$FIXER" --check >/dev/null 2>&1; then
+    ok "sites/default/files gravável pelo usuário web"
+  else
+    bad "sites/default/files com diretório sem escrita web (rode scripts/ops/fix-public-files-writable.sh)"
+  fi
+else
+  bad "scripts/ops/fix-public-files-writable.sh ausente"
+fi
+
 echo
 echo "Resultado: $PASS ok, $FAIL fail"
 if [[ "$FAIL" -gt 0 ]]; then

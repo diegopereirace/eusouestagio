@@ -2607,6 +2607,7 @@ function _custom_configs_seed_file_from_module_asset(
   $fs = \Drupal::service('file_system');
   $directory = dirname($destination_uri);
   $fs->prepareDirectory($directory, \Drupal\Core\File\FileSystemInterface::CREATE_DIRECTORY | \Drupal\Core\File\FileSystemInterface::MODIFY_PERMISSIONS);
+  _custom_configs_assign_public_uri_to_web_user($directory);
 
   $existing = \Drupal::entityTypeManager()->getStorage('file')->loadByProperties([
     'uri' => $destination_uri,
@@ -2638,6 +2639,7 @@ function _custom_configs_seed_file_from_module_asset(
     if (empty($usage['custom_configs'][$usage_type][$usage_id])) {
       \Drupal::service('file.usage')->add($file, 'custom_configs', $usage_type, $usage_id);
     }
+    _custom_configs_assign_public_uri_to_web_user($destination_uri);
     return $file;
   }
 
@@ -2669,7 +2671,157 @@ function _custom_configs_seed_file_from_module_asset(
   if (empty($usage['custom_configs'][$usage_type][$usage_id])) {
     \Drupal::service('file.usage')->add($file, 'custom_configs', $usage_type, $usage_id);
   }
+  _custom_configs_assign_public_uri_to_web_user($destination_uri);
   return $file;
+}
+
+/**
+ * UID/GID do processo web (Apache), se o usuário existir neste host.
+ *
+ * @return array{name: string, uid: int, gid: int}|null
+ *   Dados posix do usuário web, ou NULL fora de Unix / usuário ausente.
+ */
+function _custom_configs_web_user_ids(): ?array {
+  if (!function_exists('posix_getpwnam')) {
+    return NULL;
+  }
+  foreach (['www-data', 'apache', 'nginx', 'httpd'] as $name) {
+    $pw = posix_getpwnam($name);
+    if (is_array($pw) && isset($pw['uid'], $pw['gid'])) {
+      return [
+        'name' => $name,
+        'uid' => (int) $pw['uid'],
+        'gid' => (int) $pw['gid'],
+      ];
+    }
+  }
+  return NULL;
+}
+
+/**
+ * Entrega um URI public:// ao usuário web quando o processo atual é root.
+ *
+ * Seed/updb como root cria pasta 775 root:root; o Apache então não consegue
+ * criar o subdiretório mensal do field. Idempotente e no-op se não for root.
+ */
+function _custom_configs_assign_public_uri_to_web_user(string $uri): void {
+  if (!function_exists('posix_geteuid') || posix_geteuid() !== 0) {
+    return;
+  }
+  $ids = _custom_configs_web_user_ids();
+  if (!$ids) {
+    return;
+  }
+  $fs = \Drupal::service('file_system');
+  $realpath = $fs->realpath($uri);
+  $public_root = $fs->realpath('public://');
+  if (!is_string($realpath) || $realpath === '' || (!is_dir($realpath) && !is_file($realpath))) {
+    return;
+  }
+  if (!is_string($public_root) || $public_root === '') {
+    return;
+  }
+
+  $current = $realpath;
+  while (is_string($current) && $current !== '') {
+    if ($current !== $public_root && !str_starts_with($current, $public_root . DIRECTORY_SEPARATOR)) {
+      break;
+    }
+    @chown($current, $ids['uid']);
+    @chgrp($current, $ids['gid']);
+    @chmod($current, is_dir($current) ? 0775 : 0664);
+    if ($current === $public_root) {
+      break;
+    }
+    $parent = dirname($current);
+    if ($parent === $current) {
+      break;
+    }
+    $current = $parent;
+  }
+}
+
+/**
+ * Garante escrita do Apache em toda a árvore public://.
+ *
+ * Percorre sites/default/files, aplica dono www-data e modos 775/664.
+ * Não altera bytes nem URIs. Reexecução = no-op seguro se já estiver correto.
+ */
+function _custom_configs_ensure_public_files_writable(): string {
+  $root = \Drupal::service('file_system')->realpath('public://');
+  if (!is_string($root) || $root === '' || !is_dir($root)) {
+    return (string) t('Arquivos públicos: diretório public:// ausente.');
+  }
+
+  $ids = _custom_configs_web_user_ids();
+  $is_root = function_exists('posix_geteuid') && posix_geteuid() === 0;
+  $changed = 0;
+
+  $apply = static function (string $path) use ($ids, $is_root, &$changed): void {
+    if ($is_root && $ids) {
+      @chown($path, $ids['uid']);
+      @chgrp($path, $ids['gid']);
+    }
+    $mode = is_dir($path) ? 0775 : 0664;
+    if (@chmod($path, $mode)) {
+      $changed++;
+    }
+  };
+
+  $apply($root);
+  $iterator = new \RecursiveIteratorIterator(
+    new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS),
+    \RecursiveIteratorIterator::SELF_FIRST
+  );
+  foreach ($iterator as $item) {
+    if ($item->isLink()) {
+      continue;
+    }
+    $apply($item->getPathname());
+  }
+
+  $blocked = [];
+  if ($ids) {
+    $check = static function (string $path) use ($ids): bool {
+      $stat = @stat($path);
+      if (!is_array($stat)) {
+        return FALSE;
+      }
+      $mode = $stat['mode'];
+      if ((int) $stat['uid'] === $ids['uid'] && ($mode & 0200)) {
+        return TRUE;
+      }
+      if ((int) $stat['gid'] === $ids['gid'] && ($mode & 0020)) {
+        return TRUE;
+      }
+      return (bool) ($mode & 0002);
+    };
+    if (!$check($root)) {
+      $blocked[] = $root;
+    }
+    $dirs = new \RecursiveIteratorIterator(
+      new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS),
+      \RecursiveIteratorIterator::SELF_FIRST
+    );
+    foreach ($dirs as $item) {
+      if ($item->isDir() && !$item->isLink() && !$check($item->getPathname())) {
+        $blocked[] = $item->getPathname();
+      }
+    }
+  }
+
+  if ($blocked) {
+    return (string) t('Arquivos públicos: @n caminho(s) ajustado(s); ainda sem escrita web em @first.', [
+      '@n' => $changed,
+      '@first' => $blocked[0],
+    ]);
+  }
+
+  $owner = $ids['name'] ?? 'web';
+  return (string) t('Arquivos públicos graváveis por @user (@n caminho(s) revisado(s)).', [
+    '@user' => $owner,
+    '@n' => $changed,
+  ]);
 }
 
 /**
@@ -21174,4 +21326,15 @@ function _custom_configs_079_ensure_banner_form_display(): string {
     return (string) t('079: form display Banner com widget Focal Point.');
   }
   return (string) t('079: form display Banner ja usa Focal Point.');
+}
+
+/**
+ * Devolve sites/default/files ao usuário do Apache após seeds root:root.
+ *
+ * Sem isto o upload editorial falha ao criar o diretório mensal do field
+ * (ex.: public://depoimentos/2026-12). Idempotente. Não altera bytes.
+ * Deploy destino: scripts/deploy-prod.sh (updb) + scripts/ops/fix-public-files-writable.sh.
+ */
+function custom_configs_update_11121(): string {
+  return _custom_configs_ensure_public_files_writable();
 }

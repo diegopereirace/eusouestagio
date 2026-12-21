@@ -58,9 +58,10 @@ Permissões: diretório `0700`; dump, state e log `0600` (`umask 077` **só** ne
 10. `drush updatedb -y` (2ª)  
 11. `drush config:import -y` (2ª)  
 12. `drush cache:rebuild` + re-fix de permissões  
-13. Verificar **HTTP 200** (somente) em `/` e `/sobre-nos` — sem skip se URI ausente; redirects **não** contam como sucesso  
-14. Cleanup: scrub de ruído + `fix_web_readable_vendor` (**sem** `git checkout vendor/`)  
-15. Liberar lock  
+13. `scripts/ops/fix-public-files-writable.sh` — `sites/default/files` gravável pelo usuário web (upload editorial)  
+14. Verificar **HTTP 200** (somente) em `/` e `/sobre-nos` — sem skip se URI ausente; redirects **não** contam como sucesso  
+15. Cleanup: scrub de ruído + `fix_web_readable_vendor` + reafirma arquivos públicos (**sem** `git checkout vendor/`)  
+16. Liberar lock  
 
 Falha em qualquer passo após o estado gravado ⇒ imprimir instrução `./scripts/deploy-prod.sh --rollback` e exit ≠ 0.
 

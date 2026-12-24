@@ -34,12 +34,16 @@
 }
 
 .page-user-login .login-card > .login-card__messages {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
   order: 1;
   margin-bottom: 1rem;
+  width: 100%;
 }
 
-.page-user-login .login-card__messages .alert + .alert {
-  margin-top: 0.75rem;
+.page-user-login .login-card__messages .alert {
+  width: 100%;
 }
 
 .page-user-login .login-card > #block-default-content {

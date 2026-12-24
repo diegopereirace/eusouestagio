@@ -9,11 +9,11 @@
 {% if login_message_groups %}
   <div class="login-card__messages" data-drupal-messages>
     {% for group in login_message_groups %}
-      <div class="alert alert-{{ group.alert }} mb-0" role="{{ group.role }}">
-        {% for message in group.messages %}
-          <p class="mb-0{{ not loop.last ? ' mb-2' }}">{{ message }}</p>
-        {% endfor %}
-      </div>
+      {% for message in group.messages %}
+        <div class="alert alert-{{ group.alert }} mb-0" role="{{ group.role }}">
+          <p class="mb-0">{{ message }}</p>
+        </div>
+      {% endfor %}
     {% endfor %}
   </div>
 {% endif %}

@@ -18,3 +18,15 @@ services:
     arguments: ['@path_alias.manager']
     tags:
       - { name: event_subscriber }
+  custom_configs.dblog_route_subscriber:
+    class: Drupal\custom_configs\Routing\DblogRouteSubscriber
+    tags:
+      - { name: event_subscriber }
+  custom_configs.recaptcha_safe_validation:
+    class: Drupal\custom_configs\Recaptcha\RecaptchaSafeValidation
+    arguments:
+      - '@config.factory'
+      - '@request_stack'
+      - '@?recaptcha.drupal8post'
+      - '@logger.factory'
+      - '@string_translation'

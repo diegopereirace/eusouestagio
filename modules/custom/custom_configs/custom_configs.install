@@ -21338,3 +21338,71 @@ function _custom_configs_079_ensure_banner_form_display(): string {
 function custom_configs_update_11121(): string {
   return _custom_configs_ensure_public_files_writable();
 }
+
+/**
+ * Repara placeholders inválidos em watchdog para o dblog não cair.
+ *
+ * Idempotente: só reescreve variables quando algum valor não é renderizável
+ * (NULL, bool, array). Deploy destino: scripts/deploy-prod.sh (updb + cr).
+ */
+function custom_configs_update_11122(array &$sandbox): string {
+  return _custom_configs_repair_watchdog_placeholders($sandbox);
+}
+
+/**
+ * Percorre watchdog em lote e sanitiza variables.
+ */
+function _custom_configs_repair_watchdog_placeholders(array &$sandbox): string {
+  $database = \Drupal::database();
+  if (!$database->schema()->tableExists('watchdog')) {
+    $sandbox['#finished'] = 1;
+    return (string) t('082: tabela watchdog ausente.');
+  }
+
+  if (!isset($sandbox['last_wid'])) {
+    $sandbox['last_wid'] = 0;
+    $sandbox['fixed'] = 0;
+    $sandbox['scanned'] = 0;
+    $sandbox['max'] = (int) $database->query('SELECT MAX([wid]) FROM {watchdog}')->fetchField();
+  }
+
+  $limit = 400;
+  $rows = $database->select('watchdog', 'w')
+    ->fields('w', ['wid', 'variables'])
+    ->condition('wid', $sandbox['last_wid'], '>')
+    ->orderBy('wid', 'ASC')
+    ->range(0, $limit)
+    ->execute();
+
+  $batch_count = 0;
+  foreach ($rows as $row) {
+    $batch_count++;
+    $sandbox['last_wid'] = (int) $row->wid;
+    $sandbox['scanned']++;
+    $variables = @unserialize($row->variables);
+    if (!is_array($variables) || !\Drupal\custom_configs\Logger\WatchdogPlaceholderSanitizer::variablesNeedRepair($variables)) {
+      continue;
+    }
+    $database->update('watchdog')
+      ->fields([
+        'variables' => serialize(\Drupal\custom_configs\Logger\WatchdogPlaceholderSanitizer::sanitizeVariables($variables)),
+      ])
+      ->condition('wid', $row->wid)
+      ->execute();
+    $sandbox['fixed']++;
+  }
+
+  if ($batch_count < $limit || $sandbox['last_wid'] >= $sandbox['max']) {
+    $sandbox['#finished'] = 1;
+    return (string) t('082: watchdog reparado (@fixed de @scanned registros).', [
+      '@fixed' => $sandbox['fixed'],
+      '@scanned' => $sandbox['scanned'],
+    ]);
+  }
+
+  $sandbox['#finished'] = $sandbox['max'] > 0 ? ($sandbox['last_wid'] / $sandbox['max']) : 1;
+  return (string) t('082: reparando watchdog (@fixed reparos até wid @wid).', [
+    '@fixed' => $sandbox['fixed'],
+    '@wid' => $sandbox['last_wid'],
+  ]);
+}

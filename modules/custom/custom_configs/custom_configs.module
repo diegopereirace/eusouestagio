@@ -678,29 +678,3 @@ function custom_configs_mail_alter(array &$message): void {
     $message['subject'] = '[LOCAL] ' . $subject . ' (para: ' . $original . ')';
   }
 }
-
-/**
- * Implements hook_mail_alter().
- *
- * Docker local: redireciona e-mails de saída quando local_mail_reroute está definido.
- */
-function custom_configs_mail_alter(array &$message): void {
-  if (getenv('DRUPAL_DOCKER_LOCAL') !== '1') {
-    return;
-  }
-
-  $reroute = Settings::get('local_mail_reroute');
-  if (!is_string($reroute) || $reroute === '' || !filter_var($reroute, FILTER_VALIDATE_EMAIL)) {
-    return;
-  }
-
-  $original = $message['to'] ?? '';
-  if (is_array($original)) {
-    $original = implode(', ', $original);
-  }
-  $message['to'] = $reroute;
-  $subject = (string) ($message['subject'] ?? '');
-  if ($original !== '' && stripos($subject, '[LOCAL]') !== 0) {
-    $message['subject'] = '[LOCAL] ' . $subject . ' (para: ' . $original . ')';
-  }
-}

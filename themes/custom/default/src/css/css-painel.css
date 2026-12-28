@@ -618,11 +618,20 @@ body.path-painel {
   border-radius: 12px;
 }
 
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-voltar,
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-meta,
+#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros {
+  padding-left: 2.5rem;
+}
+
 #page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-voltar {
   margin: 0 0 0.35rem;
 }
 
 #page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-voltar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   font-weight: 600;
   text-decoration: none;
 }

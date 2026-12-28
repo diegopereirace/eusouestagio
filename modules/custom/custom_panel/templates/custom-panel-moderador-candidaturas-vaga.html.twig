@@ -15,7 +15,10 @@
 #}
 <div class="moderador-candidaturas">
   <p class="candidaturas-voltar">
-    <a href="{{ back_url }}">{{ 'Voltar para as vagas'|t }}</a>
+    <a href="{{ back_url }}">
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      {{ 'Voltar para as vagas'|t }}
+    </a>
   </p>
   {% if vaga_meta %}
     <p class="candidaturas-meta">{{ vaga_meta }}</p>

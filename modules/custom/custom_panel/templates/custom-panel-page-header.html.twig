@@ -7,6 +7,8 @@
  * - title:      The current page title (string or render array).
  * - role_label: Label do papel do usuário logado (ex: "Estudante", "Empresa", "Moderador").
  * - painel_url: URL absoluta para /painel (home do painel).
+ * - empresa:    Nome da empresa da vaga, na triagem de candidaturas.
+ * - local:      Cidade da vaga, na triagem de candidaturas.
  */
 #}
 <div class="painel-page-header">
@@ -44,6 +46,20 @@
   </nav>
   {% if title %}
     <h1 class="painel-page-header__title">{{ title }}</h1>
+  {% endif %}
+  {% if empresa or local %}
+    <p class="painel-page-header__context">
+      {% if empresa %}
+        <span class="painel-page-header__empresa">{{ empresa }}</span>
+      {% endif %}
+      {% if local %}
+        <span class="painel-page-header__local">
+          <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+          <span class="visually-hidden">{{ 'Cidade'|t }}: </span>
+          {{ local }}
+        </span>
+      {% endif %}
+    </p>
   {% endif %}
   {% if subtitle %}
     <p class="painel-page-header__subtitle">{{ subtitle }}</p>

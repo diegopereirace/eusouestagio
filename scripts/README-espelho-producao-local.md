@@ -31,6 +31,28 @@ Apenas download do dump:
 ./scripts/dump-prod-and-import-local.ps1 -SkipImport
 ```
 
+## SMTP (igual à produção)
+
+- **Mail System:** `SMTPMailSystem` + formatter `mime_mail` (`mailsystem.settings` no dump).
+- **KingHost:** `smtp.kinghost.net`, porta **465**, **SSL**, usuário `contato@eusouestagio.com.br`, remetente `noreply@eusouestagio.com.br`.
+- No Docker, `docker/php/settings.local-dev.php` define **`smtp_on: true`** (em produção o flag no active config pode estar `false`, mas o módulo SMTP é usado via Mail System).
+
+Após import do dump, a **senha SMTP** vem do active config. Se precisar informar de novo (sem reimportar), use só no `.env` local:
+
+```env
+EUSOU_SMTP_PASSWORD=sua_senha_kinghost
+```
+
+Após o import, o script `dump-prod-and-import-local.ps1` chama `sync-smtp-password-to-env.ps1` (senha do dump → `.env`, sem exibir no terminal) e recria o container `drupal`.
+
+Teste rápido:
+
+```powershell
+./scripts/test-smtp-local.ps1
+```
+
+Ou no admin: http://localhost:8082/admin/config/system/smtp/test
+
 ## E-mails no ambiente local
 
 No banco importado, `alert_recipients` continua como em produção (`contato@eusouestagio.com.br`). Com `EUSOU_LOCAL_MAIL_REROUTE` ou `EUSOU_LOCAL_ALERT_EMAIL` no `.env`, o Drupal **ignora** esse destino no Docker e envia para o seu Gmail.

@@ -51,7 +51,7 @@
   </div>
 
   <div class="card mb-4">
-    <div class="card-header bg-light fw-semibold">
+    <div class="card-header fw-semibold">
       <i class="fa-solid fa-user me-2" aria-hidden="true"></i>{{ 'Dados pessoais'|t }}
     </div>
     <div class="card-body">
@@ -74,7 +74,7 @@
   </div>
 
   <div class="card mb-4">
-    <div class="card-header bg-light fw-semibold">
+    <div class="card-header fw-semibold">
       <i class="fa-solid fa-map-marker-alt me-2" aria-hidden="true"></i>{{ 'Endereço'|t }}
     </div>
     <div class="card-body">
@@ -91,7 +91,7 @@
   </div>
 
   <div class="card mb-4">
-    <div class="card-header bg-light fw-semibold">
+    <div class="card-header fw-semibold">
       <i class="fa-solid fa-address-book me-2" aria-hidden="true"></i>{{ 'Contato e redes'|t }}
     </div>
     <div class="card-body">
@@ -104,7 +104,7 @@
   </div>
 
   <div class="card mb-4">
-    <div class="card-header bg-light fw-semibold">
+    <div class="card-header fw-semibold">
       <i class="fa-solid fa-school me-2" aria-hidden="true"></i>{{ 'Instituição de ensino'|t }}
     </div>
     <div class="card-body">
@@ -124,7 +124,7 @@
   </div>
 
   <div class="card mb-4">
-    <div class="card-header bg-light fw-semibold">
+    <div class="card-header fw-semibold">
       <i class="fa-solid fa-graduation-cap me-2" aria-hidden="true"></i>{{ 'Informações acadêmicas'|t }}
     </div>
     <div class="card-body">
@@ -145,7 +145,7 @@
   </div>
 
   <div class="card mb-4">
-    <div class="card-header bg-light fw-semibold">
+    <div class="card-header fw-semibold">
       <i class="fa-solid fa-book me-2" aria-hidden="true"></i>{{ 'Cursos extracurriculares'|t }}
     </div>
     <div class="card-body">
@@ -165,7 +165,7 @@
   </div>
 
   <div class="card mb-4">
-    <div class="card-header bg-light fw-semibold">
+    <div class="card-header fw-semibold">
       <i class="fa-solid fa-briefcase me-2" aria-hidden="true"></i>{{ 'Experiência profissional'|t }}
     </div>
     <div class="card-body">
@@ -187,7 +187,7 @@
   </div>
 
   <div class="card mb-4">
-    <div class="card-header bg-light fw-semibold">
+    <div class="card-header fw-semibold">
       <i class="fa-solid fa-file-lines me-2" aria-hidden="true"></i>{{ 'Candidaturas deste estudante'|t }}
     </div>
     <div class="card-body p-0">
@@ -197,8 +197,8 @@
             <thead>
               <tr>
                 <th>{{ 'Vaga'|t }}</th>
-                <th>{{ 'Data'|t }}</th>
                 <th>{{ 'Status'|t }}</th>
+                <th>{% trans with {'context': 'datetime'} %}Data{% endtrans %}</th>
                 <th class="candidaturas-table__acao">{{ 'Ação'|t }}</th>
               </tr>
             </thead>
@@ -206,12 +206,12 @@
               {% for cand in candidaturas %}
                 <tr>
                   <td>{{ cand.vaga_titulo }}</td>
-                  <td class="candidaturas-table__data">{{ cand.data }}</td>
                   <td>
                     <span class="badge candidatura-status-badge candidatura-status--{{ cand.status_key }}">
                       {{ cand.status_label }}
                     </span>
                   </td>
+                  <td class="candidaturas-table__data">{{ cand.data }}</td>
                   <td class="candidaturas-table__acao">
                     {% if cand.vaga_url %}
                       <a class="btn btn-sm btn-outline-primary" href="{{ cand.vaga_url }}">{{ 'Ver triagem'|t }}</a>

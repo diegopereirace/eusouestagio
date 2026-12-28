@@ -3,11 +3,15 @@
 namespace Drupal\custom_panel\Plugin\Block;
 
 use Drupal\Core\Block\BlockBase;
+use Drupal\Core\Cache\Cache;
 use Drupal\Core\Controller\TitleResolverInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
+use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -47,6 +51,11 @@ class PanelPageHeaderBlock extends BlockBase implements ContainerFactoryPluginIn
    */
   protected AccountInterface $currentUser;
 
+  /**
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
+   */
+  protected EntityTypeManagerInterface $entityTypeManager;
+
   public function __construct(
     array $configuration,
     $plugin_id,
@@ -55,12 +64,14 @@ class PanelPageHeaderBlock extends BlockBase implements ContainerFactoryPluginIn
     RouteMatchInterface $route_match,
     RequestStack $request_stack,
     AccountInterface $current_user,
+    EntityTypeManagerInterface $entity_type_manager,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->titleResolver = $title_resolver;
     $this->routeMatch = $route_match;
     $this->requestStack = $request_stack;
     $this->currentUser = $current_user;
+    $this->entityTypeManager = $entity_type_manager;
   }
 
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static
@@ -73,6 +84,7 @@ class PanelPageHeaderBlock extends BlockBase implements ContainerFactoryPluginIn
       $container->get('current_route_match'),
       $container->get('request_stack'),
       $container->get('current_user'),
+      $container->get('entity_type.manager'),
     );
   }
 
@@ -117,6 +129,7 @@ class PanelPageHeaderBlock extends BlockBase implements ContainerFactoryPluginIn
     }
 
     $painel_url = Url::fromRoute('custom_panel.painel')->toString();
+    $contexto = $this->contextoDaVaga();
 
     return [
       '#theme' => 'custom_panel_page_header',
@@ -124,9 +137,66 @@ class PanelPageHeaderBlock extends BlockBase implements ContainerFactoryPluginIn
       '#subtitle' => $route->getDefault('_subtitle'),
       '#role_label' => $this->resolveRoleLabel(),
       '#painel_url' => $painel_url,
+      '#empresa' => $contexto['empresa'],
+      '#local' => $contexto['local'],
       '#cache' => [
         'contexts' => ['url.path', 'user.roles'],
+        'tags' => $contexto['tags'],
       ],
     ];
+  }
+
+  /**
+   * Empresa e cidade da vaga aberta na triagem, para o cabeçalho.
+   *
+   * @return array{empresa: string, local: string, tags: string[]}
+   */
+  protected function contextoDaVaga(): array
+  {
+    $contexto = [
+      'empresa' => '',
+      'local' => '',
+      'tags' => [],
+    ];
+    if ($this->routeMatch->getRouteName() !== 'custom_panel.moderador_candidaturas_vaga') {
+      return $contexto;
+    }
+
+    $param = $this->routeMatch->getParameter('vaga');
+    if ($param instanceof NodeInterface) {
+      $node = $param;
+    }
+    else {
+      $nid = (int) $param;
+      $loaded = $nid > 0 ? $this->entityTypeManager->getStorage('node')->load($nid) : NULL;
+      $node = $loaded instanceof NodeInterface ? $loaded : NULL;
+    }
+    if (!$node instanceof NodeInterface || $node->bundle() !== 'vagas') {
+      return $contexto;
+    }
+
+    $contexto['tags'] = $node->getCacheTags();
+    if ($node->hasField('field_vaga_empresa') && !$node->get('field_vaga_empresa')->isEmpty()) {
+      $empresa = $node->get('field_vaga_empresa')->entity;
+      if ($empresa instanceof NodeInterface) {
+        $contexto['empresa'] = $empresa->label();
+        $contexto['tags'] = Cache::mergeTags($contexto['tags'], $empresa->getCacheTags());
+      }
+    }
+    if (
+      $contexto['empresa'] === ''
+      && $node->hasField('field_empresa_u')
+      && !$node->get('field_empresa_u')->isEmpty()
+    ) {
+      $conta = $node->get('field_empresa_u')->entity;
+      if ($conta instanceof UserInterface) {
+        $contexto['empresa'] = $conta->getDisplayName();
+        $contexto['tags'] = Cache::mergeTags($contexto['tags'], $conta->getCacheTags());
+      }
+    }
+    if ($node->hasField('field_cidade')) {
+      $contexto['local'] = trim((string) ($node->get('field_cidade')->value ?? ''));
+    }
+    return $contexto;
   }
 }

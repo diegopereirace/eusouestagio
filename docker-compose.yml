@@ -20,6 +20,7 @@ services:
       DRUPAL_DOCKER_LOCAL: "1"
       EUSOU_LOCAL_MAIL_REROUTE: ${EUSOU_LOCAL_MAIL_REROUTE:-}
       EUSOU_LOCAL_ALERT_EMAIL: ${EUSOU_LOCAL_ALERT_EMAIL:-}
+      EUSOU_SMTP_PASSWORD: ${EUSOU_SMTP_PASSWORD:-}
     # core/vendor/contrib sobem para volumes locais no entrypoint.
     # modules/custom, themes e files permanecem no bind do Windows.
     entrypoint: ["/bin/sh", "/opt/dev-entrypoint.sh"]

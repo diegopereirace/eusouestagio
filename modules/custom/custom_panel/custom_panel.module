@@ -688,6 +688,8 @@ function custom_panel_theme(): array
                 'subtitle'   => NULL,
                 'role_label' => NULL,
                 'painel_url' => NULL,
+                'empresa'    => NULL,
+                'local'      => NULL,
             ],
         ],
         'custom_panel_vagas_salvas' => [
@@ -741,7 +743,6 @@ function custom_panel_theme(): array
                 'form_url'       => NULL,
                 'clear_url'      => NULL,
                 'back_url'       => NULL,
-                'vaga_meta'      => NULL,
             ],
         ],
         'custom_panel_empresa_candidaturas' => [

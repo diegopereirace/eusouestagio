@@ -113,7 +113,6 @@ class ModeradorCandidaturasController extends ControllerBase
       ['node_list:candidatura', 'node_list:vagas'],
       $node->getCacheTags()
     );
-    $vaga_meta = $this->metaDaVaga($node, $cache_tags);
     $sem_resultado = FALSE;
 
     $query = $this->entityTypeManager()->getStorage('node')->getQuery()
@@ -222,7 +221,6 @@ class ModeradorCandidaturasController extends ControllerBase
         '#form_url'       => Url::fromRoute('custom_panel.moderador_candidaturas_vaga', ['vaga' => $node->id()])->toString(),
         '#clear_url'      => Url::fromRoute('custom_panel.moderador_candidaturas_vaga', ['vaga' => $node->id()], ['query' => $clear_query])->toString(),
         '#back_url'       => Url::fromRoute('custom_panel.moderador_candidaturas_listagem', [], ['query' => $back_query])->toString(),
-        '#vaga_meta'      => $vaga_meta,
         '#cache'          => [
           'tags'     => $cache_tags,
           'contexts' => ['user', 'url.query_args'],
@@ -401,23 +399,6 @@ class ModeradorCandidaturasController extends ControllerBase
       }
     }
     return '';
-  }
-
-  /**
-   * Empresa e cidade, para o cabeçalho da vaga.
-   */
-  private function metaDaVaga(NodeInterface $vaga, array &$cache_tags): string
-  {
-    $partes = [];
-    $empresa = $this->empresaDaVaga($vaga, $cache_tags);
-    if ($empresa !== '') {
-      $partes[] = $empresa;
-    }
-    $cidade = trim((string) ($vaga->get('field_cidade')->value ?? ''));
-    if ($cidade !== '') {
-      $partes[] = $cidade;
-    }
-    return implode(' · ', $partes);
   }
 
   /**

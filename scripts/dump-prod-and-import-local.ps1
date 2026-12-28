@@ -49,6 +49,7 @@
 [CmdletBinding()]
 param(
     [switch]$SkipImport,
+    [switch]$SkipSmtpSync,
     [string]$SshKey          = $env:EUSOU_SSH_KEY,
     [string]$SshHost         = $env:EUSOU_SSH_HOST,
     [string]$RemoteDrupalPath = '/var/www/html',
@@ -187,6 +188,7 @@ Invoke-Native -Description 'psql -f import' {
 docker exec $ContainerName rm -f "/tmp/$dumpName" | Out-Null
 
 $drupalContainer = 'eusouestagio-drupal'
+
 Write-Host "==> Limpando cache Drupal..." -ForegroundColor Cyan
 $drushRunning = docker ps --filter "name=^/${drupalContainer}$" --format '{{.Names}}'
 if ($drushRunning) {
@@ -196,6 +198,20 @@ if ($drushRunning) {
 }
 else {
     Write-Host "    Container $drupalContainer parado; rode: docker exec $drupalContainer php vendor/drush/drush/drush.php cr" -ForegroundColor Yellow
+}
+
+if (-not $SkipSmtpSync -and $drushRunning) {
+    Write-Host "==> Sincronizando EUSOU_SMTP_PASSWORD no .env (se vazio)..." -ForegroundColor Cyan
+    & (Join-Path $PSScriptRoot 'sync-smtp-password-to-env.ps1') -ContainerName $drupalContainer
+    Write-Host "==> Recriando container drupal para ler .env..." -ForegroundColor Cyan
+    Push-Location (Split-Path -Parent $PSScriptRoot)
+    Invoke-Native -Description 'docker compose up drupal' {
+        docker compose up -d drupal
+    }
+    Pop-Location
+    Invoke-Native -Description 'drush cr pós env SMTP' {
+        docker exec $drupalContainer php vendor/drush/drush/drush.php cr
+    }
 }
 
 Write-Host ""

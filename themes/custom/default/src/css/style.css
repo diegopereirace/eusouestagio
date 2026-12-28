@@ -2557,21 +2557,56 @@ a.vaga-share-btn:hover {
 /* ── Painel Page Header ─────────────────────────────────────────────────── */
 
 .painel-page-header-wrapper {
-	margin-bottom: 1.5rem;
+	margin-bottom: 0;
 }
 
 .painel-page-header {
-	background-color: #7c97a9;
+	position: relative;
 	border-radius: 0;
-	padding: 2.75rem 2.5rem;
+	padding: 2.25rem 2.5rem 2.5rem;
+	background: linear-gradient(
+		135deg,
+		var(--brand-navy, #003060) 0%,
+		#024a7a 48%,
+		#035f8f 100%
+	);
+	box-shadow: 0 12px 32px rgb(0 48 96 / 18%);
+	overflow: hidden;
+}
+
+.painel-page-header::before {
+	content: "";
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: 5px;
+	background: linear-gradient(
+		180deg,
+		var(--brand-green, #5eb344) 0%,
+		var(--brand-orange, #ff8a22) 100%
+	);
+	pointer-events: none;
+}
+
+.painel-page-header::after {
+	content: "";
+	position: absolute;
+	right: -4rem;
+	top: -3rem;
+	width: 14rem;
+	height: 14rem;
+	border-radius: 50%;
+	background: radial-gradient(circle, rgb(94 179 68 / 22%) 0%, transparent 70%);
+	pointer-events: none;
 }
 
 .painel-page-header__title {
+	position: relative;
 	margin: 0;
 	color: #fff;
-	font-size: 1.6rem;
+	font-size: clamp(1.35rem, 2.5vw, 1.75rem);
 	font-weight: 700;
 	line-height: 1.2;
+	letter-spacing: -0.01em;
 }
 
 /* ── Painel Breadcrumb ───────────────────────────────────────────────────── */
@@ -2950,29 +2985,42 @@ a.vaga-share-btn:hover {
 /* ── Sidebar Painel (fora do container, fixa lateralmente) ──────────────── */
 
 :root {
-	--painel-sidebar-w: 240px;
-	--painel-sidebar-ink: #023c62;
-	--painel-sidebar-accent: #e55a24;
+	--painel-sidebar-w: 260px;
+	--painel-sidebar-ink: var(--brand-navy, #003060);
+	--painel-sidebar-accent: var(--brand-green, #5eb344);
+	--painel-sidebar-accent-alt: var(--brand-orange, #ff8a22);
 	--painel-sidebar-muted: #f4f7fb;
-	--painel-sidebar-active: #e8f0f8;
-	--painel-sidebar-border: #e6edf4;
+	--painel-sidebar-active: #e8f4ef;
+	--painel-sidebar-border: #d9e5ef;
 }
 
 #sidebar-painel {
 	position: fixed;
 	left: 0 !important;
 	top: 100px; /* atualizado pelo JS com base na altura real do #header */
-	width: var(--painel-sidebar-w, 240px);
+	width: var(--painel-sidebar-w, 260px);
 	max-height: 80vh; /* fallback; atualizado pelo JS */
 	overflow-y: auto;
 	overflow-x: hidden;
 	z-index: 500;
-	background-color: #fff;
-	padding: 1.25rem 0.75rem 1.5rem;
+	background: linear-gradient(180deg, #ffffff 0%, #f9fbfd 100%);
+	padding: 1.35rem 0.85rem 1.5rem;
 	border-right: 1px solid var(--painel-sidebar-border);
-	box-shadow: 4px 0 24px rgb(2 60 98 / 4%);
+	box-shadow: 6px 0 28px rgb(0 48 96 / 6%);
 	visibility: hidden; /* JS define visible após calcular posição */
 	transition: top 0.1s ease, max-height 0.1s ease, left 0.1s ease;
+}
+
+#sidebar-painel::before {
+	content: "";
+	display: block;
+	height: 3px;
+	margin: -1.35rem -0.85rem 1rem;
+	background: linear-gradient(
+		90deg,
+		var(--painel-sidebar-accent) 0%,
+		var(--painel-sidebar-accent-alt) 100%
+	);
 }
 
 #sidebar-painel .block-menu {
@@ -3016,9 +3064,13 @@ a.vaga-share-btn:hover {
 
 #sidebar-painel .nav-link.is-active {
 	background-color: var(--painel-sidebar-active);
-	border-left-color: var(--painel-sidebar-ink);
+	border-left-color: var(--painel-sidebar-accent);
 	color: var(--painel-sidebar-ink);
 	font-weight: 600;
+}
+
+#page-wrapper.is-painel-page #main {
+	background-color: #f0f4f9;
 }
 
 /* Layout do painel — mantém a sidebar fixa sem gerar overflow horizontal */

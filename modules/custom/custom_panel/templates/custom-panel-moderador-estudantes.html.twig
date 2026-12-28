@@ -4,7 +4,7 @@
  * Painel do moderador: lista de estudantes cadastrados.
  *
  * Variables:
- * - rows: nome, email, telefone, curso, cidade, created, url.
+ * - rows: nome, email, telefone, curso, cidade, vagas (nid, titulo, url), created, created_hora, url.
  * - empty, filters.user, form_url.
  */
 #}
@@ -29,11 +29,10 @@
           <table class="candidaturas-table">
             <thead>
               <tr>
-                <th>{{ 'Nome'|t }}</th>
-                <th>{{ 'E-mail'|t }}</th>
-                <th>{{ 'Telefone'|t }}</th>
+                <th>{{ 'Estudante'|t }}</th>
                 <th>{{ 'Curso'|t }}</th>
                 <th>{{ 'Cidade'|t }}</th>
+                <th>{{ 'Vaga'|t }}</th>
                 <th>{{ 'Membro desde'|t }}</th>
                 <th class="candidaturas-table__acao">{{ 'Ação'|t }}</th>
               </tr>
@@ -43,14 +42,34 @@
                 <tr>
                   <td>
                     <a class="candidaturas-table__titulo" href="{{ row.url }}">{{ row.nome }}</a>
+                    <span class="candidaturas-table__email">{{ row.email }}</span>
+                    {% if row.telefone %}
+                      <span class="candidaturas-table__telefone">{{ row.telefone }}</span>
+                    {% endif %}
                   </td>
-                  <td class="candidaturas-table__email">{{ row.email }}</td>
-                  <td>{{ row.telefone != '' ? row.telefone : '—' }}</td>
                   <td>{{ row.curso != '' ? row.curso : '—' }}</td>
                   <td>{{ row.cidade != '' ? row.cidade : '—' }}</td>
-                  <td class="candidaturas-table__data">{{ row.created }}</td>
+                  <td>
+                    {% if row.vagas is not empty %}
+                      <div class="candidaturas-table__vagas">
+                        {% for vaga in row.vagas %}
+                          <a class="candidaturas-table__titulo" href="{{ vaga.url }}">{{ vaga.titulo }}</a>
+                        {% endfor %}
+                      </div>
+                    {% else %}
+                      —
+                    {% endif %}
+                  </td>
+                  <td class="candidaturas-table__data">
+                    {{ row.created }}
+                    <span class="candidaturas-table__hora">{{ row.created_hora }}</span>
+                  </td>
                   <td class="candidaturas-table__acao">
-                    <a class="btn btn-sm btn-primary" href="{{ row.url }}">{{ 'Ver cadastro'|t }}</a>
+                    <a class="btn btn-sm btn-primary js-ver-cadastro"
+                       href="{{ row.url }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       data-candidato-nome="{{ row.nome }}">{{ 'Ver cadastro'|t }}</a>
                   </td>
                 </tr>
               {% endfor %}

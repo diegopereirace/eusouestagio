@@ -10,7 +10,7 @@
  * - status_options: {chave: label}.
  * - update_url: Endpoint POST de status.
  * - filters: candidato, status, lista_q, lista_page.
- * - form_url, clear_url, back_url, vaga_meta.
+ * - form_url, clear_url, back_url.
  */
 #}
 <div class="moderador-candidaturas">
@@ -20,10 +20,6 @@
       {{ 'Voltar para as vagas'|t }}
     </a>
   </p>
-  {% if vaga_meta %}
-    <p class="candidaturas-meta">{{ vaga_meta }}</p>
-  {% endif %}
-
   <form class="candidaturas-filtros" method="get" action="{{ form_url }}">
     {% if filters.lista_q %}
       <input type="hidden" name="lista_q" value="{{ filters.lista_q }}">
@@ -61,8 +57,8 @@
               <tr>
                 <th>{{ 'Candidato'|t }}</th>
                 <th>{{ 'Curso / escolaridade'|t }}</th>
-                <th>{{ 'Data'|t }}</th>
                 <th>{{ 'Status'|t }}</th>
+                <th>{% trans with {'context': 'datetime'} %}Data{% endtrans %}</th>
                 <th class="candidaturas-table__acao">{{ 'Ação'|t }}</th>
               </tr>
             </thead>
@@ -79,16 +75,20 @@
                     {% endif %}
                   </td>
                   <td>{{ row.curso }}</td>
-                  <td class="candidaturas-table__data">{{ row.data }}</td>
                   <td>
                     <span class="badge candidatura-status-badge candidatura-status--{{ row.status_key }}">
                       {{ row.status_label }}
                     </span>
                   </td>
+                  <td class="candidaturas-table__data">{{ row.data }}</td>
                   <td class="candidaturas-table__acao">
                     <div class="candidaturas-acao">
                       {% if row.cadastro_url %}
-                        <a class="btn btn-sm btn-outline-primary candidaturas-acao__cadastro" href="{{ row.cadastro_url }}">{{ 'Ver cadastro'|t }}</a>
+                        <a class="btn btn-sm btn-outline-primary candidaturas-acao__cadastro js-ver-cadastro"
+                           href="{{ row.cadastro_url }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           data-candidato-nome="{{ row.candidato_nome }}">{{ 'Ver cadastro'|t }}</a>
                       {% endif %}
                       <select class="form-select form-select-sm js-status-select">
                         {% for key, label in status_options %}

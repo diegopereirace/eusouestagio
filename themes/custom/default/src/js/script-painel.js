@@ -110,6 +110,147 @@
     modal.show();
   }
 
+  function sameOriginUrl(url) {
+    try {
+      var parsed = new URL(url, window.location.href);
+      return parsed.origin === window.location.origin ? parsed.href : '';
+    }
+    catch (error) {
+      return '';
+    }
+  }
+
+  function getFichaModal() {
+    var modalElement = document.getElementById('candidato-ficha-modal');
+
+    if (modalElement) {
+      return modalElement;
+    }
+
+    modalElement = document.createElement('div');
+    modalElement.className = 'modal fade candidato-ficha-modal';
+    modalElement.id = 'candidato-ficha-modal';
+    modalElement.tabIndex = -1;
+    modalElement.setAttribute('aria-labelledby', 'candidato-ficha-modal-label');
+    modalElement.setAttribute('aria-hidden', 'true');
+    modalElement.innerHTML =
+      '<div class="modal-dialog modal-xl modal-dialog-scrollable" role="document">' +
+        '<div class="modal-content">' +
+          '<div class="modal-header">' +
+            '<h5 class="modal-title" id="candidato-ficha-modal-label"></h5>' +
+            '<a class="btn btn-sm btn-outline-light js-ficha-nova-aba" target="_blank" rel="noopener noreferrer"></a>' +
+            '<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="' + Drupal.t('Fechar') + '"></button>' +
+          '</div>' +
+          '<div class="modal-body"></div>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(modalElement);
+    modalElement.querySelector('.js-ficha-nova-aba').textContent = Drupal.t('Abrir em nova aba');
+
+    modalElement.addEventListener('hidden.bs.modal', function () {
+      cleanupModalState();
+    });
+
+    return modalElement;
+  }
+
+  function setFichaMessage(body, message, url) {
+    var paragraph = document.createElement('p');
+    paragraph.className = 'mb-0';
+    paragraph.textContent = message;
+
+    if (url) {
+      paragraph.appendChild(document.createTextNode(' '));
+      var link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = Drupal.t('Abrir em nova aba');
+      paragraph.appendChild(link);
+    }
+
+    body.replaceChildren(paragraph);
+  }
+
+  var fichaRequest = 0;
+
+  function openFichaModal(url, nome) {
+    var modalElement;
+    var body;
+    var title;
+    var novaAba;
+    var requestId;
+
+    if (typeof bootstrap === 'undefined' || !bootstrap.Modal) {
+      window.open(url, '_blank', 'noopener');
+      return;
+    }
+
+    modalElement = getFichaModal();
+    body = modalElement.querySelector('.modal-body');
+    title = modalElement.querySelector('.modal-title');
+    novaAba = modalElement.querySelector('.js-ficha-nova-aba');
+    requestId = ++fichaRequest;
+
+    title.textContent = nome || Drupal.t('Cadastro do candidato');
+    novaAba.href = url;
+    setFichaMessage(body, Drupal.t('Carregando cadastro…'));
+
+    cleanupModalState();
+    bootstrap.Modal.getOrCreateInstance(modalElement, {
+      backdrop: true,
+      focus: true,
+      keyboard: true,
+    }).show();
+
+    fetch(url, {
+      credentials: 'same-origin',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+    })
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error('ficha');
+        }
+        return response.text();
+      })
+      .then(function (html) {
+        var doc;
+        var ficha;
+        var voltar;
+        var nomeEl;
+
+        if (requestId !== fichaRequest) {
+          return;
+        }
+
+        doc = new DOMParser().parseFromString(html, 'text/html');
+        ficha = doc.querySelector('.moderador-estudante-ficha');
+        if (!ficha) {
+          throw new Error('ficha');
+        }
+
+        voltar = ficha.querySelector('.candidaturas-voltar');
+        if (voltar) {
+          voltar.remove();
+        }
+        ficha.classList.add('moderador-estudante-ficha--embed');
+        nomeEl = ficha.querySelector('.moderador-estudante-ficha__nome');
+        if (nomeEl && nomeEl.textContent.trim()) {
+          title.textContent = nomeEl.textContent.trim();
+        }
+        body.replaceChildren(document.importNode(ficha, true));
+      })
+      .catch(function () {
+        if (requestId !== fichaRequest) {
+          return;
+        }
+        setFichaMessage(body, Drupal.t('Não foi possível carregar o cadastro.'), url);
+      });
+  }
+
   function parseJsonResponse(response) {
     return response.json().then(function (data) {
       if (!response.ok) {
@@ -329,6 +470,17 @@
               button.textContent = Drupal.t('Salvar');
               showActionModal((error && error.error) || Drupal.t('Ocorreu um erro ao atualizar o status da candidatura.'), 'error');
             });
+        });
+      });
+
+      once('ver-cadastro-candidato', '.js-ver-cadastro', context).forEach(function (link) {
+        link.addEventListener('click', function (event) {
+          var url = sameOriginUrl(link.getAttribute('href') || '');
+          if (!url) {
+            return;
+          }
+          event.preventDefault();
+          openFichaModal(url, link.getAttribute('data-candidato-nome') || '');
         });
       });
     },

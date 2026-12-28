@@ -72,26 +72,33 @@ class ModeradorEstudantesController extends ControllerBase
     $pager = $select->extend(PagerSelectExtender::class);
     $pager->limit(self::PER_PAGE);
     $result = $pager->execute();
+    $records = $result ? $result->fetchAll() : [];
+    $uids = array_map(static fn ($record): int => (int) $record->uid, $records);
+    $vagas_por_uid = $this->vagasAplicadasPorEstudante($uids);
     $rows = [];
-    $cache_tags = ['user_list'];
-    if ($result) {
-      foreach ($result as $record) {
-        $nome = trim((string) ($record->nome ?? ''));
-        if ($nome === '') {
-          $nome = (string) $record->username;
-        }
-        $uid = (int) $record->uid;
-        $cache_tags[] = 'user:' . $uid;
-        $rows[] = [
-          'nome' => $nome,
-          'email' => (string) $record->mail,
-          'telefone' => (string) ($record->telefone ?? ''),
-          'curso' => (string) ($record->curso ?? ''),
-          'cidade' => (string) ($record->cidade ?? ''),
-          'created' => \Drupal::service('date.formatter')->format((int) $record->created, 'short'),
-          'url' => Url::fromRoute('custom_panel.moderador_estudante_ficha', ['user' => $uid])->toString(),
-        ];
+    $cache_tags = ['user_list', 'node_list:candidatura'];
+    foreach ($records as $record) {
+      $nome = trim((string) ($record->nome ?? ''));
+      if ($nome === '') {
+        $nome = (string) $record->username;
       }
+      $uid = (int) $record->uid;
+      $cache_tags[] = 'user:' . $uid;
+      foreach ($vagas_por_uid[$uid] ?? [] as $vaga) {
+        $cache_tags[] = 'node:' . $vaga['nid'];
+      }
+      $created = (int) $record->created;
+      $rows[] = [
+        'nome' => $nome,
+        'email' => (string) $record->mail,
+        'telefone' => (string) ($record->telefone ?? ''),
+        'curso' => (string) ($record->curso ?? ''),
+        'cidade' => (string) ($record->cidade ?? ''),
+        'vagas' => $vagas_por_uid[$uid] ?? [],
+        'created' => \Drupal::service('date.formatter')->format($created, 'custom', 'd/m/Y'),
+        'created_hora' => \Drupal::service('date.formatter')->format($created, 'custom', 'H:i'),
+        'url' => Url::fromRoute('custom_panel.moderador_estudante_ficha', ['user' => $uid])->toString(),
+      ];
     }
 
     return [
@@ -149,6 +156,57 @@ class ModeradorEstudantesController extends ControllerBase
       return (string) $user->get('field_nome_completo')->value;
     }
     return $user->getDisplayName();
+  }
+
+  /**
+   * Vagas em que cada estudante da página se candidatou, da mais recente.
+   *
+   * @param int[] $uids
+   *   Uids da página atual.
+   *
+   * @return array<int, list<array{nid: int, titulo: string, url: string}>>
+   *   Candidaturas agrupadas por uid, sem repetir a mesma vaga.
+   */
+  private function vagasAplicadasPorEstudante(array $uids): array
+  {
+    $uids = array_values(array_unique(array_filter($uids)));
+    if ($uids === []) {
+      return [];
+    }
+
+    $storage = $this->entityTypeManager()->getStorage('node');
+    $nids = $storage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('type', 'candidatura')
+      ->condition('field_candidatura_candidato', $uids, 'IN')
+      ->sort('created', 'DESC')
+      ->execute();
+
+    $map = [];
+    $seen = [];
+    foreach ($storage->loadMultiple($nids) as $candidatura) {
+      if (!$candidatura->hasField('field_candidatura_candidato') || !$candidatura->hasField('field_candidatura_vaga')) {
+        continue;
+      }
+      $uid = (int) $candidatura->get('field_candidatura_candidato')->target_id;
+      $vaga = $candidatura->get('field_candidatura_vaga')->entity;
+      if ($uid === 0 || !$vaga) {
+        continue;
+      }
+      $vaga_nid = (int) $vaga->id();
+      $key = $uid . ':' . $vaga_nid;
+      if (isset($seen[$key])) {
+        continue;
+      }
+      $seen[$key] = TRUE;
+      $map[$uid][] = [
+        'nid' => $vaga_nid,
+        'titulo' => $vaga->label(),
+        'url' => Url::fromRoute('custom_panel.moderador_candidaturas_vaga', ['vaga' => $vaga_nid])->toString(),
+      ];
+    }
+
+    return $map;
   }
 
 }

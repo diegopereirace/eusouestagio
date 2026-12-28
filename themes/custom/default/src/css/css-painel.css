@@ -3,6 +3,18 @@
  * Estilos do script-painel (botão "Salvar Vaga").
  */
 
+:root {
+  --painel-ink: #17324d;
+  --painel-muted: #5a7088;
+  --painel-surface: #ffffff;
+  --painel-line: #dde6f0;
+  --painel-line-soft: #eef2f7;
+  --painel-table-head-bg: #e8f0f8;
+  --painel-table-head-ink: var(--brand-navy, #003060);
+  --painel-radius: 12px;
+  --painel-shadow: 0 8px 28px rgb(0 48 96 / 7%);
+}
+
 /* ── Painel: layout full-width ───────────────────────────────────────────── */
 
 body.path-painel {
@@ -42,17 +54,20 @@ body.path-painel {
 }
 
 .moderador-candidaturas,
+.moderador-estudante-ficha,
 .moderador-candidatos,
 .moderador-vagas,
 .empresa-candidaturas,
 .vagas-salvas,
 .vagas-aplicadas {
-  padding: 2rem 5% 3rem;
+  padding: 2rem 2.5rem 3rem;
   min-height: calc(100vh - 180px);
 }
 
-.moderador-candidaturas {
-  padding-left: 0;
+.moderador-candidaturas,
+.moderador-estudante-ficha {
+  padding-left: 2.5rem;
+  padding-right: 2.5rem;
 }
 
 .moderador-candidatos,
@@ -60,7 +75,8 @@ body.path-painel {
   padding-left: 0;
 }
 
-#page-wrapper.is-painel-page main .section:has(.moderador-candidaturas) {
+#page-wrapper.is-painel-page main .section:has(.moderador-candidaturas),
+#page-wrapper.is-painel-page main .section:has(.moderador-estudante-ficha) {
   padding-left: 0;
 }
 
@@ -466,15 +482,19 @@ body.path-painel {
 #page-wrapper.is-painel-page .view-id-user-admin-people .views-table thead th,
 #page-wrapper.is-painel-page .moderador-vagas .views-table thead th,
 #page-wrapper.is-painel-page .css-vagas-moderador .views-table thead th {
-  padding: 0.75rem 1rem;
-  font-size: 0.8125rem;
+  padding: 0.8rem 1rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #4a5a6a;
+  color: #fff;
   vertical-align: middle;
-  border-bottom: 2px solid #e2e6ed;
-  background-color: #f7f9fc;
+  border-bottom: 0;
+  background: linear-gradient(
+    90deg,
+    var(--brand-navy, #003060) 0%,
+    #035a8f 100%
+  );
   white-space: nowrap;
 }
 
@@ -555,7 +575,7 @@ body.path-painel {
 
 /* ── Candidaturas do moderador, agrupadas por vaga (081) ────────────────── */
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-filtros {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem 1.25rem;
@@ -563,33 +583,33 @@ body.path-painel {
   margin-bottom: 1.25rem;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__item {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-filtros__item {
   display: flex;
   flex-direction: column;
   margin: 0;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__item--busca {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-filtros__item--busca {
   flex: 1 1 220px;
   min-width: 200px;
   max-width: 320px;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__item--status {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-filtros__item--status {
   flex: 0 1 220px;
   min-width: 180px;
   max-width: 280px;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros label {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-filtros label {
   margin-bottom: 0.4rem;
   font-size: 0.95rem;
   font-weight: 600;
   color: #243447;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros input[type="text"],
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros select {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-filtros input[type="text"],
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-filtros select {
   width: 100%;
   max-width: 100%;
   min-height: 48px;
@@ -601,7 +621,7 @@ body.path-painel {
   color: #243447;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__actions {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-filtros__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
@@ -610,7 +630,7 @@ body.path-painel {
   border: 0;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__actions .btn {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-filtros__actions .btn {
   width: auto;
   min-width: 7rem;
   min-height: 48px;
@@ -618,17 +638,16 @@ body.path-painel {
   border-radius: 12px;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-voltar,
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-meta,
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros {
-  padding-left: 2.5rem;
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-voltar,
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-filtros {
+  padding-left: 0;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-voltar {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-voltar {
   margin: 0 0 0.35rem;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-voltar a {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-voltar a {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -636,24 +655,19 @@ body.path-painel {
   text-decoration: none;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-meta {
-  margin: 0 0 1rem;
-  color: #4a5a6a;
-}
-
-#page-wrapper.is-painel-page .moderador-candidaturas .card {
-  border: 1px solid #e2e6ed;
-  border-radius: 0.5rem;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07);
-  background-color: #fff;
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .card {
+  border: 1px solid var(--painel-line);
+  border-radius: var(--painel-radius);
+  box-shadow: var(--painel-shadow);
+  background-color: var(--painel-surface);
   overflow: hidden;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .table-responsive {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .table-responsive {
   overflow-x: visible;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table {
   width: 100%;
   margin-bottom: 0;
   font-size: 0.9375rem;
@@ -662,99 +676,177 @@ body.path-painel {
   border-spacing: 0;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table[data-update-url] {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table[data-update-url] {
   table-layout: fixed;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table[data-update-url] thead th:nth-child(1) {
-  width: 23%;
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table[data-update-url] thead th:nth-child(1) {
+  width: 24%;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table[data-update-url] thead th:nth-child(2) {
-  width: 18%;
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table[data-update-url] thead th:nth-child(2) {
+  width: 16%;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table[data-update-url] thead th:nth-child(3) {
-  width: 11%;
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table[data-update-url] thead th:nth-child(3) {
+  width: 13%;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table[data-update-url] thead th:nth-child(4) {
-  width: 12%;
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table[data-update-url] thead th:nth-child(4) {
+  width: 17%;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table[data-update-url] thead th:nth-child(5) {
-  width: 36%;
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table[data-update-url] thead th:nth-child(5) {
+  width: 30%;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table[data-update-url] tbody td:nth-child(2) {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table[data-update-url] tbody td:nth-child(2) {
   overflow-wrap: anywhere;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table thead th {
-  padding: 0.75rem 1rem;
-  font-size: 0.8125rem;
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table[data-update-url] tbody td:nth-child(4) {
+  overflow-wrap: break-word;
+}
+
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table thead th {
+  padding: 0.8rem 1rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #4a5a6a;
+  color: #fff;
   vertical-align: middle;
-  border-bottom: 2px solid #e2e6ed;
-  background-color: #f7f9fc;
+  border-bottom: 0;
+  background: linear-gradient(
+    90deg,
+    var(--brand-navy, #003060) 0%,
+    #035a8f 100%
+  );
   white-space: normal;
   line-height: 1.25;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table tbody td {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table tbody td {
   padding: 0.85rem 1rem;
   font-size: 0.9375rem;
   line-height: 1.45;
   vertical-align: middle;
   border-bottom: 1px solid #eef2f6;
+  overflow: hidden;
+  min-width: 0;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table tbody tr:nth-child(even) {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table tbody tr:nth-child(even) {
   background-color: #fafbfc;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table tbody tr:hover {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table tbody tr:hover {
   background-color: #f0f5fb;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table__titulo {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table__titulo {
   font-weight: 600;
   text-decoration: none;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table__email {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table__vagas {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+#page-wrapper.is-painel-page .moderador-estudantes .table-responsive {
+  overflow-x: auto;
+}
+
+#page-wrapper.is-painel-page .moderador-estudantes .candidaturas-table {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 52rem;
+}
+
+#page-wrapper.is-painel-page .moderador-estudantes .candidaturas-table thead th:nth-child(1) {
+  width: 24%;
+}
+
+#page-wrapper.is-painel-page .moderador-estudantes .candidaturas-table thead th:nth-child(2) {
+  width: 12%;
+}
+
+#page-wrapper.is-painel-page .moderador-estudantes .candidaturas-table thead th:nth-child(3) {
+  width: 11%;
+}
+
+#page-wrapper.is-painel-page .moderador-estudantes .candidaturas-table thead th:nth-child(4) {
+  width: 24%;
+}
+
+#page-wrapper.is-painel-page .moderador-estudantes .candidaturas-table thead th:nth-child(5) {
+  width: 13%;
+}
+
+#page-wrapper.is-painel-page .moderador-estudantes .candidaturas-table thead th:nth-child(6) {
+  width: 16%;
+}
+
+#page-wrapper.is-painel-page .moderador-estudantes .candidaturas-table thead th,
+#page-wrapper.is-painel-page .moderador-estudantes .candidaturas-table tbody td {
+  padding: 0.75rem 0.85rem;
+  overflow-wrap: break-word;
+}
+
+#page-wrapper.is-painel-page .moderador-estudantes .candidaturas-table__data,
+#page-wrapper.is-painel-page .moderador-estudantes .candidaturas-table__telefone,
+#page-wrapper.is-painel-page .moderador-estudantes .candidaturas-table__acao .btn {
+  white-space: nowrap;
+}
+
+#page-wrapper.is-painel-page .moderador-estudantes .candidaturas-table__acao {
+  padding-right: 0.65rem;
+  padding-left: 0.65rem;
+}
+
+#page-wrapper.is-painel-page .moderador-estudantes .candidaturas-table__hora {
+  display: block;
+  margin-top: 0.15rem;
+  color: #4a5a6a;
+  font-size: 0.8125rem;
+}
+
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table__email {
   display: block;
   margin-top: 0.15rem;
   color: #4a5a6a;
   font-size: 0.8125rem;
   font-weight: 400;
+  overflow-wrap: break-word;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-status-pills {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-status-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
   align-items: center;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-total {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-total {
   font-weight: 700;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table__data {
-  white-space: nowrap;
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table__data {
+  white-space: normal;
+  overflow-wrap: break-word;
   color: #4a5a6a;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table__acao {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table__acao {
   text-align: right;
   white-space: normal;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-acao {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-acao {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
@@ -763,7 +855,7 @@ body.path-painel {
   max-width: 100%;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table .js-status-select {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table .js-status-select {
   width: auto;
   flex: 1 1 7.5rem;
   max-width: 12rem;
@@ -774,77 +866,330 @@ body.path-painel {
   border-radius: 8px;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidatura-status-badge {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidatura-status-badge,
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .badge.candidatura-status-badge {
   display: inline-block;
-  padding: 0.2rem 0.55rem;
+  padding: 0.28rem 0.65rem;
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.3;
+  border: 0;
   background-color: #eef2f6;
-  color: #243447;
+  color: var(--painel-ink);
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidatura-status--em_triagem {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidatura-status--em_triagem {
   background-color: #e8eef8;
   color: #1e4b8a;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidatura-status--aprovado {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidatura-status--aprovado {
   background-color: #e5f6ee;
   color: #0f6b3c;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidatura-status--reprovado {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidatura-status--reprovado {
   background-color: #fdecec;
   color: #9b2c2c;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidatura-status--lista_espera {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidatura-status--lista_espera {
   background-color: #fff6e5;
   color: #8a5a00;
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidatura-status--entrevista_agendada {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidatura-status--entrevista_agendada {
   background-color: #f3eefe;
   color: #5b3d8f;
 }
 
 @media (max-width: 767.98px) {
-  #page-wrapper.is-painel-page .moderador-candidaturas .table-responsive {
+  #page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .table-responsive {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
 
-  #page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__item,
-  #page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__item--busca,
-  #page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__item--status,
-  #page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__actions,
-  #page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-filtros__actions .btn {
+  #page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-filtros__item,
+  #page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-filtros__item--busca,
+  #page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-filtros__item--status,
+  #page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-filtros__actions,
+  #page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-filtros__actions .btn {
     width: 100%;
     max-width: none;
   }
 }
 
-#page-wrapper.is-painel-page .painel-page-header__subtitle {
-  margin: 0.35rem 0 1.25rem;
+#page-wrapper.is-painel-page .painel-page-header__context {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0.7rem 0 0;
+}
+
+#page-wrapper.is-painel-page .painel-page-header__empresa {
+  color: rgb(255 255 255 / 92%);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+#page-wrapper.is-painel-page .painel-page-header__local {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 16%);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+#page-wrapper.is-painel-page .painel-page-header .painel-page-header__subtitle {
+  position: relative;
+  margin: 0.5rem 0 0;
   max-width: 48rem;
   font-size: 0.9375rem;
   line-height: 1.5;
-  color: #4a5a6a;
+  color: rgb(255 255 255 / 88%);
 }
 
-#page-wrapper.is-painel-page .moderador-candidaturas .candidaturas-table__telefone {
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .candidaturas-table__telefone {
   display: block;
   margin-top: 0.15rem;
   color: #4a5a6a;
   font-size: 0.8125rem;
 }
 
+#page-wrapper.is-painel-page .moderador-estudante-ficha__resumo {
+  border-top: 3px solid var(--brand-green, #5eb344);
+}
+
+#page-wrapper.is-painel-page .moderador-estudante-ficha__nome {
+  color: var(--brand-navy, #003060);
+  font-weight: 700;
+}
+
 #page-wrapper.is-painel-page .moderador-estudante-ficha__resumo-lista li + li {
-  margin-top: 0.35rem;
+  margin-top: 0.45rem;
 }
 
 #page-wrapper.is-painel-page .moderador-estudante-ficha .card-header {
-  color: #07132e;
+  padding: 0.85rem 1.15rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--painel-table-head-ink);
+  background: linear-gradient(180deg, #f5f9fd 0%, #edf3f9 100%);
+  border-bottom: 1px solid var(--painel-line);
 }
+
+#page-wrapper.is-painel-page .moderador-estudante-ficha .card-header i {
+  color: var(--brand-green, #5eb344);
+}
+
+#page-wrapper.is-painel-page .moderador-estudante-ficha .card-body dl dt {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--painel-muted);
+}
+
+#page-wrapper.is-painel-page .moderador-estudante-ficha .card-body dl dd {
+  color: var(--painel-ink);
+}
+
+#page-wrapper.is-painel-page .moderador-estudante-ficha .candidaturas-voltar a {
+  color: var(--brand-navy, #003060);
+}
+
+#page-wrapper.is-painel-page .moderador-estudante-ficha .candidaturas-voltar a:hover {
+  color: var(--brand-green, #5eb344);
+}
+
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .btn-primary {
+  background-color: var(--brand-green, #5eb344);
+  border-color: var(--brand-green, #5eb344);
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .btn-primary:hover,
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .btn-primary:focus {
+  background-color: #4d9a38;
+  border-color: #4d9a38;
+}
+
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .btn-outline-primary {
+  color: var(--brand-navy, #003060);
+  border-color: rgb(0 48 96 / 35%);
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .btn-outline-primary:hover,
+#page-wrapper.is-painel-page :is(.moderador-candidaturas, .moderador-estudante-ficha) .btn-outline-primary:focus {
+  background-color: var(--brand-navy, #003060);
+  border-color: var(--brand-navy, #003060);
+  color: #fff;
+}
+
+/* Modal do cadastro do candidato (triagem sem sair da lista). */
+.candidato-ficha-modal {
+  --ficha-navy: var(--brand-navy, #003060);
+}
+
+.candidato-ficha-modal .modal-dialog {
+  max-width: min(1040px, calc(100vw - 1.5rem));
+  margin: 1rem auto;
+}
+
+.candidato-ficha-modal .modal-content {
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 18px 50px rgb(0 48 96 / 22%);
+}
+
+.candidato-ficha-modal .modal-header {
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1.15rem;
+  background: var(--ficha-navy);
+  color: #fff;
+  border-bottom: 0;
+}
+
+.candidato-ficha-modal .modal-title {
+  margin: 0 auto 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.candidato-ficha-modal .js-ficha-nova-aba {
+  white-space: nowrap;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.candidato-ficha-modal .modal-body {
+  padding: 1.25rem;
+  background: #f4f7fb;
+}
+
+.candidato-ficha-modal .moderador-estudante-ficha,
+.candidato-ficha-modal .moderador-estudante-ficha--embed {
+  min-height: 0;
+  padding: 0;
+}
+
+.candidato-ficha-modal .moderador-estudante-ficha .card {
+  border: 1px solid var(--painel-line);
+  border-radius: var(--painel-radius);
+  box-shadow: var(--painel-shadow);
+  background: #fff;
+  overflow: hidden;
+}
+
+.candidato-ficha-modal .moderador-estudante-ficha__resumo {
+  border-top: 3px solid var(--brand-green, #5eb344);
+}
+
+.candidato-ficha-modal .moderador-estudante-ficha__nome {
+  color: var(--ficha-navy);
+  font-weight: 700;
+}
+
+.candidato-ficha-modal .moderador-estudante-ficha__resumo-lista li + li {
+  margin-top: 0.45rem;
+}
+
+.candidato-ficha-modal .moderador-estudante-ficha .card-header {
+  padding: 0.85rem 1.15rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--painel-table-head-ink);
+  background: linear-gradient(180deg, #f5f9fd 0%, #edf3f9 100%);
+  border-bottom: 1px solid var(--painel-line);
+}
+
+.candidato-ficha-modal .moderador-estudante-ficha .card-header i {
+  color: var(--brand-green, #5eb344);
+}
+
+.candidato-ficha-modal .moderador-estudante-ficha .card-body dl dt {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--painel-muted);
+}
+
+.candidato-ficha-modal .moderador-estudante-ficha .card-body dl dd {
+  color: var(--painel-ink);
+}
+
+.candidato-ficha-modal .candidaturas-table {
+  width: 100%;
+  margin-bottom: 0;
+  font-size: 0.9375rem;
+  color: #243447;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.candidato-ficha-modal .candidaturas-table thead th {
+  padding: 0.8rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  border-bottom: 0;
+  background: linear-gradient(90deg, var(--ficha-navy) 0%, #035a8f 100%);
+}
+
+.candidato-ficha-modal .candidaturas-table tbody td {
+  padding: 0.85rem 1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.candidato-ficha-modal .candidaturas-table tbody tr:nth-child(even) {
+  background: #fafbfc;
+}
+
+.candidato-ficha-modal .candidatura-status-badge {
+  display: inline-block;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #eef2f6;
+  color: var(--painel-ink);
+}
+
+.candidato-ficha-modal .candidatura-status--em_triagem { background: #e8eef8; color: #1e4b8a; }
+.candidato-ficha-modal .candidatura-status--aprovado { background: #e5f6ee; color: #0f6b3c; }
+.candidato-ficha-modal .candidatura-status--reprovado { background: #fdecec; color: #9b2c2c; }
+.candidato-ficha-modal .candidatura-status--lista_espera { background: #fff6e5; color: #8a5a00; }
+.candidato-ficha-modal .candidatura-status--entrevista_agendada { background: #f3eefe; color: #5b3d8f; }
+
+.candidato-ficha-modal .btn-outline-primary {
+  color: var(--ficha-navy);
+  border-color: rgb(0 48 96 / 35%);
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+@media (max-width: 767.98px) {
+  .candidato-ficha-modal .modal-header {
+    flex-wrap: wrap;
+  }
+
+  .candidato-ficha-modal .js-ficha-nova-aba {
+    order: 3;
+    margin-left: auto;
+  }
+}
+

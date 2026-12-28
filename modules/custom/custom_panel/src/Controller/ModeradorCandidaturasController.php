@@ -5,6 +5,7 @@ namespace Drupal\custom_panel\Controller;
 use Drupal\Core\Cache\Cache;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Database\Query\PagerSelectExtender;
+use Drupal\Core\Database\Query\SelectInterface;
 use Drupal\Core\Url;
 use Drupal\custom_panel\EstudanteCadastro;
 use Drupal\node\NodeInterface;
@@ -32,12 +33,34 @@ class ModeradorCandidaturasController extends ControllerBase
   ];
 
   /**
+   * Colunas ordenáveis da lista de vagas e o sentido do primeiro clique.
+   */
+  private const LISTA_SORTS = [
+    'vaga'    => 'ASC',
+    'empresa' => 'ASC',
+    'cidade'  => 'ASC',
+    'total'   => 'DESC',
+    'ultima'  => 'DESC',
+  ];
+
+  /**
+   * Colunas ordenáveis das candidaturas da vaga e o sentido do primeiro clique.
+   */
+  private const VAGA_SORTS = [
+    'candidato' => 'ASC',
+    'curso'     => 'ASC',
+    'status'    => 'ASC',
+    'data'      => 'DESC',
+  ];
+
+  /**
    * Lista vagas que possuem candidaturas.
    */
   public function listagem(Request $request): array
   {
     $q = $this->queryText($request, 'q');
-    $records = $this->vagasComCandidaturas($q);
+    $ordem = $this->queryOrdem($request, self::LISTA_SORTS, 'ultima');
+    $records = $this->vagasComCandidaturas($q, $ordem['sort'], $ordem['order']);
 
     $nids = [];
     foreach ($records as $record) {
@@ -47,7 +70,7 @@ class ModeradorCandidaturasController extends ControllerBase
     $storage = $this->entityTypeManager()->getStorage('node');
     $vagas = $nids === [] ? [] : $storage->loadMultiple($nids);
     $contagens = $this->contagensPorStatus($nids);
-    $lista_query = $this->queryLista($request, $q);
+    $lista_query = $this->queryLista($request, $q, $ordem);
 
     $rows = [];
     $cache_tags = ['node_list:candidatura', 'node_list:vagas'];
@@ -72,6 +95,11 @@ class ModeradorCandidaturasController extends ControllerBase
       ];
     }
 
+    $filter_query = [];
+    if ($q !== '') {
+      $filter_query['q'] = $q;
+    }
+
     return [
       'listing' => [
         '#theme'     => 'custom_panel_moderador_candidaturas',
@@ -79,7 +107,19 @@ class ModeradorCandidaturasController extends ControllerBase
         '#empty'     => $q === ''
           ? $this->t('Nenhuma candidatura registrada.')
           : $this->t('Nenhuma vaga encontrada para essa busca.'),
-        '#filters'   => ['q' => $q],
+        '#filters'   => [
+          'q'     => $q,
+          'sort'  => $this->ordemNaQuery($ordem, 'ultima', self::LISTA_SORTS)['sort'] ?? '',
+          'order' => $this->ordemNaQuery($ordem, 'ultima', self::LISTA_SORTS)['order'] ?? '',
+        ],
+        '#sorts'     => $this->cabecalhosOrdenaveis(
+          'custom_panel.moderador_candidaturas_listagem',
+          [],
+          $filter_query,
+          self::LISTA_SORTS,
+          'ultima',
+          $ordem
+        ),
         '#form_url'  => Url::fromRoute('custom_panel.moderador_candidaturas_listagem')->toString(),
         '#cache'     => [
           'tags'     => $cache_tags,
@@ -106,6 +146,8 @@ class ModeradorCandidaturasController extends ControllerBase
     $status = $this->queryStatus($request);
     $lista_q = $this->queryText($request, 'lista_q');
     $lista_page = $this->queryPagina($request, 'lista_page');
+    $lista_ordem = $this->queryOrdemLista($request);
+    $ordem = $this->queryOrdem($request, self::VAGA_SORTS, 'data');
     $filtrado = $candidato !== '' || $status !== '';
 
     $rows = [];
@@ -114,23 +156,12 @@ class ModeradorCandidaturasController extends ControllerBase
       $node->getCacheTags()
     );
     $sem_resultado = FALSE;
-
-    $query = $this->entityTypeManager()->getStorage('node')->getQuery()
-      ->accessCheck(FALSE)
-      ->condition('type', 'candidatura')
-      ->condition('field_candidatura_vaga', (int) $node->id());
-
-    if ($status !== '') {
-      $query->condition('field_candidatura_status', $status);
-    }
+    $uids = [];
 
     if ($candidato !== '') {
       $uids = $this->uidsPorNomeOuEmail($candidato);
       if ($uids === []) {
         $sem_resultado = TRUE;
-      }
-      else {
-        $query->condition('field_candidatura_candidato', $uids, 'IN');
       }
     }
 
@@ -138,13 +169,12 @@ class ModeradorCandidaturasController extends ControllerBase
       \Drupal::service('pager.manager')->createPager(0, self::CANDIDATURAS_PER_PAGE);
     }
     else {
-      $total = (int) (clone $query)->count()->execute();
+      $select = $this->candidaturasDaVagaSelect((int) $node->id(), $status, $uids, $ordem['sort'], $ordem['order']);
+      $total = (int) $select->countQuery()->execute()->fetchField();
       $pager = \Drupal::service('pager.manager')->createPager($total, self::CANDIDATURAS_PER_PAGE);
       $page = $pager->getCurrentPage();
-      $nids = $query
-        ->sort('created', 'DESC')
-        ->range($page * self::CANDIDATURAS_PER_PAGE, self::CANDIDATURAS_PER_PAGE)
-        ->execute();
+      $select->range($page * self::CANDIDATURAS_PER_PAGE, self::CANDIDATURAS_PER_PAGE);
+      $nids = array_map('intval', $select->execute()->fetchCol());
 
       $storage = $this->entityTypeManager()->getStorage('node');
       foreach ($storage->loadMultiple($nids) as $candidatura) {
@@ -182,6 +212,7 @@ class ModeradorCandidaturasController extends ControllerBase
       $status_options[$key] = $this->t($label);
     }
 
+    $lista_query = $this->queryListaDeVolta($lista_q, $lista_page, $lista_ordem);
     $back_query = [];
     if ($lista_q !== '') {
       $back_query['q'] = $lista_q;
@@ -189,14 +220,22 @@ class ModeradorCandidaturasController extends ControllerBase
     if ($lista_page !== NULL) {
       $back_query['page'] = $lista_page;
     }
+    $lista_ordem_query = $this->ordemNaQuery($lista_ordem, 'ultima', self::LISTA_SORTS);
+    if ($lista_ordem_query !== []) {
+      $back_query['sort'] = $lista_ordem_query['sort'];
+      $back_query['order'] = $lista_ordem_query['order'];
+    }
 
-    $clear_query = [];
-    if ($lista_q !== '') {
-      $clear_query['lista_q'] = $lista_q;
+    $clear_query = $lista_query;
+    $filter_query = $clear_query;
+    if ($candidato !== '') {
+      $filter_query['candidato'] = $candidato;
     }
-    if ($lista_page !== NULL) {
-      $clear_query['lista_page'] = $lista_page;
+    if ($status !== '') {
+      $filter_query['status'] = $status;
     }
+
+    $ordem_query = $this->ordemNaQuery($ordem, 'data', self::VAGA_SORTS);
 
     if ($rows === [] && $filtrado) {
       $empty = $this->t('Nenhuma candidatura encontrada para esses filtros.');
@@ -217,7 +256,19 @@ class ModeradorCandidaturasController extends ControllerBase
           'status'     => $status,
           'lista_q'    => $lista_q,
           'lista_page' => $lista_page ?? '',
+          'lista_sort' => $lista_query['lista_sort'] ?? '',
+          'lista_order'=> $lista_query['lista_order'] ?? '',
+          'sort'       => $ordem_query['sort'] ?? '',
+          'order'      => $ordem_query['order'] ?? '',
         ],
+        '#sorts'          => $this->cabecalhosOrdenaveis(
+          'custom_panel.moderador_candidaturas_vaga',
+          ['vaga' => $node->id()],
+          $filter_query,
+          self::VAGA_SORTS,
+          'data',
+          $ordem
+        ),
         '#form_url'       => Url::fromRoute('custom_panel.moderador_candidaturas_vaga', ['vaga' => $node->id()])->toString(),
         '#clear_url'      => Url::fromRoute('custom_panel.moderador_candidaturas_vaga', ['vaga' => $node->id()], ['query' => $clear_query])->toString(),
         '#back_url'       => Url::fromRoute('custom_panel.moderador_candidaturas_listagem', [], ['query' => $back_query])->toString(),
@@ -271,11 +322,11 @@ class ModeradorCandidaturasController extends ControllerBase
   }
 
   /**
-   * Vagas com candidatura, paginadas, da mais recente para a mais antiga.
+   * Vagas com candidatura, paginadas.
    *
    * @return list<object>
    */
-  private function vagasComCandidaturas(string $q): array
+  private function vagasComCandidaturas(string $q, string $sort, string $order): array
   {
     $database = \Drupal::database();
     $select = $database->select('node__field_candidatura_vaga', 'cv');
@@ -285,9 +336,13 @@ class ModeradorCandidaturasController extends ControllerBase
     $select->leftJoin('node_field_data', 'emp', 'emp.nid = ve.field_vaga_empresa_target_id AND emp.default_langcode = 1');
     $select->leftJoin('node__field_empresa_u', 'eu', 'eu.entity_id = v.nid AND eu.deleted = 0 AND eu.delta = 0');
     $select->leftJoin('users_field_data', 'euu', 'euu.uid = eu.field_empresa_u_target_id AND euu.default_langcode = 1');
+    $select->leftJoin('node__field_cidade', 'cid', 'cid.entity_id = v.nid AND cid.deleted = 0 AND cid.delta = 0');
     $select->addField('v', 'nid', 'vaga_nid');
     $select->addExpression('COUNT(DISTINCT c.nid)', 'total');
     $select->addExpression('MAX(c.created)', 'ultima');
+    $select->addExpression('MAX(LOWER(v.title))', 'vaga_sort');
+    $select->addExpression("MAX(LOWER(COALESCE(emp.title, euu.name, '')))", 'empresa_sort');
+    $select->addExpression("MAX(LOWER(COALESCE(cid.field_cidade_value, '')))", 'cidade_sort');
     $select->condition('cv.deleted', 0);
     $select->condition('cv.delta', 0);
     $select->condition('c.type', 'candidatura');
@@ -295,7 +350,16 @@ class ModeradorCandidaturasController extends ControllerBase
     $select->condition('v.type', 'vagas');
     $select->condition('v.default_langcode', 1);
     $select->groupBy('v.nid');
-    $select->orderBy('ultima', 'DESC');
+
+    $direction = $order === 'asc' ? 'ASC' : 'DESC';
+    $sort_map = [
+      'vaga'    => 'vaga_sort',
+      'empresa' => 'empresa_sort',
+      'cidade'  => 'cidade_sort',
+      'total'   => 'total',
+      'ultima'  => 'ultima',
+    ];
+    $select->orderBy($sort_map[$sort] ?? 'ultima', $direction);
     $select->orderBy('v.nid', 'DESC');
 
     if ($q !== '') {
@@ -318,6 +382,95 @@ class ModeradorCandidaturasController extends ControllerBase
       return [];
     }
     return $result->fetchAll();
+  }
+
+  /**
+   * Consulta paginável das candidaturas de uma vaga.
+   *
+   * @param int[] $uids
+   *   Uids do filtro de candidato; vazio = sem filtro de pessoa.
+   */
+  private function candidaturasDaVagaSelect(int $vaga_nid, string $status, array $uids, string $sort, string $order): SelectInterface
+  {
+    $database = \Drupal::database();
+    $schema = $database->schema();
+    $select = $database->select('node__field_candidatura_vaga', 'cv');
+    $select->join('node_field_data', 'c', 'c.nid = cv.entity_id');
+    $select->leftJoin('node__field_candidatura_candidato', 'cc', 'cc.entity_id = c.nid AND cc.deleted = 0 AND cc.delta = 0');
+    $select->leftJoin('users_field_data', 'u', 'u.uid = cc.field_candidatura_candidato_target_id AND u.default_langcode = 1');
+    $select->leftJoin('node__field_candidatura_status', 'st', 'st.entity_id = c.nid AND st.deleted = 0 AND st.delta = 0');
+    if ($schema->tableExists('user__field_nome_completo')) {
+      $select->leftJoin('user__field_nome_completo', 'nc', 'nc.entity_id = u.uid AND nc.deleted = 0 AND nc.delta = 0');
+    }
+    if ($schema->tableExists('user__field_nome_curso')) {
+      $select->leftJoin('user__field_nome_curso', 'cur', 'cur.entity_id = u.uid AND cur.deleted = 0 AND cur.delta = 0');
+    }
+    if ($schema->tableExists('user__field_escolaridade')) {
+      $select->leftJoin('user__field_escolaridade', 'esc', 'esc.entity_id = u.uid AND esc.deleted = 0 AND esc.delta = 0');
+    }
+    $select->addField('c', 'nid', 'candidatura_nid');
+    $select->condition('cv.deleted', 0);
+    $select->condition('cv.delta', 0);
+    $select->condition('cv.field_candidatura_vaga_target_id', $vaga_nid);
+    $select->condition('c.type', 'candidatura');
+    $select->condition('c.default_langcode', 1);
+
+    if ($status !== '') {
+      $select->condition('st.field_candidatura_status_value', $status);
+    }
+    if ($uids !== []) {
+      $select->condition('cc.field_candidatura_candidato_target_id', $uids, 'IN');
+    }
+
+    $direction = $order === 'asc' ? 'ASC' : 'DESC';
+    switch ($sort) {
+      case 'candidato':
+        $nome = $schema->tableExists('user__field_nome_completo')
+          ? "LOWER(COALESCE(NULLIF(nc.field_nome_completo_value, ''), u.name, ''))"
+          : "LOWER(COALESCE(u.name, ''))";
+        $select->addExpression($nome, 'candidato_sort');
+        $select->orderBy('candidato_sort', $direction);
+        break;
+
+      case 'curso':
+        $curso_parts = [];
+        if ($schema->tableExists('user__field_nome_curso')) {
+          $curso_parts[] = "NULLIF(cur.field_nome_curso_value, '')";
+        }
+        if ($schema->tableExists('user__field_escolaridade')) {
+          $curso_parts[] = "NULLIF(esc.field_escolaridade_value, '')";
+        }
+        $curso_expr = $curso_parts === []
+          ? "''"
+          : 'LOWER(COALESCE(' . implode(', ', $curso_parts) . ", ''))";
+        $select->addExpression($curso_expr, 'curso_sort');
+        $select->orderBy('curso_sort', $direction);
+        break;
+
+      case 'status':
+        $select->addExpression($this->statusSortExpression(), 'status_sort');
+        $select->orderBy('status_sort', $direction);
+        break;
+
+      default:
+        $select->orderBy('c.created', $direction);
+        break;
+    }
+    $select->orderBy('c.nid', 'DESC');
+
+    return $select;
+  }
+
+  /**
+   * Ordena o status pelo rótulo visível em português.
+   */
+  private function statusSortExpression(): string
+  {
+    $whens = [];
+    foreach (self::STATUS_LABELS as $key => $label) {
+      $whens[] = "WHEN '" . $key . "' THEN '" . $label . "'";
+    }
+    return 'CASE COALESCE(st.field_candidatura_status_value, \'em_triagem\') ' . implode(' ', $whens) . " ELSE '' END";
   }
 
   /**
@@ -425,19 +578,150 @@ class ModeradorCandidaturasController extends ControllerBase
   /**
    * Parâmetros que a página da vaga devolve à lista.
    *
+   * @param array{sort: string, order: string} $ordem
+   *   Ordem atual da lista de vagas.
+   *
    * @return array<string, string>
    */
-  private function queryLista(Request $request, string $q): array
+  private function queryLista(Request $request, string $q, array $ordem): array
+  {
+    return $this->queryListaDeVolta($q, $this->queryPagina($request, 'page'), $ordem);
+  }
+
+  /**
+   * Query da lista de vagas para Voltar / hidden fields.
+   *
+   * @param array{sort: string, order: string} $ordem
+   *   Ordem da lista de vagas.
+   *
+   * @return array<string, string>
+   */
+  private function queryListaDeVolta(string $q, ?string $page, array $ordem): array
   {
     $query = [];
     if ($q !== '') {
       $query['lista_q'] = $q;
     }
-    $page = $this->queryPagina($request, 'page');
     if ($page !== NULL) {
       $query['lista_page'] = $page;
     }
+    $lista = $this->ordemNaQuery($ordem, 'ultima', self::LISTA_SORTS);
+    if ($lista !== []) {
+      $query['lista_sort'] = $lista['sort'];
+      $query['lista_order'] = $lista['order'];
+    }
     return $query;
+  }
+
+  /**
+   * Links e estado dos cabeçalhos ordenáveis.
+   *
+   * @param array<string, mixed> $route_params
+   *   Parâmetros da rota.
+   * @param array<string, string> $query_base
+   *   Filtros que a ordenação deve preservar.
+   * @param array<string, string> $allowed
+   *   Coluna => sentido do primeiro clique.
+   * @param array{sort: string, order: string} $current
+   *   Ordem atual.
+   *
+   * @return array<string, array{url: string, active: bool, aria: string, icon: string}>
+   */
+  private function cabecalhosOrdenaveis(string $route, array $route_params, array $query_base, array $allowed, string $default_sort, array $current): array
+  {
+    $headers = [];
+    foreach ($allowed as $key => $primeiro) {
+      $next_order = $key === $current['sort']
+        ? ($current['order'] === 'asc' ? 'desc' : 'asc')
+        : strtolower($primeiro);
+      $query = $query_base;
+      unset($query['page'], $query['sort'], $query['order']);
+      $proxima = ['sort' => $key, 'order' => $next_order];
+      $na_query = $this->ordemNaQuery($proxima, $default_sort, $allowed);
+      if ($na_query !== []) {
+        $query['sort'] = $na_query['sort'];
+        $query['order'] = $na_query['order'];
+      }
+      $active = $key === $current['sort'];
+      $headers[$key] = [
+        'url'    => Url::fromRoute($route, $route_params, ['query' => $query])->toString(),
+        'active' => $active,
+        'aria'   => $active ? ($current['order'] === 'asc' ? 'ascending' : 'descending') : 'none',
+        'icon'   => $active ? ($current['order'] === 'asc' ? '↑' : '↓') : '↕',
+      ];
+    }
+    return $headers;
+  }
+
+  /**
+   * @param array<string, string> $allowed
+   *   Colunas permitidas.
+   *
+   * @return array{sort: string, order: string}
+   */
+  private function queryOrdem(Request $request, array $allowed, string $default_sort): array
+  {
+    $sort = $this->queryText($request, 'sort');
+    $order = strtolower($this->queryText($request, 'order'));
+    if (!isset($allowed[$sort])) {
+      return [
+        'sort'  => $default_sort,
+        'order' => strtolower($allowed[$default_sort]),
+      ];
+    }
+    if ($order !== 'asc' && $order !== 'desc') {
+      $order = strtolower($allowed[$sort]);
+    }
+    return [
+      'sort'  => $sort,
+      'order' => $order,
+    ];
+  }
+
+  /**
+   * Ordem da lista de vagas trazida de volta pela página da vaga.
+   *
+   * @return array{sort: string, order: string}
+   */
+  private function queryOrdemLista(Request $request): array
+  {
+    $sort = $this->queryText($request, 'lista_sort');
+    $order = strtolower($this->queryText($request, 'lista_order'));
+    if (!isset(self::LISTA_SORTS[$sort])) {
+      return [
+        'sort'  => 'ultima',
+        'order' => 'desc',
+      ];
+    }
+    if ($order !== 'asc' && $order !== 'desc') {
+      $order = strtolower(self::LISTA_SORTS[$sort]);
+    }
+    return [
+      'sort'  => $sort,
+      'order' => $order,
+    ];
+  }
+
+  /**
+   * Omite sort/order quando coincidem com o padrão da tela.
+   *
+   * @param array{sort: string, order: string} $ordem
+   *   Ordem atual.
+   * @param array<string, string> $allowed
+   *   Colunas permitidas.
+   *
+   * @return array{sort?: string, order?: string}
+   */
+  private function ordemNaQuery(array $ordem, string $default_sort, array $allowed): array
+  {
+    $default_order = strtolower($allowed[$default_sort]);
+    if ($ordem['sort'] === $default_sort && $ordem['order'] === $default_order) {
+      return [];
+    }
+    return [
+      'sort'  => $ordem['sort'],
+      'order' => $ordem['order'],
+    ];
   }
 
   private function findVaga(int $nid): ?NodeInterface

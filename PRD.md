@@ -51,7 +51,7 @@ Permitir que estudantes descubram e se candidatem a vagas de estágio, que empre
 | UC-10 | Acompanhar candidaturas (estudante) | Candidato | `/painel/estudante/vagas-aplicadas` |
 | UC-11 | Publicar / gerir vagas | Empresa / Admin | Node `vagas` vinculado a `field_empresa_u`; notificação a moderadores |
 | UC-12 | Ver candidaturas recebidas | Empresa | `/painel/empresa/candidaturas` (vagas da própria empresa) |
-| UC-13 | Triagem de candidaturas | Moderador / Admin | `/painel/moderador/candidaturas` lista vagas com candidaturas **neste site** (não inclui LinkedIn); `/painel/moderador/candidaturas/vaga/{vaga}` triagem com **Ver cadastro**; `/painel/moderador/estudantes/{user}` ficha completa (feature **083**); `/painel/moderador/candidatos/lista` listagem custom de estudantes (feature **081**/**083**); POST de status; menu `moderador` (sidebar): Candidaturas, Vagas, Estudantes, Empresas (feature **072** / `11104`); também Admin → Conteúdo (`custom_panel.admin_candidaturas`); bloco sidebar para `administrator` (`11053`) |
+| UC-13 | Triagem de candidaturas | Moderador / Admin | `/painel/moderador/candidaturas` lista vagas com candidaturas **neste site** (não inclui LinkedIn), ordenável pelo cabeçalho (feature **084**); `/painel/moderador/candidaturas/vaga/{vaga}` triagem com **Ver cadastro**, também ordenável pelo cabeçalho; `/painel/moderador/estudantes/{user}` ficha completa (feature **083**); `/painel/moderador/candidatos/lista` listagem custom de estudantes (feature **081**/**083**); POST de status; menu `moderador` (sidebar): Candidaturas, Vagas, Estudantes, Empresas (feature **072** / `11104`); também Admin → Conteúdo (`custom_panel.admin_candidaturas`); bloco sidebar para `administrator` (`11053`) |
 | UC-14 | Alterar senha | Candidato / Empresa | Rotas dedicadas no painel |
 | UC-15 | Lookup de CEP | Formulários | `GET /api/cep/{cep}` (proxy ViaCEP, flood-limited) |
 | UC-16 | Páginas institucionais | Público | Nodes/páginas (`sobre-nos`, `para-sua-empresa`, `estudantes`) e blocos/banners |
@@ -537,8 +537,8 @@ Pergunta padrão: *“Essa alteração estrutural exige atualização no PRD.md?
 | `/painel/empresa/alterar-senha` | empresa |
 | `/painel/empresa/candidaturas` | empresa |
 | `/painel/empresa/vagas/nova` | empresa/moderador/admin — alias limpo → `/node/add/vagas` (`create vagas content`; `custom_configs_update_11110`) |
-| `/painel/moderador/candidaturas` | moderador+admin — vagas com candidaturas, paginada (feature **081**) |
-| `/painel/moderador/candidaturas/vaga/{vaga}` | moderador+admin — candidaturas da vaga, paginada (feature **081**) |
+| `/painel/moderador/candidaturas` | moderador+admin — vagas com candidaturas, paginada (feature **081**); ordenação por Vaga, Empresa, Cidade, Candidaturas e Última (feature **084**) |
+| `/painel/moderador/candidaturas/vaga/{vaga}` | moderador+admin — candidaturas da vaga, paginada (feature **081**); ordenação por Candidato, Curso, Status e Data (feature **084**) |
 | `/painel/moderador/vagas/lista` | moderador+admin — listagem operacional (feature **072**; menu sidebar) |
 | `/painel/moderador/candidatos/lista` | moderador+admin — listagem SQL de estudantes + **Ver cadastro** (feature **083**; `11123` desativa View `page_2` legado) |
 | `/painel/moderador/estudantes/{user}` | moderador+admin — ficha de leitura do cadastro + candidaturas do aluno (feature **083**) |

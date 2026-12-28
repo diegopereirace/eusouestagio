@@ -7,11 +7,19 @@
  * - rows: vaga_titulo, vaga_url, empresa, cidade, total, ultima, status_counts.
  * - empty: Mensagem quando não há vagas.
  * - filters.q: Busca atual.
+ * - filters.sort, filters.order: Ordem atual, vazios no padrão.
+ * - sorts: Cabeçalhos ordenáveis (url, active, aria, icon).
  * - form_url: Action do filtro, sem query de página.
  */
 #}
 <div class="moderador-candidaturas">
   <form class="candidaturas-filtros" method="get" action="{{ form_url }}">
+    {% if filters.sort %}
+      <input type="hidden" name="sort" value="{{ filters.sort }}">
+    {% endif %}
+    {% if filters.order %}
+      <input type="hidden" name="order" value="{{ filters.order }}">
+    {% endif %}
     <div class="candidaturas-filtros__item candidaturas-filtros__item--busca">
       <label for="candidaturas-q">{{ 'Buscar'|t }}</label>
       <input type="text" id="candidaturas-q" name="q" value="{{ filters.q }}" placeholder="{{ 'Vaga ou empresa'|t }}">
@@ -31,12 +39,37 @@
           <table class="candidaturas-table">
             <thead>
               <tr>
-                <th>{{ 'Vaga'|t }}</th>
-                <th>{{ 'Empresa'|t }}</th>
-                <th>{{ 'Cidade'|t }}</th>
-                <th>{{ 'Candidaturas'|t }}</th>
+                <th aria-sort="{{ sorts.vaga.aria }}">
+                  <a class="candidaturas-table__sort{{ sorts.vaga.active ? ' is-active' : '' }}" href="{{ sorts.vaga.url }}">
+                    {{ 'Vaga'|t }}
+                    <span class="candidaturas-table__sort-icon" aria-hidden="true">{{ sorts.vaga.icon }}</span>
+                  </a>
+                </th>
+                <th aria-sort="{{ sorts.empresa.aria }}">
+                  <a class="candidaturas-table__sort{{ sorts.empresa.active ? ' is-active' : '' }}" href="{{ sorts.empresa.url }}">
+                    {{ 'Empresa'|t }}
+                    <span class="candidaturas-table__sort-icon" aria-hidden="true">{{ sorts.empresa.icon }}</span>
+                  </a>
+                </th>
+                <th aria-sort="{{ sorts.cidade.aria }}">
+                  <a class="candidaturas-table__sort{{ sorts.cidade.active ? ' is-active' : '' }}" href="{{ sorts.cidade.url }}">
+                    {{ 'Cidade'|t }}
+                    <span class="candidaturas-table__sort-icon" aria-hidden="true">{{ sorts.cidade.icon }}</span>
+                  </a>
+                </th>
+                <th aria-sort="{{ sorts.total.aria }}">
+                  <a class="candidaturas-table__sort{{ sorts.total.active ? ' is-active' : '' }}" href="{{ sorts.total.url }}">
+                    {{ 'Candidaturas'|t }}
+                    <span class="candidaturas-table__sort-icon" aria-hidden="true">{{ sorts.total.icon }}</span>
+                  </a>
+                </th>
                 <th>{{ 'Status'|t }}</th>
-                <th>{{ 'Última'|t }}</th>
+                <th aria-sort="{{ sorts.ultima.aria }}">
+                  <a class="candidaturas-table__sort{{ sorts.ultima.active ? ' is-active' : '' }}" href="{{ sorts.ultima.url }}">
+                    {{ 'Última'|t }}
+                    <span class="candidaturas-table__sort-icon" aria-hidden="true">{{ sorts.ultima.icon }}</span>
+                  </a>
+                </th>
                 <th class="candidaturas-table__acao">{{ 'Ação'|t }}</th>
               </tr>
             </thead>

@@ -9,7 +9,8 @@
  * - empty: Mensagem quando não há candidaturas.
  * - status_options: {chave: label}.
  * - update_url: Endpoint POST de status.
- * - filters: candidato, status, lista_q, lista_page.
+ * - filters: candidato, status, lista_q, lista_page, lista_sort, lista_order, sort, order.
+ * - sorts: Cabeçalhos ordenáveis (url, active, aria, icon).
  * - form_url, clear_url, back_url.
  */
 #}
@@ -26,6 +27,18 @@
     {% endif %}
     {% if filters.lista_page %}
       <input type="hidden" name="lista_page" value="{{ filters.lista_page }}">
+    {% endif %}
+    {% if filters.lista_sort %}
+      <input type="hidden" name="lista_sort" value="{{ filters.lista_sort }}">
+    {% endif %}
+    {% if filters.lista_order %}
+      <input type="hidden" name="lista_order" value="{{ filters.lista_order }}">
+    {% endif %}
+    {% if filters.sort %}
+      <input type="hidden" name="sort" value="{{ filters.sort }}">
+    {% endif %}
+    {% if filters.order %}
+      <input type="hidden" name="order" value="{{ filters.order }}">
     {% endif %}
     <div class="candidaturas-filtros__item candidaturas-filtros__item--busca">
       <label for="candidaturas-candidato">{{ 'Candidato'|t }}</label>
@@ -55,10 +68,30 @@
           <table class="candidaturas-table" data-update-url="{{ update_url }}">
             <thead>
               <tr>
-                <th>{{ 'Candidato'|t }}</th>
-                <th>{{ 'Curso / escolaridade'|t }}</th>
-                <th>{{ 'Status'|t }}</th>
-                <th>{% trans with {'context': 'datetime'} %}Data{% endtrans %}</th>
+                <th aria-sort="{{ sorts.candidato.aria }}">
+                  <a class="candidaturas-table__sort{{ sorts.candidato.active ? ' is-active' : '' }}" href="{{ sorts.candidato.url }}">
+                    {{ 'Candidato'|t }}
+                    <span class="candidaturas-table__sort-icon" aria-hidden="true">{{ sorts.candidato.icon }}</span>
+                  </a>
+                </th>
+                <th aria-sort="{{ sorts.curso.aria }}">
+                  <a class="candidaturas-table__sort{{ sorts.curso.active ? ' is-active' : '' }}" href="{{ sorts.curso.url }}">
+                    {{ 'Curso / escolaridade'|t }}
+                    <span class="candidaturas-table__sort-icon" aria-hidden="true">{{ sorts.curso.icon }}</span>
+                  </a>
+                </th>
+                <th aria-sort="{{ sorts.status.aria }}">
+                  <a class="candidaturas-table__sort{{ sorts.status.active ? ' is-active' : '' }}" href="{{ sorts.status.url }}">
+                    {{ 'Status'|t }}
+                    <span class="candidaturas-table__sort-icon" aria-hidden="true">{{ sorts.status.icon }}</span>
+                  </a>
+                </th>
+                <th aria-sort="{{ sorts.data.aria }}">
+                  <a class="candidaturas-table__sort{{ sorts.data.active ? ' is-active' : '' }}" href="{{ sorts.data.url }}">
+                    {% trans with {'context': 'datetime'} %}Data{% endtrans %}
+                    <span class="candidaturas-table__sort-icon" aria-hidden="true">{{ sorts.data.icon }}</span>
+                  </a>
+                </th>
                 <th class="candidaturas-table__acao">{{ 'Ação'|t }}</th>
               </tr>
             </thead>

@@ -6,6 +6,7 @@ use Drupal\Core\Cache\Cache;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Database\Query\PagerSelectExtender;
 use Drupal\Core\Url;
+use Drupal\custom_panel\EstudanteCadastro;
 use Drupal\node\NodeInterface;
 use Drupal\user\UserInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -60,6 +61,7 @@ class ModeradorCandidaturasController extends ControllerBase
       $cidade = trim((string) ($vaga->get('field_cidade')->value ?? ''));
       $cache_tags = Cache::mergeTags($cache_tags, $vaga->getCacheTags());
 
+      $em_triagem = (int) (($contagens[$nid] ?? [])['em_triagem'] ?? 0);
       $rows[] = [
         'vaga_titulo'   => $vaga->label(),
         'vaga_url'      => Url::fromRoute('custom_panel.moderador_candidaturas_vaga', ['vaga' => $nid], ['query' => $lista_query])->toString(),
@@ -68,6 +70,7 @@ class ModeradorCandidaturasController extends ControllerBase
         'total'         => (int) $record->total,
         'ultima'        => \Drupal::service('date.formatter')->format((int) $record->ultima, 'short'),
         'status_counts' => $this->resumoStatus($contagens[$nid] ?? []),
+        'em_triagem'    => $em_triagem,
       ];
     }
 
@@ -157,14 +160,19 @@ class ModeradorCandidaturasController extends ControllerBase
         }
         $cache_tags = Cache::mergeTags($cache_tags, $candidatura->getCacheTags());
         $email = $pessoa ? (string) $pessoa->getEmail() : '';
+        $telefone = $pessoa ? EstudanteCadastro::fieldVal($pessoa, 'field_telefone') : '';
+        $curso = $pessoa ? $this->cursoOuEscolaridade($pessoa) : '—';
+        $cadastro_url = $pessoa
+          ? Url::fromRoute('custom_panel.moderador_estudante_ficha', ['user' => $pessoa->id()])->toString()
+          : NULL;
 
         $rows[] = [
           'candidatura_nid' => $candidatura->id(),
           'candidato_nome'  => $pessoa ? $pessoa->getDisplayName() : '—',
           'candidato_email' => $email,
-          'candidato_url'   => $pessoa
-            ? Url::fromRoute('entity.user.canonical', ['user' => $pessoa->id()])->toString()
-            : NULL,
+          'candidato_telefone' => $telefone !== '' ? $telefone : '—',
+          'curso'           => $curso,
+          'cadastro_url'    => $cadastro_url,
           'data'            => \Drupal::service('date.formatter')->format($candidatura->getCreatedTime(), 'short'),
           'status_key'      => $status_key,
           'status_label'    => $this->t(self::STATUS_LABELS[$status_key] ?? $status_key),
@@ -497,6 +505,16 @@ class ModeradorCandidaturasController extends ControllerBase
       return NULL;
     }
     return (string) $page;
+  }
+
+  private function cursoOuEscolaridade(UserInterface $user): string
+  {
+    $curso = EstudanteCadastro::fieldVal($user, 'field_nome_curso');
+    if ($curso !== '') {
+      return $curso;
+    }
+    $escolaridade = EstudanteCadastro::fieldVal($user, 'field_escolaridade');
+    return $escolaridade !== '' ? $escolaridade : '—';
   }
 
 }

@@ -121,6 +121,7 @@ class PanelPageHeaderBlock extends BlockBase implements ContainerFactoryPluginIn
     return [
       '#theme' => 'custom_panel_page_header',
       '#title' => $title,
+      '#subtitle' => $route->getDefault('_subtitle'),
       '#role_label' => $this->resolveRoleLabel(),
       '#painel_url' => $painel_url,
       '#cache' => [

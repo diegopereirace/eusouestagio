@@ -60,6 +60,7 @@
             <thead>
               <tr>
                 <th>{{ 'Candidato'|t }}</th>
+                <th>{{ 'Curso / escolaridade'|t }}</th>
                 <th>{{ 'Data'|t }}</th>
                 <th>{{ 'Status'|t }}</th>
                 <th class="candidaturas-table__acao">{{ 'Ação'|t }}</th>
@@ -69,15 +70,15 @@
               {% for row in rows %}
                 <tr data-nid="{{ row.candidatura_nid }}">
                   <td class="candidaturas-table__candidato">
-                    {% if row.candidato_url %}
-                      <a class="candidaturas-table__titulo" href="{{ row.candidato_url }}" target="_blank" rel="noopener">{{ row.candidato_nome }}</a>
-                    {% else %}
-                      <span class="candidaturas-table__titulo">{{ row.candidato_nome }}</span>
-                    {% endif %}
+                    <span class="candidaturas-table__titulo">{{ row.candidato_nome }}</span>
                     {% if row.candidato_email %}
                       <span class="candidaturas-table__email">{{ row.candidato_email }}</span>
                     {% endif %}
+                    {% if row.candidato_telefone and row.candidato_telefone != '—' %}
+                      <span class="candidaturas-table__telefone">{{ row.candidato_telefone }}</span>
+                    {% endif %}
                   </td>
+                  <td>{{ row.curso }}</td>
                   <td class="candidaturas-table__data">{{ row.data }}</td>
                   <td>
                     <span class="badge candidatura-status-badge candidatura-status--{{ row.status_key }}">
@@ -86,6 +87,9 @@
                   </td>
                   <td class="candidaturas-table__acao">
                     <div class="candidaturas-acao">
+                      {% if row.cadastro_url %}
+                        <a class="btn btn-sm btn-outline-primary candidaturas-acao__cadastro" href="{{ row.cadastro_url }}">{{ 'Ver cadastro'|t }}</a>
+                      {% endif %}
                       <select class="form-select form-select-sm js-status-select">
                         {% for key, label in status_options %}
                           <option value="{{ key }}"{% if key == row.status_key %} selected{% endif %}>

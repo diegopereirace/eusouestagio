@@ -1165,7 +1165,7 @@ display:
         metatag_display_extender:
           metatags: {  }
           tokenize: false
-      path: painel/moderador/candidatos/lista
+      path: painel/moderador/candidatos/lista-view-legado
     cache_metadata:
       max-age: 0
       contexts:

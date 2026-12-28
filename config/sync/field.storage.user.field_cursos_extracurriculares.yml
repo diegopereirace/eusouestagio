@@ -1,0 +1,21 @@
+uuid: 8a1c2d3e-4f5b-6789-a0bc-def123450005
+langcode: pt-br
+status: true
+dependencies:
+  module:
+    - entity_reference_revisions
+    - paragraphs
+    - user
+id: user.field_cursos_extracurriculares
+field_name: field_cursos_extracurriculares
+entity_type: user
+type: entity_reference_revisions
+settings:
+  target_type: paragraph
+module: entity_reference_revisions
+locked: false
+cardinality: -1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

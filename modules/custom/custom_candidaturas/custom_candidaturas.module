@@ -24,7 +24,7 @@ function custom_candidaturas_mail(string $key, array &$message, array $params): 
   );
 
   $paragraphs = [
-    (string) $t->translate('Olá, moderador(a)! Um candidato se inscreveu em uma vaga na plataforma.'),
+    (string) $t->translate('Olá, moderador(a)! Esta mensagem é uma nova candidatura a vaga, não um cadastro solto no site.'),
   ];
   if (!empty($params['tem_empresa'])) {
     $paragraphs[] = (string) $t->translate(
@@ -62,10 +62,10 @@ function custom_candidaturas_mail(string $key, array &$message, array $params): 
 
   \Drupal::service('custom_configs.mail_fragment')->apply(
     $message,
-    (string) $t->translate('Nova candidatura registrada'),
+    (string) $t->translate('Nova candidatura'),
     $paragraphs,
     $rows,
     (string) ($params['vaga_url'] ?? ''),
-    (string) $t->translate('Ver vaga'),
+    (string) $t->translate('Ver candidatura'),
   );
 }

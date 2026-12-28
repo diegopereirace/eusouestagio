@@ -1,0 +1,70 @@
+{#
+/**
+ * @file
+ * Painel do moderador: lista de estudantes cadastrados.
+ *
+ * Variables:
+ * - rows: nome, email, telefone, curso, cidade, created, url.
+ * - empty, filters.user, form_url.
+ */
+#}
+<div class="moderador-candidaturas moderador-estudantes">
+  <form class="candidaturas-filtros" method="get" action="{{ form_url }}">
+    <div class="candidaturas-filtros__item candidaturas-filtros__item--busca">
+      <label for="estudantes-user">{{ 'Buscar'|t }}</label>
+      <input type="text" id="estudantes-user" name="user" value="{{ filters.user }}" placeholder="{{ 'Nome ou e-mail'|t }}">
+    </div>
+    <div class="candidaturas-filtros__actions">
+      <button type="submit" class="btn btn-primary">{{ 'Filtrar'|t }}</button>
+      {% if filters.user %}
+        <a href="{{ form_url }}" class="btn btn-outline-secondary">{{ 'Limpar'|t }}</a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if rows is not empty %}
+    <div class="card">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="candidaturas-table">
+            <thead>
+              <tr>
+                <th>{{ 'Nome'|t }}</th>
+                <th>{{ 'E-mail'|t }}</th>
+                <th>{{ 'Telefone'|t }}</th>
+                <th>{{ 'Curso'|t }}</th>
+                <th>{{ 'Cidade'|t }}</th>
+                <th>{{ 'Membro desde'|t }}</th>
+                <th class="candidaturas-table__acao">{{ 'Ação'|t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+                <tr>
+                  <td>
+                    <a class="candidaturas-table__titulo" href="{{ row.url }}">{{ row.nome }}</a>
+                  </td>
+                  <td class="candidaturas-table__email">{{ row.email }}</td>
+                  <td>{{ row.telefone != '' ? row.telefone : '—' }}</td>
+                  <td>{{ row.curso != '' ? row.curso : '—' }}</td>
+                  <td>{{ row.cidade != '' ? row.cidade : '—' }}</td>
+                  <td class="candidaturas-table__data">{{ row.created }}</td>
+                  <td class="candidaturas-table__acao">
+                    <a class="btn btn-sm btn-primary" href="{{ row.url }}">{{ 'Ver cadastro'|t }}</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="card">
+      <div class="card-body text-center py-5">
+        <i class="fa-regular fa-inbox fa-3x text-muted mb-3 d-block"></i>
+        <p class="text-muted mb-0">{{ empty }}</p>
+      </div>
+    </div>
+  {% endif %}
+</div>

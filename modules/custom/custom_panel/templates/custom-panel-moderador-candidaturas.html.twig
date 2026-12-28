@@ -44,6 +44,9 @@
                 <tr>
                   <td>
                     <a class="candidaturas-table__titulo" href="{{ row.vaga_url }}">{{ row.vaga_titulo }}</a>
+                    {% if row.em_triagem > 0 %}
+                      <span class="badge candidatura-status-badge candidatura-status--em_triagem candidaturas-triagem-badge">{{ 'Em triagem'|t }}: {{ row.em_triagem }}</span>
+                    {% endif %}
                   </td>
                   <td>{{ row.empresa }}</td>
                   <td>{{ row.cidade }}</td>
@@ -59,7 +62,7 @@
                   </td>
                   <td class="candidaturas-table__data">{{ row.ultima }}</td>
                   <td class="candidaturas-table__acao">
-                    <a class="btn btn-sm btn-primary" href="{{ row.vaga_url }}">{{ 'Ver candidaturas'|t }}</a>
+                    <a class="btn btn-sm btn-primary" href="{{ row.vaga_url }}">{{ 'Ver candidatos'|t }}</a>
                   </td>
                 </tr>
               {% endfor %}

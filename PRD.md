@@ -51,7 +51,7 @@ Permitir que estudantes descubram e se candidatem a vagas de estágio, que empre
 | UC-10 | Acompanhar candidaturas (estudante) | Candidato | `/painel/estudante/vagas-aplicadas` |
 | UC-11 | Publicar / gerir vagas | Empresa / Admin | Node `vagas` vinculado a `field_empresa_u`; notificação a moderadores |
 | UC-12 | Ver candidaturas recebidas | Empresa | `/painel/empresa/candidaturas` (vagas da própria empresa) |
-| UC-13 | Triagem de candidaturas | Moderador / Admin | `/painel/moderador/candidaturas` lista vagas com candidaturas; `/painel/moderador/candidaturas/vaga/{vaga}` lista e atualiza o status (feature **081**); POST de status; menu `moderador` (sidebar): Candidaturas, Vagas, Estudantes, Empresas (feature **072** / `11104`); também Admin → Conteúdo (`custom_panel.admin_candidaturas`); bloco sidebar para `administrator` (`11053`) |
+| UC-13 | Triagem de candidaturas | Moderador / Admin | `/painel/moderador/candidaturas` lista vagas com candidaturas **neste site** (não inclui LinkedIn); `/painel/moderador/candidaturas/vaga/{vaga}` triagem com **Ver cadastro**; `/painel/moderador/estudantes/{user}` ficha completa (feature **083**); `/painel/moderador/candidatos/lista` listagem custom de estudantes (feature **081**/**083**); POST de status; menu `moderador` (sidebar): Candidaturas, Vagas, Estudantes, Empresas (feature **072** / `11104`); também Admin → Conteúdo (`custom_panel.admin_candidaturas`); bloco sidebar para `administrator` (`11053`) |
 | UC-14 | Alterar senha | Candidato / Empresa | Rotas dedicadas no painel |
 | UC-15 | Lookup de CEP | Formulários | `GET /api/cep/{cep}` (proxy ViaCEP, flood-limited) |
 | UC-16 | Páginas institucionais | Público | Nodes/páginas (`sobre-nos`, `para-sua-empresa`, `estudantes`) e blocos/banners |
@@ -64,7 +64,8 @@ Candidato autenticado → POST /vaga/apply/{nid}
       field_candidatura_candidato → user (candidato)
       field_candidatura_vaga → node (vagas)
       field_candidatura_status → em_triagem (default)
-  → e-mail de confirmação ao candidato (quando configurado)
+  → e-mail de confirmação ao candidato (`candidatura_confirmacao`)
+  → alerta **Nova candidatura** para `custom_notifications.settings:alert_recipients` (feature **083**; padrão `contato@eusouestagio.com.br`)
   → moderador altera status no painel
   → empresa visualiza candidaturas das suas vagas
 ```
@@ -398,15 +399,15 @@ Endpoints JSON existentes são **auxiliares ao front Twig/JS**, não API públic
 
 | Módulo | Key | Destinatário |
 |--------|-----|--------------|
-| `custom_notifications` | `nova_vaga_moderadores` | Moderadores |
-| `custom_notifications` | `nova_empresa_moderadores` | Moderadores |
-| `custom_notifications` | `novo_candidato_moderadores` | Moderadores |
-| `custom_candidaturas` | `nova_candidatura_moderadores` | Moderadores |
+| `custom_notifications` | `nova_vaga_moderadores` | `alert_recipients` (padrão `contato@eusouestagio.com.br`) |
+| `custom_notifications` | `nova_empresa_moderadores` | `alert_recipients` |
+| `custom_notifications` | `novo_candidato_moderadores` | `alert_recipients` — assunto **Novo cadastro no site**; CTA ficha `/painel/moderador/estudantes/{uid}` |
+| `custom_candidaturas` | `nova_candidatura_moderadores` | `alert_recipients` — assunto **Nova candidatura** + nome da vaga; CTA triagem da vaga |
 | `custom_panel` | `candidatura_confirmacao` | Candidato |
 | `custom_panel` | `candidatura_status_alterado` | Candidato |
 | Core user | conta, senha, ativação, bloqueio e cancelamento | Usuário |
 
-O invólucro de todos os disparos é `themes/custom/default/templates/mimemail-message.html.twig` (Mail System com tema `default`, o tema do site). O miolo é o fragmento `custom_configs.mail_fragment`: logo em `public://email/logo-email.png`, botão com URL absoluta e o mesmo endereço em texto. Cadastro de estudante ou empresa inclui link para `/user/{uid}`.
+O invólucro de todos os disparos é `themes/custom/default/templates/mimemail-message.html.twig` (Mail System com tema `default`, o tema do site). O miolo é o fragmento `custom_configs.mail_fragment`: logo em `public://email/logo-email.png`, botão com URL absoluta e o mesmo endereço em texto. Cadastro de estudante: CTA para ficha no painel do moderador (feature **083**); empresa mantém link administrativo conforme template legado.
 
 ### 5.4 Futuro (fora do baseline)
 
@@ -521,7 +522,7 @@ Pergunta padrão: *“Essa alteração estrutural exige atualização no PRD.md?
 
 | Path | Role |
 |------|------|
-| `/cadastro/candidato` | anônimo — banner `<picture>` + card (feature **059**); redirect pós-login automático → `/painel/estudante/perfil` |
+| `/cadastro/candidato` | anônimo — banner `<picture>` + card (feature **059**); `?destination=` interno preservado (ex.: vaga) para pós-ativação (feature **083**); sem destination → `/painel/estudante/perfil` |
 | `/termos-de-uso` | público — Página Básica seed (`custom_configs_update_11089`; UUID `a1b2c3d4-…abc01`); texto jurídico v1.0 de `assets/legal/termos-de-uso.html` via `11107` (só se body vazio/placeholder) |
 | `/politica-de-privacidade` | público — Página Básica seed (`custom_configs_update_11089`; UUID `a1b2c3d4-…abc02`); texto jurídico v1.0 de `assets/legal/politica-de-privacidade.html` via `11107` (só se body vazio/placeholder) |
 | `/cadastro/empresa` | anônimo |
@@ -539,7 +540,8 @@ Pergunta padrão: *“Essa alteração estrutural exige atualização no PRD.md?
 | `/painel/moderador/candidaturas` | moderador+admin — vagas com candidaturas, paginada (feature **081**) |
 | `/painel/moderador/candidaturas/vaga/{vaga}` | moderador+admin — candidaturas da vaga, paginada (feature **081**) |
 | `/painel/moderador/vagas/lista` | moderador+admin — listagem operacional (feature **072**; menu sidebar) |
-| `/painel/moderador/candidatos/lista` | moderador+admin — View estudantes (menu sidebar **072**) |
+| `/painel/moderador/candidatos/lista` | moderador+admin — listagem SQL de estudantes + **Ver cadastro** (feature **083**; `11123` desativa View `page_2` legado) |
+| `/painel/moderador/estudantes/{user}` | moderador+admin — ficha de leitura do cadastro + candidaturas do aluno (feature **083**) |
 | `/painel/moderador/empresas/lista` | moderador+admin — View empresas (menu sidebar **072**) |
 | `/vaga/apply/{node}` | candidato POST |
 | `/api/cep/{cep}` | público GET |

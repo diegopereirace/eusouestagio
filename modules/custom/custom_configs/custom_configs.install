@@ -21406,3 +21406,203 @@ function _custom_configs_repair_watchdog_placeholders(array &$sandbox): string {
     '@wid' => $sandbox['last_wid'],
   ]);
 }
+
+/**
+ * Feature 083: campos do cadastro, alertas, permissão de candidatura, rota estudantes.
+ */
+function custom_configs_update_11123(): string {
+  $parts = [
+    _custom_configs_ensure_candidato_cadastro_fields_083(),
+    _custom_configs_ensure_alert_recipients_083(),
+    _custom_configs_disable_user_admin_people_page_2_083(),
+    _custom_configs_grant_candidato_create_candidatura_083(),
+  ];
+  return implode(' ', array_filter($parts));
+}
+
+/**
+ * Garante storages/instances dos campos do cadastro de candidato (083).
+ */
+function _custom_configs_ensure_candidato_cadastro_fields_083(): string {
+  $parts = [];
+
+  $storages = [
+    'field_rg' => ['max_length' => 20],
+    'field_nome_curso' => ['max_length' => 255],
+    'field_duracao_curso' => ['max_length' => 100],
+    'field_numero_matricula' => ['max_length' => 100],
+  ];
+
+  foreach ($storages as $field_name => $settings) {
+    if (!\Drupal\field\Entity\FieldStorageConfig::loadByName('user', $field_name)) {
+      \Drupal\field\Entity\FieldStorageConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'user',
+        'type' => 'string',
+        'settings' => $settings + [
+          'case_sensitive' => FALSE,
+          'is_ascii' => FALSE,
+        ],
+        'cardinality' => 1,
+        'translatable' => TRUE,
+      ])->save();
+      $parts[] = (string) t('Storage user.@field criado.', ['@field' => $field_name]);
+    }
+    if (!\Drupal\field\Entity\FieldConfig::loadByName('user', 'user', $field_name)) {
+      \Drupal\field\Entity\FieldConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'user',
+        'bundle' => 'user',
+        'label' => match ($field_name) {
+          'field_rg' => 'RG',
+          'field_nome_curso' => 'Nome do curso',
+          'field_duracao_curso' => 'Duração do curso',
+          'field_numero_matricula' => 'Número da matrícula',
+          default => $field_name,
+        },
+        'required' => $field_name === 'field_rg',
+      ])->save();
+      $parts[] = (string) t('Instance user.@field criada.', ['@field' => $field_name]);
+    }
+  }
+
+  if (!\Drupal\field\Entity\FieldStorageConfig::loadByName('user', 'field_cursos_extracurriculares')) {
+    \Drupal\field\Entity\FieldStorageConfig::create([
+      'field_name' => 'field_cursos_extracurriculares',
+      'entity_type' => 'user',
+      'type' => 'entity_reference_revisions',
+      'settings' => ['target_type' => 'paragraph'],
+      'cardinality' => -1,
+      'translatable' => TRUE,
+    ])->save();
+    $parts[] = (string) t('Storage user.field_cursos_extracurriculares criado.');
+  }
+
+  if (!\Drupal\field\Entity\FieldConfig::loadByName('user', 'user', 'field_cursos_extracurriculares')) {
+    \Drupal\field\Entity\FieldConfig::create([
+      'field_name' => 'field_cursos_extracurriculares',
+      'entity_type' => 'user',
+      'bundle' => 'user',
+      'label' => 'Cursos extracurriculares',
+      'settings' => [
+        'handler' => 'default:paragraph',
+        'handler_settings' => [
+          'target_bundles' => ['curso_extracurricular' => 'curso_extracurricular'],
+          'negate' => 0,
+          'target_bundles_drag_drop' => [
+            'curso_extracurricular' => ['enabled' => TRUE, 'weight' => 0],
+          ],
+        ],
+      ],
+    ])->save();
+    $parts[] = (string) t('Instance user.field_cursos_extracurriculares criada.');
+  }
+
+  /** @var \Drupal\Core\Entity\Entity\EntityViewDisplay|null $display */
+  $display = \Drupal::entityTypeManager()
+    ->getStorage('entity_view_display')
+    ->load('user.user.default');
+  if ($display) {
+    $weights = [
+      'field_rg' => 9,
+      'field_nome_curso' => 28,
+      'field_duracao_curso' => 29,
+      'field_numero_matricula' => 47,
+      'field_cursos_extracurriculares' => 33,
+    ];
+    $changed = FALSE;
+    foreach ($weights as $field_name => $weight) {
+      if (!$display->getComponent($field_name)) {
+        $type = $field_name === 'field_cursos_extracurriculares'
+          ? 'entity_reference_revisions_entity_view'
+          : 'string';
+        $component = [
+          'type' => $type,
+          'label' => 'above',
+          'weight' => $weight,
+          'region' => 'content',
+        ];
+        if ($type === 'entity_reference_revisions_entity_view') {
+          $component['settings'] = ['view_mode' => 'default', 'link' => ''];
+        }
+        else {
+          $component['settings'] = ['link_to_entity' => FALSE];
+        }
+        $display->setComponent($field_name, $component);
+        $changed = TRUE;
+      }
+    }
+    if ($changed) {
+      $display->save();
+      $parts[] = (string) t('View display user.user.default atualizado (083).');
+    }
+  }
+
+  return $parts === [] ? (string) t('083: campos de candidato já garantidos.') : implode(' ', $parts);
+}
+
+/**
+ * Seed de destinatários de alerta operacional (083).
+ */
+function _custom_configs_ensure_alert_recipients_083(): string {
+  $email = \Drupal\custom_configs\Mail\AlertRecipients::DEFAULT_EMAIL;
+  $config = \Drupal::configFactory()->getEditable(\Drupal\custom_configs\Mail\AlertRecipients::CONFIG_NAME);
+  $current = $config->get('alert_recipients');
+  if (!is_array($current)) {
+    $current = [];
+  }
+  $normalized = [];
+  foreach ($current as $item) {
+    $item = strtolower(trim((string) $item));
+    if ($item !== '' && filter_var($item, FILTER_VALIDATE_EMAIL)) {
+      $normalized[$item] = $item;
+    }
+  }
+  if (isset($normalized[strtolower($email)])) {
+    return (string) t('083: alert_recipients já contém @mail.', ['@mail' => $email]);
+  }
+  $normalized[strtolower($email)] = strtolower($email);
+  $config->set('alert_recipients', array_values($normalized))->save(TRUE);
+  return (string) t('083: alert_recipients atualizado com @mail.', ['@mail' => $email]);
+}
+
+/**
+ * Desabilita rota Views que conflita com o painel custom (083).
+ */
+function _custom_configs_disable_user_admin_people_page_2_083(): string {
+  /** @var \Drupal\views\Entity\View|null $view */
+  $view = \Drupal\views\Entity\View::load('user_admin_people');
+  if (!$view) {
+    return (string) t('083: View user_admin_people ausente.');
+  }
+  $displays = $view->get('display');
+  if (!isset($displays['page_2'])) {
+    return (string) t('083: display page_2 ausente.');
+  }
+  $legacy_path = 'painel/moderador/candidatos/lista-view-legado';
+  $path = (string) ($displays['page_2']['display_options']['path'] ?? '');
+  if ($path === $legacy_path) {
+    return (string) t('083: page_2 já desativada (path legado).');
+  }
+  $displays['page_2']['display_options']['path'] = $legacy_path;
+  $view->set('display', $displays);
+  $view->save();
+  return (string) t('083: page_2 movida para @path.', ['@path' => $legacy_path]);
+}
+
+/**
+ * Permite que candidato crie node candidatura pelo apply (083).
+ */
+function _custom_configs_grant_candidato_create_candidatura_083(): string {
+  $role = \Drupal\user\Entity\Role::load('candidato');
+  if (!$role) {
+    return (string) t('083: role candidato ausente.');
+  }
+  $permission = 'create candidatura content';
+  if ($role->hasPermission($permission)) {
+    return (string) t('083: candidato já pode criar candidatura.');
+  }
+  $role->grantPermission($permission);
+  $role->save();
+  return (string) t('083: permissão @perm concedida ao candidato.', ['@perm' => $permission]);
+}

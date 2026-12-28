@@ -186,7 +186,28 @@ Invoke-Native -Description 'psql -f import' {
 # Cleanup dentro do container
 docker exec $ContainerName rm -f "/tmp/$dumpName" | Out-Null
 
+$drupalContainer = 'eusouestagio-drupal'
+Write-Host "==> Limpando cache Drupal..." -ForegroundColor Cyan
+$drushRunning = docker ps --filter "name=^/${drupalContainer}$" --format '{{.Names}}'
+if ($drushRunning) {
+    Invoke-Native -Description 'drush cr' {
+        docker exec $drupalContainer php vendor/drush/drush/drush.php cr
+    }
+}
+else {
+    Write-Host "    Container $drupalContainer parado; rode: docker exec $drupalContainer php vendor/drush/drush/drush.php cr" -ForegroundColor Yellow
+}
+
 Write-Host ""
 Write-Host "==> Sincronização concluída." -ForegroundColor Green
-Write-Host "    Sugestão: limpe o cache do Drupal em seguida:" -ForegroundColor DarkGray
-Write-Host "    docker exec eusouestagio-drupal php vendor/drush/drush/drush.php cr" -ForegroundColor DarkGray
+$httpPort = if ($envVars['DRUPAL_HTTP_PORT']) { $envVars['DRUPAL_HTTP_PORT'] } else { '8082' }
+Write-Host "    Site local: http://localhost:$httpPort" -ForegroundColor DarkGray
+if ($envVars['EUSOU_LOCAL_MAIL_REROUTE']) {
+    Write-Host "    E-mails de saída redirecionados para: $($envVars['EUSOU_LOCAL_MAIL_REROUTE'])" -ForegroundColor DarkGray
+}
+elseif ($envVars['EUSOU_LOCAL_ALERT_EMAIL']) {
+    Write-Host "    Alertas operacionais redirecionados para: $($envVars['EUSOU_LOCAL_ALERT_EMAIL'])" -ForegroundColor DarkGray
+}
+else {
+    Write-Host "    ATENÇÃO: defina EUSOU_LOCAL_MAIL_REROUTE no .env para não enviar mail real após testes." -ForegroundColor Yellow
+}

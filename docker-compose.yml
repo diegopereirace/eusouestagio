@@ -18,6 +18,8 @@ services:
       DRUPAL_DB_PASSWORD: ${POSTGRES_PASSWORD}
       # Só o container local. A VPS não recebe esta variável.
       DRUPAL_DOCKER_LOCAL: "1"
+      EUSOU_LOCAL_MAIL_REROUTE: ${EUSOU_LOCAL_MAIL_REROUTE:-}
+      EUSOU_LOCAL_ALERT_EMAIL: ${EUSOU_LOCAL_ALERT_EMAIL:-}
     # core/vendor/contrib sobem para volumes locais no entrypoint.
     # modules/custom, themes e files permanecem no bind do Windows.
     entrypoint: ["/bin/sh", "/opt/dev-entrypoint.sh"]

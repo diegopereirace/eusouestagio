@@ -6,4 +6,5 @@ id: candidato
 label: Candidato
 weight: 4
 is_admin: false
-permissions: {  }
+permissions:
+  - 'create candidatura content'

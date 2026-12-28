@@ -1,0 +1,10 @@
+custom_notifications.settings:
+  type: config_object
+  label: 'Alertas operacionais Eu Sou Estágio'
+  mapping:
+    alert_recipients:
+      type: sequence
+      label: 'Destinatários dos alertas'
+      sequence:
+        type: email
+        label: 'E-mail'

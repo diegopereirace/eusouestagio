@@ -245,7 +245,7 @@
               {{ 'Faça login para se candidatar'|t }}
             </a>
             <div class="vaga-detalhe__acoes-secundarias">
-              <a href="/cadastro/candidato" class="ui-btn ui-btn--outline">
+              <a href="{{ path('custom_configs_users.candidato_registration', {}, {query: {destination: path('entity.node.canonical', {node: node.id})}}) }}" class="ui-btn ui-btn--outline">
                 {{ 'Criar conta'|t }}
               </a>
               {% include '@default/content/includes/vaga-share-popover.html.twig' with {

@@ -276,6 +276,14 @@ class CandidatoRegistrationForm extends FormBase
             '#weight' => -1000,
         ];
 
+        $destination = \Drupal::request()->query->get('destination');
+        if (is_string($destination) && trim($destination) !== '') {
+            $form['registration_destination'] = [
+                '#type' => 'hidden',
+                '#value' => trim($destination),
+            ];
+        }
+
         // ── Seção 1 — Dados de Acesso ──────────────────────────────
 
         $form['page_title'] = [
@@ -1594,7 +1602,7 @@ class CandidatoRegistrationForm extends FormBase
             'field_numero_cid',
         ];
 
-        $values = [
+        $user_values = [
             'name' => trim((string) $form_state->getValue('name')),
             'mail' => trim((string) $form_state->getValue('mail')),
             'init' => trim((string) $form_state->getValue('mail')),
@@ -1602,10 +1610,11 @@ class CandidatoRegistrationForm extends FormBase
             'status' => $account_is_active ? 1 : 0,
         ];
 
+        $field_values = [];
         foreach ($custom_fields as $field) {
             $value = $form_state->getValue($field);
             if ($value !== NULL && $value !== '') {
-                $values[$field] = $value;
+                $field_values[$field] = $value;
             }
         }
 
@@ -1614,7 +1623,7 @@ class CandidatoRegistrationForm extends FormBase
             (string) $form_state->getValue('field_previsao_formatura_year')
         );
         if ($previsao_formatura !== NULL) {
-            $values['field_previsao_formatura'] = $previsao_formatura;
+            $field_values['field_previsao_formatura'] = $previsao_formatura;
         }
 
         // Paragraphs — Instituições de Ensino.
@@ -1662,7 +1671,7 @@ class CandidatoRegistrationForm extends FormBase
         }
 
         if (!empty($inst_paragraphs) && FieldStorageConfig::loadByName('user', 'field_instituicao_ensino')) {
-            $values['field_instituicao_ensino'] = $inst_paragraphs;
+            $field_values['field_instituicao_ensino'] = $inst_paragraphs;
         }
 
         // Paragraphs — Cursos Extracurriculares.
@@ -1699,7 +1708,7 @@ class CandidatoRegistrationForm extends FormBase
         }
 
         if (!empty($paragraphs) && FieldStorageConfig::loadByName('user', 'field_cursos_extracurriculares')) {
-            $values['field_cursos_extracurriculares'] = $paragraphs;
+            $field_values['field_cursos_extracurriculares'] = $paragraphs;
         }
 
         // Paragraphs — Experiências Profissionais.
@@ -1744,10 +1753,15 @@ class CandidatoRegistrationForm extends FormBase
         }
 
         if (!empty($exp_paragraphs) && FieldStorageConfig::loadByName('user', 'field_experiencias_profissionais')) {
-            $values['field_experiencias_profissionais'] = $exp_paragraphs;
+            $field_values['field_experiencias_profissionais'] = $exp_paragraphs;
         }
 
-        $user = User::create($values);
+        $user = User::create($user_values);
+        foreach ($field_values as $field_name => $field_value) {
+            if ($user->hasField($field_name)) {
+                $user->set($field_name, $field_value);
+            }
+        }
         if ($user->hasField('field_termo')) {
             $user->set('field_termo', (bool) $form_state->getValue('field_termo'));
         }
@@ -1762,10 +1776,15 @@ class CandidatoRegistrationForm extends FormBase
             return;
         }
 
+        $this->storePostLoginDestination($user, $form_state);
+
         if (!$verify_mail && $user->isActive()) {
             \_user_mail_notify('register_no_approval_required', $user);
             \user_login_finalize($user);
             $this->messenger()->addStatus($this->t('Cadastro realizado com sucesso.'));
+            if ($this->applyPostLoginRedirect($form_state, (int) $user->id())) {
+                return;
+            }
             $form_state->setRedirect('custom_panel.painel_estudante_perfil');
             return;
         }
@@ -1780,5 +1799,57 @@ class CandidatoRegistrationForm extends FormBase
         \_user_mail_notify('register_pending_approval', $user);
         $this->messenger()->addStatus($this->t('Cadastro realizado. Sua conta aguarda aprovacao do administrador e voce recebera um e-mail com as proximas instrucoes.'));
         $form_state->setRedirect('<front>');
+    }
+
+    /**
+     * Persiste destination interno para o primeiro login após ativação.
+     */
+    private function storePostLoginDestination(UserInterface $user, FormStateInterface $form_state): void
+    {
+        $destination = $form_state->getValue('registration_destination');
+        if (!is_string($destination) || trim($destination) === '') {
+            $query_dest = \Drupal::request()->query->get('destination');
+            $destination = is_string($query_dest) ? $query_dest : '';
+        }
+        $destination = trim((string) $destination);
+        if ($destination === '' || !$this->shouldHonourDestination($destination)) {
+            return;
+        }
+        \Drupal::service('user.data')->set('custom_configs_users', (int) $user->id(), 'post_login_destination', $destination);
+    }
+
+    /**
+     * Redireciona para destination pendente após login imediato (sem verify_mail).
+     */
+    private function applyPostLoginRedirect(FormStateInterface $form_state, int $uid): bool
+    {
+        $storage = \Drupal::service('user.data');
+        $destination = $storage->get('custom_configs_users', $uid, 'post_login_destination');
+        if (!is_string($destination) || trim($destination) === '') {
+            return FALSE;
+        }
+        $destination = trim($destination);
+        if (!$this->shouldHonourDestination($destination)) {
+            $storage->delete('custom_configs_users', $uid, 'post_login_destination');
+            return FALSE;
+        }
+        $storage->delete('custom_configs_users', $uid, 'post_login_destination');
+        $form_state->setRedirectUrl(\Drupal\Core\Url::fromUserInput($destination));
+        return TRUE;
+    }
+
+    private function shouldHonourDestination(string $destination): bool
+    {
+        $request = \Drupal::request();
+        $base_url = $request->getSchemeAndHttpHost() . $request->getBasePath() . '/';
+        if (!\Drupal\Component\Utility\UrlHelper::isExternal($destination)) {
+            return TRUE;
+        }
+        try {
+            return \Drupal\Component\Utility\UrlHelper::externalIsLocal($destination, $base_url);
+        }
+        catch (\InvalidArgumentException) {
+            return FALSE;
+        }
     }
 }

@@ -61,6 +61,7 @@ custom_panel.moderador_candidaturas_listagem:
   path: '/painel/moderador/candidaturas'
   defaults:
     _title: 'Candidaturas'
+    _subtitle: 'Vagas que já receberam inscrição neste site (não inclui cliques do LinkedIn).'
     _controller: '\Drupal\custom_panel\Controller\ModeradorCandidaturasController::listagem'
   requirements:
     _role: 'moderador+administrator'
@@ -69,6 +70,7 @@ custom_panel.moderador_candidaturas_vaga:
   path: '/painel/moderador/candidaturas/vaga/{vaga}'
   defaults:
     _title_callback: '\Drupal\custom_panel\Controller\ModeradorCandidaturasController::tituloVaga'
+    _subtitle: 'Quem se candidatou a esta vaga. Para só cadastro, use Estudantes.'
     _controller: '\Drupal\custom_panel\Controller\ModeradorCandidaturasController::candidaturasDaVaga'
   requirements:
     _role: 'moderador+administrator'
@@ -81,6 +83,29 @@ custom_panel.moderador_candidaturas_status:
   requirements:
     _role: 'moderador+administrator'
   methods: [POST]
+
+custom_panel.moderador_estudantes_listagem:
+  path: '/painel/moderador/candidatos/lista'
+  defaults:
+    _title: 'Estudantes'
+    _subtitle: 'Contas criadas no site, mesmo sem se candidatar a uma vaga.'
+    _controller: '\Drupal\custom_panel\Controller\ModeradorEstudantesController::listagem'
+  requirements:
+    _role: 'moderador+administrator'
+
+custom_panel.moderador_estudante_ficha:
+  path: '/painel/moderador/estudantes/{user}'
+  defaults:
+    _title_callback: '\Drupal\custom_panel\Controller\ModeradorEstudantesController::tituloFicha'
+    _subtitle: 'Cadastro completo. Abaixo, as vagas em que se inscreveu.'
+    _controller: '\Drupal\custom_panel\Controller\ModeradorEstudantesController::ficha'
+  requirements:
+    _role: 'moderador+administrator'
+    user: \d+
+  options:
+    parameters:
+      user:
+        type: entity:user
 
 custom_panel.empresa_candidaturas_listagem:
   path: '/painel/empresa/candidaturas'

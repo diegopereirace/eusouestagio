@@ -8,6 +8,8 @@ use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Mail\MailManagerInterface;
 use Drupal\Core\Session\AccountProxyInterface;
+use Drupal\Core\Url;
+use Drupal\custom_configs\Mail\AlertRecipients;
 use Drupal\node\NodeInterface;
 use Drupal\user\UserInterface;
 
@@ -185,6 +187,15 @@ class CandidaturasManager
     $candidato_nome = $this->resolverNomeCandidato($candidato);
     $vaga_titulo    = (string) $vaga->label();
     $vaga_url       = $vaga->toUrl('canonical', ['absolute' => TRUE])->toString();
+    $triagem_url    = $vaga_url;
+    $ficha_url      = $vaga_url;
+    try {
+      $triagem_url = Url::fromRoute('custom_panel.moderador_candidaturas_vaga', ['vaga' => $vaga->id()], ['absolute' => TRUE])->toString();
+      $ficha_url = Url::fromRoute('custom_panel.moderador_estudante_ficha', ['user' => $uid_candidato], ['absolute' => TRUE])->toString();
+    }
+    catch (\Exception) {
+      // Rotas do painel podem não existir em bootstrap parcial.
+    }
 
     // Detectar empresa vinculada à vaga.
     $empresa_nome = '';
@@ -202,43 +213,28 @@ class CandidaturasManager
       }
     }
 
-    $moderador_ids = $this->entityTypeManager->getStorage('user')
-      ->getQuery()
-      ->condition('status', 1)
-      ->condition('roles', 'moderador')
-      ->accessCheck(FALSE)
-      ->execute();
-
-    if (empty($moderador_ids)) {
-      $logger->warning('Nenhum moderador ativo encontrado para notificação de candidatura (nid @nid).', [
+    $emails = AlertRecipients::emails();
+    if ($emails === []) {
+      $logger->warning('Nenhum destinatario em alert_recipients para notificação de candidatura (nid @nid).', [
         '@nid' => $vaga->id(),
       ]);
       return;
     }
 
-    $moderadores  = $this->entityTypeManager->getStorage('user')->loadMultiple($moderador_ids);
     $langcode     = $this->languageManager->getDefaultLanguage()->getId();
 
     $params = [
       'candidato_nome' => $candidato_nome,
       'vaga_titulo'    => $vaga_titulo,
-      'vaga_url'       => $vaga_url,
+      'vaga_url'       => $triagem_url,
+      'ficha_url'      => $ficha_url,
       'empresa_nome'   => $empresa_nome,
       'empresa_mail'   => $empresa_mail,
       'tem_empresa'    => $tem_empresa,
       'site_name'      => (string) $this->configFactory->get('system.site')->get('name'),
     ];
 
-    foreach ($moderadores as $moderador) {
-      if (!$moderador instanceof UserInterface) {
-        continue;
-      }
-
-      $email = (string) $moderador->getEmail();
-      if ($email === '') {
-        continue;
-      }
-
+    foreach ($emails as $email) {
       $result = $this->mailManager->mail(
         'custom_candidaturas',
         'nova_candidatura_moderadores',

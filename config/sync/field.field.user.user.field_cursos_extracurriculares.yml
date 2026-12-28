@@ -1,0 +1,31 @@
+uuid: 8a1c2d3e-4f5b-6789-a0bc-def123450015
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - field.storage.user.field_cursos_extracurriculares
+    - paragraphs.paragraphs_type.curso_extracurricular
+  module:
+    - entity_reference_revisions
+    - user
+id: user.user.field_cursos_extracurriculares
+field_name: field_cursos_extracurriculares
+entity_type: user
+bundle: user
+label: 'Cursos extracurriculares'
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:paragraph'
+  handler_settings:
+    target_bundles:
+      curso_extracurricular: curso_extracurricular
+    negate: 0
+    target_bundles_drag_drop:
+      curso_extracurricular:
+        weight: 0
+        enabled: true
+field_type: entity_reference_revisions

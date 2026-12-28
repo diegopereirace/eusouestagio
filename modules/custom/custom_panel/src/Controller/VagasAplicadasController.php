@@ -3,7 +3,11 @@
 namespace Drupal\custom_panel\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Mail\MailManagerInterface;
+use Drupal\custom_candidaturas\CandidaturasManager;
 use Drupal\node\NodeInterface;
+use Drupal\user\UserInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -14,6 +18,22 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 class VagasAplicadasController extends ControllerBase
 {
+
+  public function __construct(
+    protected CandidaturasManager $candidaturasManager,
+    protected MailManagerInterface $mailManager,
+  ) {}
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container): static
+  {
+    return new static(
+      $container->get('custom_candidaturas.manager'),
+      $container->get('plugin.manager.mail'),
+    );
+  }
 
   private const STATUS_LABELS = [
     'em_triagem'          => 'Em Triagem',
@@ -137,6 +157,23 @@ class VagasAplicadasController extends ControllerBase
       'field_candidatura_status'    => 'em_triagem', // Status inicial
     ]);
     $candidatura->save();
+
+    $this->candidaturasManager->notificarModeradores($node, $uid);
+
+    $account = $this->entityTypeManager()->getStorage('user')->load($uid);
+    if ($account instanceof UserInterface && $account->getEmail()) {
+      $this->mailManager->mail(
+        'custom_panel',
+        'candidatura_confirmacao',
+        $account->getEmail(),
+        $account->getPreferredLangcode(),
+        [
+          'candidato_nome' => $account->getDisplayName(),
+          'vaga_titulo' => $node->label(),
+          'vaga_url' => $node->toUrl('canonical', ['absolute' => TRUE])->toString(),
+        ]
+      );
+    }
 
     return new JsonResponse([
       'success' => true,

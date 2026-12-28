@@ -685,6 +685,7 @@ function custom_panel_theme(): array
         'custom_panel_page_header' => [
             'variables' => [
                 'title'      => NULL,
+                'subtitle'   => NULL,
                 'role_label' => NULL,
                 'painel_url' => NULL,
             ],
@@ -707,6 +708,27 @@ function custom_panel_theme(): array
                 'empty'    => NULL,
                 'filters'  => [],
                 'form_url' => NULL,
+            ],
+        ],
+        'custom_panel_moderador_estudantes' => [
+            'variables' => [
+                'rows'     => [],
+                'empty'    => NULL,
+                'filters'  => [],
+                'form_url' => NULL,
+            ],
+        ],
+        'custom_panel_moderador_estudante' => [
+            'variables' => [
+                'resumo'        => [],
+                'dados'         => [],
+                'instituicoes'  => [],
+                'cursos'        => [],
+                'experiencias'  => [],
+                'candidaturas'  => [],
+                'user'          => NULL,
+                'empty_label'   => NULL,
+                'back_url'      => NULL,
             ],
         ],
         'custom_panel_moderador_candidaturas_vaga' => [
@@ -754,6 +776,7 @@ function custom_panel_preprocess_pager(array &$variables): void
         'custom_panel.vagas_aplicadas_listagem',
         'custom_panel.moderador_candidaturas_listagem',
         'custom_panel.moderador_candidaturas_vaga',
+        'custom_panel.moderador_estudantes_listagem',
         'custom_panel.empresa_candidaturas_listagem',
     ])) {
         unset($variables['items']['first']);

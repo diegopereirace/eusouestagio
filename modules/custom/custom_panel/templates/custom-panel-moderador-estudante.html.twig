@@ -1,0 +1,230 @@
+{#
+/**
+ * @file
+ * Ficha do estudante no painel do moderador (leitura).
+ *
+ * Variables: resumo, dados, instituicoes, cursos, experiencias, candidaturas,
+ * empty_label, back_url.
+ */
+#}
+{% import _self as ficha %}
+
+{% macro row(label, value, empty_label) %}
+  <dt class="col-sm-4">{{ label }}</dt>
+  <dd class="col-sm-8">{{ value != '' ? value : empty_label }}</dd>
+{% endmacro %}
+
+<div class="moderador-estudante-ficha">
+  <p class="candidaturas-voltar">
+    <a href="{{ back_url }}">
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      {{ 'Voltar para estudantes'|t }}
+    </a>
+  </p>
+
+  <div class="moderador-estudante-ficha__resumo card mb-4">
+    <div class="card-body">
+      <h2 class="moderador-estudante-ficha__nome h4 mb-3">{{ resumo.nome }}</h2>
+      <ul class="moderador-estudante-ficha__resumo-lista list-unstyled mb-0">
+        <li>
+          <span class="text-muted">{{ 'E-mail'|t }}:</span>
+          <a href="mailto:{{ resumo.email }}">{{ resumo.email }}</a>
+        </li>
+        <li>
+          <span class="text-muted">{{ 'Telefone'|t }}:</span>
+          {% if resumo.whatsapp_url %}
+            <a href="{{ resumo.whatsapp_url }}" target="_blank" rel="noopener">{{ resumo.telefone }}</a>
+          {% else %}
+            {{ resumo.telefone != '' ? resumo.telefone : empty_label }}
+          {% endif %}
+        </li>
+        <li>
+          <span class="text-muted">{{ 'Cidade'|t }}:</span>
+          {{ resumo.cidade != '' ? resumo.cidade : empty_label }}
+        </li>
+        <li>
+          <span class="text-muted">{{ 'Curso / escolaridade'|t }}:</span>
+          {{ resumo.curso != '' ? resumo.curso : empty_label }}
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header bg-light fw-semibold">
+      <i class="fa-solid fa-user me-2" aria-hidden="true"></i>{{ 'Dados pessoais'|t }}
+    </div>
+    <div class="card-body">
+      <dl class="row mb-0">
+        {{ ficha.row('Nome completo'|t, dados.nome_completo, empty_label) }}
+        {{ ficha.row('CPF'|t, dados.cpf, empty_label) }}
+        {{ ficha.row('RG'|t, dados.rg, empty_label) }}
+        {{ ficha.row('Órgão emissor'|t, dados.orgao_emissor, empty_label) }}
+        {{ ficha.row('Data de nascimento'|t, dados.data_nascimento, empty_label) }}
+        {{ ficha.row('Sexo'|t, dados.sexo, empty_label) }}
+        {{ ficha.row('Identidade de gênero'|t, dados.identidade_genero, empty_label) }}
+        {{ ficha.row('Estado civil'|t, dados.estado_civil, empty_label) }}
+        {{ ficha.row('Filhos'|t, dados.quantidade_filhos, empty_label) }}
+        {{ ficha.row('Nacionalidade'|t, dados.nacionalidade, empty_label) }}
+        {{ ficha.row('Estado natal'|t, dados.estado_natal, empty_label) }}
+        {{ ficha.row('Nome da mãe'|t, dados.nome_mae, empty_label) }}
+        {{ ficha.row('Nome do pai'|t, dados.nome_pai, empty_label) }}
+      </dl>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header bg-light fw-semibold">
+      <i class="fa-solid fa-map-marker-alt me-2" aria-hidden="true"></i>{{ 'Endereço'|t }}
+    </div>
+    <div class="card-body">
+      <dl class="row mb-0">
+        {{ ficha.row('CEP'|t, dados.cep, empty_label) }}
+        {{ ficha.row('Endereço'|t, dados.endereco, empty_label) }}
+        {{ ficha.row('Número'|t, dados.numero, empty_label) }}
+        {{ ficha.row('Complemento'|t, dados.complemento, empty_label) }}
+        {{ ficha.row('Bairro'|t, dados.bairro, empty_label) }}
+        {{ ficha.row('Cidade'|t, dados.cidade, empty_label) }}
+        {{ ficha.row('Estado'|t, dados.estado, empty_label) }}
+      </dl>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header bg-light fw-semibold">
+      <i class="fa-solid fa-address-book me-2" aria-hidden="true"></i>{{ 'Contato e redes'|t }}
+    </div>
+    <div class="card-body">
+      <dl class="row mb-0">
+        {{ ficha.row('Telefone'|t, dados.telefone, empty_label) }}
+        {{ ficha.row('Instagram'|t, dados.instagram, empty_label) }}
+        {{ ficha.row('LinkedIn'|t, dados.linkedin, empty_label) }}
+      </dl>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header bg-light fw-semibold">
+      <i class="fa-solid fa-school me-2" aria-hidden="true"></i>{{ 'Instituição de ensino'|t }}
+    </div>
+    <div class="card-body">
+      {% if instituicoes is not empty %}
+        {% for inst in instituicoes %}
+          <dl class="row mb-3{% if not loop.last %} border-bottom pb-3{% endif %}">
+            {{ ficha.row('Instituição'|t, inst.nome, empty_label) }}
+            {{ ficha.row('Endereço'|t, inst.endereco, empty_label) }}
+            {{ ficha.row('Bairro'|t, inst.bairro, empty_label) }}
+            {{ ficha.row('Cidade'|t, inst.cidade, empty_label) }}
+          </dl>
+        {% endfor %}
+      {% else %}
+        <p class="text-muted mb-0">{{ empty_label }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header bg-light fw-semibold">
+      <i class="fa-solid fa-graduation-cap me-2" aria-hidden="true"></i>{{ 'Informações acadêmicas'|t }}
+    </div>
+    <div class="card-body">
+      <dl class="row mb-0">
+        {{ ficha.row('Escolaridade'|t, dados.escolaridade, empty_label) }}
+        {{ ficha.row('Período letivo'|t, dados.periodo_letivo, empty_label) }}
+        {{ ficha.row('Nome do curso'|t, dados.nome_curso, empty_label) }}
+        {{ ficha.row('Tipo de curso'|t, dados.tipo_curso, empty_label) }}
+        {{ ficha.row('Horário do curso'|t, dados.horario_curso, empty_label) }}
+        {{ ficha.row('Duração do curso'|t, dados.duracao_curso, empty_label) }}
+        {{ ficha.row('Previsão de formatura'|t, dados.previsao_formatura, empty_label) }}
+        {{ ficha.row('Disponibilidade para estágio'|t, dados.disponibilidade_estagio, empty_label) }}
+        {{ ficha.row('Número da matrícula'|t, dados.numero_matricula, empty_label) }}
+        {{ ficha.row('Possui deficiência'|t, dados.possui_deficiencia, empty_label) }}
+        {{ ficha.row('CID'|t, dados.numero_cid, empty_label) }}
+      </dl>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header bg-light fw-semibold">
+      <i class="fa-solid fa-book me-2" aria-hidden="true"></i>{{ 'Cursos extracurriculares'|t }}
+    </div>
+    <div class="card-body">
+      {% if cursos is not empty %}
+        {% for curso in cursos %}
+          <dl class="row mb-3{% if not loop.last %} border-bottom pb-3{% endif %}">
+            {{ ficha.row('Tipo'|t, curso.tipo, empty_label) }}
+            {{ ficha.row('Habilidade'|t, curso.habilidade, empty_label) }}
+            {{ ficha.row('Nível'|t, curso.nivel, empty_label) }}
+            {{ ficha.row('Carga horária'|t, curso.carga, empty_label) }}
+          </dl>
+        {% endfor %}
+      {% else %}
+        <p class="text-muted mb-0">{{ empty_label }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header bg-light fw-semibold">
+      <i class="fa-solid fa-briefcase me-2" aria-hidden="true"></i>{{ 'Experiência profissional'|t }}
+    </div>
+    <div class="card-body">
+      {% if experiencias is not empty %}
+        {% for exp in experiencias %}
+          <dl class="row mb-3{% if not loop.last %} border-bottom pb-3{% endif %}">
+            {{ ficha.row('Empresa'|t, exp.empresa, empty_label) }}
+            {{ ficha.row('Cargo'|t, exp.cargo, empty_label) }}
+            {{ ficha.row('Início'|t, exp.data_inicio, empty_label) }}
+            {{ ficha.row('Término'|t, exp.data_termino, empty_label) }}
+            {{ ficha.row('Regime'|t, exp.regime, empty_label) }}
+            {{ ficha.row('Atividades'|t, exp.atividades, empty_label) }}
+          </dl>
+        {% endfor %}
+      {% else %}
+        <p class="text-muted mb-0">{{ empty_label }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-header bg-light fw-semibold">
+      <i class="fa-solid fa-file-lines me-2" aria-hidden="true"></i>{{ 'Candidaturas deste estudante'|t }}
+    </div>
+    <div class="card-body p-0">
+      {% if candidaturas is not empty %}
+        <div class="table-responsive">
+          <table class="candidaturas-table mb-0">
+            <thead>
+              <tr>
+                <th>{{ 'Vaga'|t }}</th>
+                <th>{{ 'Data'|t }}</th>
+                <th>{{ 'Status'|t }}</th>
+                <th class="candidaturas-table__acao">{{ 'Ação'|t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for cand in candidaturas %}
+                <tr>
+                  <td>{{ cand.vaga_titulo }}</td>
+                  <td class="candidaturas-table__data">{{ cand.data }}</td>
+                  <td>
+                    <span class="badge candidatura-status-badge candidatura-status--{{ cand.status_key }}">
+                      {{ cand.status_label }}
+                    </span>
+                  </td>
+                  <td class="candidaturas-table__acao">
+                    {% if cand.vaga_url %}
+                      <a class="btn btn-sm btn-outline-primary" href="{{ cand.vaga_url }}">{{ 'Ver triagem'|t }}</a>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted mb-0 p-3">{{ 'Nenhuma candidatura registrada neste site.'|t }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>

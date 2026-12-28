@@ -1,0 +1,20 @@
+uuid: 8a1c2d3e-4f5b-6789-a0bc-def123450012
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - field.storage.user.field_nome_curso
+  module:
+    - user
+id: user.user.field_nome_curso
+field_name: field_nome_curso
+entity_type: user
+bundle: user
+label: 'Nome do curso'
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

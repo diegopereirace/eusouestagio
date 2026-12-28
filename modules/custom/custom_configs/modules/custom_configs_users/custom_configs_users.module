@@ -115,6 +115,57 @@ function custom_configs_users_form_user_form_alter(array &$form, FormStateInterf
 }
 
 /**
+ * Implements hook_user_login().
+ *
+ * Honra destination interno salvo no cadastro de candidato (feature 083).
+ */
+function custom_configs_users_user_login($account): void
+{
+    if (!$account || !is_object($account) || !method_exists($account, 'id')) {
+        return;
+    }
+
+    $destination = \Drupal::service('user.data')->get('custom_configs_users', (int) $account->id(), 'post_login_destination');
+    if (!is_string($destination) || trim($destination) === '') {
+        return;
+    }
+
+    $destination = trim($destination);
+    if (!_custom_configs_users_should_honour_destination($destination)) {
+        \Drupal::service('user.data')->delete('custom_configs_users', (int) $account->id(), 'post_login_destination');
+        return;
+    }
+
+    \Drupal::service('user.data')->delete('custom_configs_users', (int) $account->id(), 'post_login_destination');
+    \Drupal::service('redirect.destination')->set($destination);
+}
+
+/**
+ * Decide se um destination do cadastro deve ser honrado (espelha feature 077).
+ */
+function _custom_configs_users_should_honour_destination(string $destination): bool
+{
+    $destination = trim($destination);
+    if ($destination === '') {
+        return FALSE;
+    }
+
+    $request = \Drupal::request();
+    $base_url = $request->getSchemeAndHttpHost() . $request->getBasePath() . '/';
+
+    if (!\Drupal\Component\Utility\UrlHelper::isExternal($destination)) {
+        return TRUE;
+    }
+
+    try {
+        return \Drupal\Component\Utility\UrlHelper::externalIsLocal($destination, $base_url);
+    }
+    catch (\InvalidArgumentException) {
+        return FALSE;
+    }
+}
+
+/**
  * Submit callback for password reset with token.
  */
 function custom_configs_users_user_pass_reset_submit(array &$form, FormStateInterface $form_state)
@@ -138,6 +189,12 @@ function custom_configs_users_user_pass_reset_submit(array &$form, FormStateInte
     }
 
     if ($account && method_exists($account, 'hasRole') && $account->hasRole('candidato')) {
+        $destination = \Drupal::service('user.data')->get('custom_configs_users', (int) $account->id(), 'post_login_destination');
+        if (is_string($destination) && trim($destination) !== '' && _custom_configs_users_should_honour_destination(trim($destination))) {
+            \Drupal::service('user.data')->delete('custom_configs_users', (int) $account->id(), 'post_login_destination');
+            $form_state->setRedirectUrl(\Drupal\Core\Url::fromUserInput(trim($destination)));
+            return;
+        }
         $form_state->setRedirect('custom_configs_users.candidato_perfil');
         return;
     }

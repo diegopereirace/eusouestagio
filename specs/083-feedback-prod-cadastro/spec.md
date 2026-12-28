@@ -11,7 +11,7 @@
 
 - Ficha do estudante no painel (`/painel/moderador/estudantes/{user}`): seções sempre visíveis (vazio = “Não informado”), resumo (nome, e-mail, telefone/WhatsApp, cidade, curso) e vagas em que se inscreveu.
 - Persistência dos campos do formulário de cadastro que o PHP já coleta e o sync não tem (`field_nome_curso`, `field_duracao_curso`, `field_numero_matricula`, `field_cursos_extracurriculares`, `field_rg`).
-- Listagens do moderador: subtítulos cadastro vs candidatura; colunas telefone/curso; **Ver cadastro**; **Ver candidatos**; badge Em triagem. Lista de estudantes no mesmo path da sidebar.
+- Listagens do moderador: subtítulos cadastro vs candidatura; colunas telefone/curso; **Ver cadastro**; **Ver candidatos**. Na lista de vagas, coluna **Status** com badges (inclui Em triagem); o título da vaga e o total de candidaturas não repetem o status. Lista de estudantes no mesmo path da sidebar.
 - Alertas: destinatário configurável `contato@eusouestagio.com.br`; **Novo cadastro no site** vs **Nova candidatura** (nome da vaga + candidato), disparada no apply canônico; confirmação ao estudante.
 - Preservar `?destination=` interno no cadastro de candidato (conversão pós-LinkedIn).
 - `hook_update_N` idempotente (produção prod-owned).

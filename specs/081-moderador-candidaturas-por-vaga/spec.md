@@ -11,7 +11,7 @@
 
 - `/painel/moderador/candidaturas` lista só vagas que tenham ao menos uma candidatura, 20 por página, da mais recente para a mais antiga.
 - Filtro GET `q` por título da vaga ou nome da empresa (nó `empresa` ou usuário de `field_empresa_u`).
-- Colunas: vaga, empresa, cidade, quantidade (com resumo por status), data da última candidatura, ação **Ver candidaturas**.
+- Colunas: vaga (só o título), empresa, cidade, candidaturas (total numérico), **status** (badges com quantidade por status), data da última candidatura, ação **Ver candidatos**.
 - `/painel/moderador/candidaturas/vaga/{vaga}` lista as candidaturas daquela vaga, 25 por página. `{vaga}` é o nid; a permissão é o papel, para a triagem abrir também vaga não publicada.
 - Filtros GET `candidato` (nome ou e-mail) e `status`. Link **Voltar** devolve `q` e `page` da lista via `lista_q` e `lista_page`.
 - Linha da candidatura: candidato com e-mail abaixo, data, badge de status, select + Salvar. O POST `/painel/moderador/candidaturas/status` permanece.
@@ -26,7 +26,7 @@
 
 ### US1 — Moderador entra pela vaga (P1)
 
-**Given** moderador/admin em `/painel/moderador/candidaturas`, **When** há candidaturas, **Then** vê vagas (não uma fila plana), com empresa, cidade, quantidade e a data da última candidatura, e **Ver candidaturas** abre só as daquela vaga.
+**Given** moderador/admin em `/painel/moderador/candidaturas`, **When** há candidaturas, **Then** vê vagas (não uma fila plana), com empresa, cidade, total, coluna **Status** (badges) e a data da última candidatura, e **Ver candidatos** abre só as daquela vaga.
 
 ### US2 — Paginação dos dois níveis (P1)
 

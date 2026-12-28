@@ -35,6 +35,7 @@
                 <th>{{ 'Empresa'|t }}</th>
                 <th>{{ 'Cidade'|t }}</th>
                 <th>{{ 'Candidaturas'|t }}</th>
+                <th>{{ 'Status'|t }}</th>
                 <th>{{ 'Última'|t }}</th>
                 <th class="candidaturas-table__acao">{{ 'Ação'|t }}</th>
               </tr>
@@ -44,20 +45,21 @@
                 <tr>
                   <td>
                     <a class="candidaturas-table__titulo" href="{{ row.vaga_url }}">{{ row.vaga_titulo }}</a>
-                    {% if row.em_triagem > 0 %}
-                      <span class="badge candidatura-status-badge candidatura-status--em_triagem candidaturas-triagem-badge">{{ 'Em triagem'|t }}: {{ row.em_triagem }}</span>
-                    {% endif %}
                   </td>
                   <td>{{ row.empresa }}</td>
                   <td>{{ row.cidade }}</td>
                   <td>
                     <span class="candidaturas-total">{{ row.total }}</span>
+                  </td>
+                  <td class="candidaturas-table__status">
                     {% if row.status_counts %}
-                      <span class="candidaturas-total__detalhe">
+                      <div class="candidaturas-status-pills">
                         {% for item in row.status_counts %}
-                          {{ item.count }} {{ item.label }}{% if not loop.last %} · {% endif %}
+                          <span class="badge candidatura-status-badge candidatura-status--{{ item.key }}">{{ item.count }} {{ item.label }}</span>
                         {% endfor %}
-                      </span>
+                      </div>
+                    {% else %}
+                      —
                     {% endif %}
                   </td>
                   <td class="candidaturas-table__data">{{ row.ultima }}</td>

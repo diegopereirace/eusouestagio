@@ -61,7 +61,6 @@ class ModeradorCandidaturasController extends ControllerBase
       $cidade = trim((string) ($vaga->get('field_cidade')->value ?? ''));
       $cache_tags = Cache::mergeTags($cache_tags, $vaga->getCacheTags());
 
-      $em_triagem = (int) (($contagens[$nid] ?? [])['em_triagem'] ?? 0);
       $rows[] = [
         'vaga_titulo'   => $vaga->label(),
         'vaga_url'      => Url::fromRoute('custom_panel.moderador_candidaturas_vaga', ['vaga' => $nid], ['query' => $lista_query])->toString(),
@@ -70,7 +69,6 @@ class ModeradorCandidaturasController extends ControllerBase
         'total'         => (int) $record->total,
         'ultima'        => \Drupal::service('date.formatter')->format((int) $record->ultima, 'short'),
         'status_counts' => $this->resumoStatus($contagens[$nid] ?? []),
-        'em_triagem'    => $em_triagem,
       ];
     }
 

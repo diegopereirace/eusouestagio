@@ -8,3 +8,4 @@
 - [x] T005 Subtítulos do cabeçalho do painel
 - [x] T006 Destination interno no cadastro + links Criar conta
 - [x] T007 PRD + quickstart; `updb`/`cr` local
+- [x] T008 Copy: candidatura em triagem (e-mail de confirmação + subtítulos do painel); cadastro ≠ candidatura

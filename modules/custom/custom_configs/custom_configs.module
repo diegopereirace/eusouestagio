@@ -654,6 +654,37 @@ function _custom_configs_ensure_email_logo(): string {
 }
 
 /**
+ * URL pública da logo para clientes de e-mail (Gmail, etc.).
+ *
+ * Inline/cid com Mime Mail + SMTPMailSystem não anexa imagens em
+ * multipart/related; localhost não é acessível de fora. Em dev, usa a URL
+ * canônica de produção para o mesmo arquivo em public://.
+ */
+function custom_configs_email_logo_public_url(): string {
+  $override = \Drupal\Core\Site\Settings::get('email_logo_public_url');
+  if (is_string($override) && $override !== '') {
+    return $override;
+  }
+
+  $uri = _custom_configs_ensure_email_logo();
+  $path = parse_url(\Drupal::service('file_url_generator')->generateString($uri), PHP_URL_PATH);
+  if (!is_string($path) || $path === '') {
+    $path = '/sites/default/files/email/logo-email.png';
+  }
+  $canonical = 'https://eusouestagio.com.br' . $path;
+
+  if (getenv('DRUPAL_DOCKER_LOCAL') === '1') {
+    return $canonical;
+  }
+
+  $absolute = \Drupal::service('file_url_generator')->generateAbsoluteString($uri);
+  $host = parse_url($absolute, PHP_URL_HOST);
+  $is_local = !is_string($host) || $host === '' || in_array($host, ['localhost', '127.0.0.1', 'default'], TRUE) || str_ends_with($host, '.localhost');
+
+  return $is_local ? $canonical : $absolute;
+}
+
+/**
  * Implements hook_mail_alter().
  *
  * Docker local: redireciona e-mails de saída quando local_mail_reroute está definido.

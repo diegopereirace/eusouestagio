@@ -407,7 +407,7 @@ Endpoints JSON existentes são **auxiliares ao front Twig/JS**, não API públic
 | `custom_panel` | `candidatura_status_alterado` | Candidato |
 | Core user | conta, senha, ativação, bloqueio e cancelamento | Usuário |
 
-O invólucro de todos os disparos é `themes/custom/default/templates/mimemail-message.html.twig` (Mail System com tema `default`, o tema do site). O miolo é o fragmento `custom_configs.mail_fragment`: logo em `public://email/logo-email.png`, botão com URL absoluta e o mesmo endereço em texto. Cadastro de estudante: CTA para ficha no painel do moderador (feature **083**); empresa mantém link administrativo conforme template legado.
+O invólucro de todos os disparos é `themes/custom/default/templates/mimemail-message.html.twig` (Mail System com tema `default`, o tema do site). O miolo é o fragmento `custom_configs.mail_fragment`: logo via `custom_configs_email_logo_public_url()` (HTTPS público; em Docker local aponta para o mesmo arquivo em produção), botão com URL absoluta e o mesmo endereço em texto. Cadastro de estudante: CTA para ficha no painel do moderador (feature **083**); empresa mantém link administrativo conforme template legado.
 
 ### 5.4 Futuro (fora do baseline)
 

@@ -806,7 +806,7 @@ function custom_panel_mail(string $key, array &$message, array $params): void
                 [
                     (string) t('Olá, @nome!', ['@nome' => $params['candidato_nome']]),
                     (string) t(
-                        'Recebemos sua candidatura para a vaga "@vaga". Sua inscrição está em triagem e nossa equipe irá analisar seu perfil em breve.',
+                        'Recebemos sua candidatura para a vaga "@vaga". A candidatura está em triagem. Nossa equipe irá analisá-la e informar se foi aprovada.',
                         ['@vaga' => $vaga_titulo]
                     ),
                 ],

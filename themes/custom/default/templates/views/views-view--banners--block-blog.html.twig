@@ -1,13 +1,9 @@
 {{ attach_library('default/blog') }}
 {% if blog_banner %}
   {% set b = blog_banner %}
-  <div{{ attributes.addClass('blog', 'blog-hero') }}>
+  <div{{ attributes.addClass('blog', 'blog-hero', 'blog-hero--listing') }}>
     {{ title_prefix }}{{ title_suffix }}
-    <picture class="blog-hero__media">
-      <source media="(min-width: 768px)" srcset="{{ b.desktop_srcset }}" sizes="100vw" width="{{ b.width }}" height="{{ b.height }}">
-      <img src="{{ b.mobile }}" srcset="{{ b.mobile_srcset }}" sizes="100vw" alt="{{ b.alt }}" width="{{ b.mobile_width }}" height="{{ b.mobile_height }}" loading="eager" fetchpriority="high">
-    </picture>
-    <div class="container blog-hero__content">
+    <div class="blog-hero__content">
       {% if b.tag %}<p class="blog-hero__tag">{{ b.tag }}</p>{% endif %}
       {# Nas páginas de termo o H1 é o nome do termo. #}
       {% set tag = b.secondary ? 'p' : 'h1' %}
@@ -21,5 +17,9 @@
         </div>
       {% endif %}
     </div>
+    <picture class="blog-hero__media">
+      <source media="(min-width: 768px)" srcset="{{ b.desktop_srcset }}" sizes="(min-width: 1600px) 800px, (min-width: 1120px) 50vw, 560px" width="{{ b.width }}" height="{{ b.height }}">
+      <img src="{{ b.mobile }}" srcset="{{ b.mobile_srcset }}" sizes="100vw" alt="{{ b.alt }}" width="{{ b.mobile_width }}" height="{{ b.mobile_height }}" loading="eager" fetchpriority="high">
+    </picture>
   </div>
 {% endif %}

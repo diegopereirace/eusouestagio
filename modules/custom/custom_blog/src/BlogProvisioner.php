@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\custom_blog;
 
+use Drupal\Core\Block\BlockManagerInterface;
 use Drupal\Core\Entity\EntityDisplayRepositoryInterface;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -34,6 +35,8 @@ final class BlogProvisioner {
     private readonly EntityDisplayRepositoryInterface $displayRepository,
     private readonly EntityFieldManagerInterface $fieldManager,
     private readonly RouteBuilderInterface $routerBuilder,
+    private readonly BlogHomeSettings $homeSettings,
+    private readonly BlockManagerInterface $blockManager,
   ) {}
 
   /**
@@ -148,16 +151,32 @@ final class BlogProvisioner {
       'blog_post_banner_mobile' => ['Blog banner mobile', 828, 480, 'webp'],
       'blog_og' => ['Blog compartilhamento', 1200, 630, 'jpg'],
     ] as $id => [$label, $w, $h, $ext]) {
-      $crop = self::uuid("$id:crop");
-      $convert = self::uuid("$id:convert");
-      $this->create('image_style', $id, [
-        'label' => "$label ({$w}x$h)",
-        'effects' => [
-          $crop => ['uuid' => $crop, 'id' => 'focal_point_scale_and_crop', 'weight' => 0, 'data' => ['width' => $w, 'height' => $h, 'crop_type' => 'focal_point']],
-          $convert => ['uuid' => $convert, 'id' => 'image_convert', 'weight' => 1, 'data' => ['extension' => $ext]],
-        ],
-      ]);
+      $this->createImageStyle($id, $label, $w, $h, $ext);
     }
+  }
+
+  /**
+   * Feature 087: cortes 16:9 do banner da listagem no desktop.
+   */
+  public function ensureListingBannerStyles(): string {
+    $this->created = [];
+    $this->createImageStyle('blog_listing_banner_desktop', 'Blog banner listagem desktop', 1280, 720, 'webp');
+    $this->createImageStyle('blog_listing_banner_desktop_md', 'Blog banner listagem desktop md', 768, 432, 'webp');
+    return $this->created
+      ? '087: image styles criados (' . implode(', ', $this->created) . ').'
+      : '087: image styles do banner já existem.';
+  }
+
+  private function createImageStyle(string $id, string $label, int $w, int $h, string $ext): void {
+    $crop = self::uuid("$id:crop");
+    $convert = self::uuid("$id:convert");
+    $this->create('image_style', $id, [
+      'label' => "$label ({$w}x$h)",
+      'effects' => [
+        $crop => ['uuid' => $crop, 'id' => 'focal_point_scale_and_crop', 'weight' => 0, 'data' => ['width' => $w, 'height' => $h, 'crop_type' => 'focal_point']],
+        $convert => ['uuid' => $convert, 'id' => 'image_convert', 'weight' => 1, 'data' => ['extension' => $ext]],
+      ],
+    ]);
   }
 
   private function ensureFields(): void {
@@ -497,6 +516,89 @@ final class BlogProvisioner {
     return $changed
       ? '085: navegação por fragmentos preparada (' . implode(', ', $changed) . ').'
       : '085: navegação por fragmentos já preparada.';
+  }
+
+  /**
+   * Cria a configuração, o display e o placement da Vitrine da home.
+   */
+  public function ensureHomeBlock(): string {
+    $this->created = [];
+    $warning = '';
+    $view = $this->entityTypeManager->getStorage('view')->load('blog');
+    if (!$view) {
+      throw new \RuntimeException('086: a View blog não existe. Restaure a estrutura do Blog (feature 085) antes de ativar a Vitrine da home.');
+    }
+
+    if (!$this->homeSettings->exists()) {
+      $terms = $this->entityTypeManager->getStorage('taxonomy_term');
+      $vid = BlogAccessPolicy::CATEGORY_VID;
+      $name = 'Para Empresas';
+      $found = $terms->loadByProperties(['vid' => $vid, 'uuid' => self::uuid("term:$vid:$name")])
+        ?: $terms->loadByProperties(['vid' => $vid, 'name' => $name]);
+      $term = reset($found);
+      if (!$term) {
+        $warning = " Aviso: categoria \"$name\" não encontrada; nenhuma categoria foi excluída.";
+      }
+      $this->homeSettings->initialize($term ? [$term->uuid()] : []);
+      $this->created[] = 'config';
+    }
+
+    $displays = $view->get('display');
+    $id = BlogHomeSettings::DISPLAY;
+    if (!isset($displays[$id])) {
+      $t = 'node_field_data';
+      $options = [
+        'access' => ['type' => 'role', 'options' => ['role' => array_combine(BlogAccessPolicy::STAFF_ROLES, BlogAccessPolicy::STAFF_ROLES)]],
+        'pager' => ['type' => 'some', 'options' => ['items_per_page' => BlogHomeSettings::LIMIT, 'offset' => 0]],
+        'use_ajax' => FALSE,
+        'use_more' => FALSE,
+        'header' => [],
+        'footer' => [],
+        'empty' => [],
+        'arguments' => [],
+        'filters' => [
+          'status' => $this->handler($t, 'status', 'boolean', ['value' => '1', 'group' => 1, 'expose' => ['operator' => '']], 'status'),
+          'type' => $this->handler($t, 'type', 'bundle', ['value' => ['blog' => 'blog'], 'group' => 1], 'type'),
+        ],
+      ];
+      $displays[$id] = ['id' => $id, 'display_title' => 'Vitrine da home', 'display_plugin' => 'block', 'position' => count($displays), 'display_options' => [
+        'block_description' => 'Vitrine do Blog na home',
+        'block_hide_empty' => TRUE,
+        'defaults' => array_fill_keys(array_keys($options), FALSE),
+      ] + $options];
+      $view->set('display', $displays)->save();
+      $this->created[] = 'display';
+    }
+
+    $blocks = $this->entityTypeManager->getStorage('block');
+    $plugin = BlogHomeSettings::PLUGIN;
+    if (!$blocks->load(BlogHomeSettings::BLOCK_ID) && !$blocks->loadByProperties(['plugin' => $plugin])) {
+      $this->blockManager->clearCachedDefinitions();
+      $this->create('block', BlogHomeSettings::BLOCK_ID, [
+        'theme' => 'default', 'region' => 'content_full', 'weight' => $this->homeBlockWeight(), 'plugin' => $plugin,
+        'settings' => ['id' => $plugin, 'label' => '', 'label_display' => '0', 'provider' => 'views'],
+        'visibility' => ['request_path' => ['id' => 'request_path', 'negate' => FALSE, 'pages' => '<front>']],
+      ]);
+    }
+
+    return ($this->created
+      ? '086: Vitrine do Blog criada (' . implode(', ', $this->created) . ').'
+      : '086: Vitrine do Blog já existe.') . $warning;
+  }
+
+  /**
+   * Peso logo depois do último bloco de content_full que pode ir à home.
+   */
+  private function homeBlockWeight(): int {
+    $weights = [];
+    foreach ($this->entityTypeManager->getStorage('block')->loadByProperties(['theme' => 'default', 'region' => 'content_full']) as $block) {
+      $path = $block->getVisibility()['request_path'] ?? NULL;
+      $pages = array_map('trim', preg_split('/\R/', (string) ($path['pages'] ?? '')));
+      if (!$path || !empty($path['negate']) || in_array('<front>', $pages, TRUE)) {
+        $weights[] = (int) $block->getWeight();
+      }
+    }
+    return $weights ? max($weights) + 1 : 0;
   }
 
   /**

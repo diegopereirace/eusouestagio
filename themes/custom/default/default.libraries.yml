@@ -260,6 +260,11 @@ blog:
     - default/fonts_inter
     - core/drupal
     - core/once
+blog_home:
+  css:
+    component:
+      dist/css/components/blog.css: {}
+      dist/css/components/blog-home.css: {}
 empresa_pagina:
   css:
     component:

@@ -238,7 +238,9 @@ function default_preprocess_views_view__banners__block_blog(array &$variables): 
   if (!$node instanceof NodeInterface) {
     return;
   }
-  $media = _default_banner_slide_data($node, 'internas');
+  // Reserva para o intervalo entre a publicação do código e o hook 11130.
+  $styles = \Drupal\image\Entity\ImageStyle::loadMultiple(['blog_listing_banner_desktop', 'blog_listing_banner_desktop_md']);
+  $media = _default_banner_slide_data($node, count($styles) === 2 ? 'blog' : 'internas');
   if (!$media) {
     return;
   }
@@ -452,6 +454,12 @@ function _default_banner_slide_data(\Drupal\node\NodeInterface $node, string $pr
     'internas' => [
       'desktop' => ['banner_internas', 1800, 500],
       'desktop_md' => ['banner_internas_md', 1200, 333],
+      'mobile' => ['banner_internas_mobile', 828, 460],
+      'mobile_sm' => ['banner_internas_mobile_sm', 480, 267],
+    ],
+    'blog' => [
+      'desktop' => ['blog_listing_banner_desktop', 1280, 720],
+      'desktop_md' => ['blog_listing_banner_desktop_md', 768, 432],
       'mobile' => ['banner_internas_mobile', 828, 460],
       'mobile_sm' => ['banner_internas_mobile_sm', 480, 267],
     ],

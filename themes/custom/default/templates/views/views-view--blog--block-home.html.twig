@@ -1,0 +1,20 @@
+{# Vitrine do Blog na home (feature 086). O atalho contextual vem do bloco. #}
+{% if blog_home.cards|default([]) is not empty %}
+  {{ attach_library('default/blog_home') }}
+  <section class="blog blog-home" aria-labelledby="blog-home-title">
+    <div class="container blog-home__inner">
+      <header class="blog-home__header">
+        <h2 class="blog-home__title" id="blog-home-title">{{ blog_home.title }}</h2>
+        {% if blog_home.subtitle %}
+          <p class="blog-home__subtitle">{{ blog_home.subtitle }}</p>
+        {% endif %}
+      </header>
+      <div class="blog-home__grid blog-home__grid--{{ blog_home.count }}">
+        {% for card in blog_home.cards %}
+          {% include '@default/content/includes/blog-card.html.twig' with {card: card, heading: 'h3', hide_date: true, hide_nav: true} only %}
+        {% endfor %}
+      </div>
+      <a class="blog-home__cta" href="{{ blog_home.cta.url }}">{{ blog_home.cta.label }} <i class="fa-solid fa-angle-right" aria-hidden="true"></i></a>
+    </div>
+  </section>
+{% endif %}

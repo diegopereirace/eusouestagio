@@ -49,4 +49,26 @@ class BannerImageGuideTest extends UnitTestCase {
     $this->assertSame([], BannerImageGuide::recommendedPixels('quem_somos'));
   }
 
+  /**
+   * @covers ::expectedRatios
+   * @covers ::recommendedPixels
+   */
+  public function testBlogHasOwnDesktopRatio(): void {
+    $ratios = BannerImageGuide::expectedRatios('blog');
+    $this->assertEqualsWithDelta(16 / 9, $ratios['desktop'], 0.0001);
+    $this->assertEqualsWithDelta(828 / 460, $ratios['mobile'], 0.0001);
+    $this->assertSame(['desktop' => [1280, 720], 'mobile' => [828, 460]], BannerImageGuide::recommendedPixels('blog'));
+  }
+
+  /**
+   * @covers ::expectedRatios
+   * @covers ::recommendedPixels
+   */
+  public function testInternasKeepsWideRatio(): void {
+    $ratios = BannerImageGuide::expectedRatios('internas');
+    $this->assertEqualsWithDelta(1800 / 500, $ratios['desktop'], 0.0001);
+    $this->assertEqualsWithDelta(828 / 460, $ratios['mobile'], 0.0001);
+    $this->assertSame(['desktop' => [1800, 500], 'mobile' => [828, 460]], BannerImageGuide::recommendedPixels('internas'));
+  }
+
 }

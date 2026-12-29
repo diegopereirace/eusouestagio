@@ -6,6 +6,26 @@ custom_blog.settings:
       type: boolean
       label: 'Restringir o Blog à equipe editorial'
 
+custom_blog.home:
+  type: config_object
+  label: 'Vitrine do Blog na home'
+  mapping:
+    title:
+      type: string
+      label: 'Título'
+    subtitle:
+      type: string
+      label: 'Texto de apoio'
+    cta_label:
+      type: string
+      label: 'Texto do link para o Blog'
+    excluded_categories:
+      type: sequence
+      label: 'Categorias fora da Vitrine'
+      sequence:
+        type: string
+        label: 'UUID da categoria'
+
 views.access.custom_blog_access:
   type: views_access
   label: 'Acesso do Blog'

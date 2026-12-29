@@ -21645,3 +21645,25 @@ function custom_configs_update_11127(): string {
 function custom_configs_update_11128(): string {
   return \Drupal::service(\Drupal\custom_blog\BlogProvisioner::class)->enableFragmentNavigation();
 }
+
+/**
+ * Feature 086: Vitrine do Blog na home, restrita à equipe editorial.
+ */
+function custom_configs_update_11129(): string {
+  return \Drupal::service(\Drupal\custom_blog\BlogProvisioner::class)->ensureHomeBlock();
+}
+
+/**
+ * Feature 087: styles 16:9 e troca única da foto do banner da listagem do Blog.
+ *
+ * FR-018 da spec 087 autoriza explicitamente $replace = TRUE, aplicado por
+ * BlogSeeder::replaceListingBannerImages() somente às URIs
+ * public://blog/banner-listagem-claro-desktop.webp e
+ * public://blog/banner-listagem-claro-mobile.webp. A marca na State API
+ * preserva edições posteriores.
+ */
+function custom_configs_update_11130(): string {
+  $styles = \Drupal::service(\Drupal\custom_blog\BlogProvisioner::class)->ensureListingBannerStyles();
+  $images = \Drupal::service(\Drupal\custom_blog\BlogSeeder::class)->replaceListingBannerImages();
+  return "$styles $images";
+}

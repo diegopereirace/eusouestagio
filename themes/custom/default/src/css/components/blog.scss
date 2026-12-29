@@ -99,6 +99,105 @@ $heading: Poppins, system-ui, sans-serif;
   &__ctas { display: flex; flex-wrap: wrap; gap: .75rem; }
 }
 
+// Banner claro da listagem (feature 087). O topo dos artigos segue escuro.
+.blog-hero--listing {
+  --listing-container: 100%;
+  --listing-gutter: calc(var(--bs-gutter-x, 1.5rem) * .5);
+  --listing-fade: linear-gradient(180deg, transparent 0, #000 30%);
+
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 0;
+  padding-block: 0;
+  background: var(--hero-bg, #f5f7f8);
+  color: #24425f;
+
+  &::after { content: none; }
+
+  @each $bp, $width in (576px: 540px, 768px: 720px, 992px: 960px, 1200px: 1140px, 1400px: 1320px) {
+    @include up($bp) { --listing-container: #{$width}; }
+  }
+
+  .blog-hero__content {
+    // max() cobre a barra lateral do admin, que estreita o banner.
+    --listing-inset: max(var(--listing-gutter), calc((100% - var(--listing-container)) / 2 + var(--listing-gutter)));
+    min-width: 0;
+    padding: 1.75rem var(--listing-inset) .75rem;
+    overflow-wrap: anywhere;
+  }
+
+  .blog-button {
+    max-width: 100%;
+    min-width: 0;
+    white-space: normal;
+    text-align: center;
+  }
+
+  a:focus-visible {
+    outline: 3px solid #003060;
+    outline-offset: 2px;
+  }
+
+  .blog-hero__tag {
+    width: fit-content;
+    max-width: 100%;
+    padding-bottom: .25rem;
+    border-bottom: 2px solid #5eb344;
+    color: #2c7420;
+  }
+
+  .blog-hero__title {
+    margin-bottom: .75rem;
+    color: #003060;
+    span { color: #2f7d22; }
+  }
+
+  .blog-hero__lead { color: #24425f; }
+  .blog-hero__content > :last-child { margin-bottom: 0; }
+
+  .blog-hero__media {
+    position: relative;
+    inset: auto;
+    display: block;
+    flex: none;
+    height: clamp(180px, 50vw, 240px);
+    overflow: hidden;
+    -webkit-mask-image: var(--listing-fade);
+    mask-image: var(--listing-fade);
+
+    img { display: block; max-width: none; object-fit: cover; object-position: center 40%; }
+  }
+
+  @include up(768px) {
+    // Faixa mais curta enquanto a coluna estreita aproxima os rostos da borda.
+    --listing-fade: linear-gradient(90deg, transparent 0, #000 24%);
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 320px;
+
+    // A coluna tem metade da largura do banner.
+    .blog-hero__content {
+      grid-area: 1 / 1;
+      align-self: center;
+      padding: 2rem 1.5rem 2rem max(var(--listing-gutter), calc(100% - var(--listing-container) / 2 + var(--listing-gutter)));
+    }
+
+    .blog-hero__title { font-size: clamp(1.875rem, 1rem + 2.2vw, 2.75rem); margin-bottom: 1rem; }
+
+    .blog-hero__media {
+      grid-area: 1 / 2;
+      justify-self: end;
+      max-width: 800px;
+      height: auto;
+      // Mantém à vista os rostos à direita quando a coluna é estreita.
+      img { object-position: 90% 40%; }
+    }
+  }
+
+  @include up(1200px) { --listing-fade: linear-gradient(90deg, transparent 0, #000 38%); }
+}
+
 .blog-breadcrumb {
   margin-bottom: .5rem;
   ol { display: flex; flex-wrap: wrap; align-items: center; list-style: none; margin: 0; padding: 0; font-size: .875rem; }

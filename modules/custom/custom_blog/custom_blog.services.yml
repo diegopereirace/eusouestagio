@@ -11,6 +11,7 @@ services:
   Drupal\custom_blog\BlogShareMetadata:
     arguments:
       $metatagManager: '@metatag.manager'
+  Drupal\custom_blog\BlogHomeSettings: ~
   Drupal\custom_blog\BlogProvisioner: ~
   Drupal\custom_blog\BlogSeeder: ~
   Drupal\custom_blog\EventSubscriber\BlogTermSubscriber:

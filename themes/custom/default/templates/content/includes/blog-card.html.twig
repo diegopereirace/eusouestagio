@@ -1,4 +1,4 @@
-{# Card de artigo. Variáveis: card, heading (h2|h3). #}
+{# Card de artigo. Variáveis: card, heading (h2|h3), hide_date, hide_nav. #}
 {% set heading = heading|default('h2') %}
 <article class="blog-card{{ card.featured ? ' blog-card--featured' }}">
   {% if card.image %}
@@ -9,12 +9,12 @@
   <div class="blog-card__body">
     <div class="blog-card__labels">
       {% if card.featured %}<span class="blog-badge blog-badge--featured">Destaque</span>{% endif %}
-      {% if card.category %}<a class="blog-badge" href="{{ card.category.url }}" data-blog-nav>{{ card.category.label }}</a>{% endif %}
+      {% if card.category %}<a class="blog-badge" href="{{ card.category.url }}"{{ hide_nav|default(false) ? '' : ' data-blog-nav' }}>{{ card.category.label }}</a>{% endif %}
     </div>
     <{{ heading }} class="blog-card__title"><a href="{{ card.url }}">{{ card.title }}</a></{{ heading }}>
     <p class="blog-card__summary">{{ card.summary }}</p>
     <div class="blog-card__footer">
-      <p class="blog-meta"><time datetime="{{ card.date.iso }}">{{ card.date.label }}</time><span>{{ card.reading_time }}</span></p>
+      <p class="blog-meta">{% if not hide_date|default(false) %}<time datetime="{{ card.date.iso }}">{{ card.date.label }}</time>{% endif %}<span>{{ card.reading_time }}</span></p>
       <span class="blog-more" aria-hidden="true">Ler artigo <span class="blog-arrow">→</span></span>
     </div>
   </div>

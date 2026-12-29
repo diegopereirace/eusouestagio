@@ -109,6 +109,73 @@ display:
         - user.roles
       tags:
         - 'config:custom_blog.settings'
+  block_home:
+    id: block_home
+    display_title: 'Vitrine da home'
+    display_plugin: block
+    position: 4
+    display_options:
+      pager:
+        type: some
+        options:
+          offset: 0
+          items_per_page: 3
+      access:
+        type: role
+        options:
+          role:
+            administrator: administrator
+            moderador: moderador
+      empty: {  }
+      arguments: {  }
+      filters:
+        status:
+          id: status
+          table: node_field_data
+          field: status
+          relationship: none
+          entity_type: node
+          entity_field: status
+          plugin_id: boolean
+          value: '1'
+          group: 1
+          expose:
+            operator: ''
+        type:
+          id: type
+          table: node_field_data
+          field: type
+          relationship: none
+          entity_type: node
+          entity_field: type
+          plugin_id: bundle
+          value:
+            blog: blog
+          group: 1
+      defaults:
+        empty: false
+        access: false
+        use_ajax: false
+        pager: false
+        use_more: false
+        arguments: false
+        filters: false
+        header: false
+        footer: false
+      use_ajax: false
+      use_more: false
+      header: {  }
+      footer: {  }
+      display_extenders: {  }
+      block_description: 'Vitrine do Blog na home'
+      block_hide_empty: true
+    cache_metadata:
+      max-age: -1
+      contexts:
+        - 'languages:language_interface'
+        - 'user.node_grants:view'
+        - user.roles
+      tags: {  }
   embed_termo:
     id: embed_termo
     display_title: 'Por tag ou categoria'

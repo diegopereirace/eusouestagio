@@ -27,6 +27,7 @@ final class BlogPostQuery {
     private readonly Connection $database,
     private readonly CacheBackendInterface $cache,
     private readonly AccountInterface $currentUser,
+    private readonly BlogAccessPolicy $policy,
   ) {}
 
   /**
@@ -37,6 +38,41 @@ final class BlogPostQuery {
     if (!array_key_exists($key, $this->memo)) {
       $ids = $this->published()->condition('field_blog_destaque', 1)->range(0, 1)->execute();
       $this->memo[$key] = $this->load($ids)[0] ?? NULL;
+    }
+    return $this->memo[$key];
+  }
+
+  /**
+   * Seleção da Vitrine: o destaque elegível mais recente e os demais por data.
+   *
+   * @param int[] $excluded
+   *   IDs das categorias fora da Vitrine.
+   *
+   * @return \Drupal\node\NodeInterface[]
+   */
+  public function homeSelection(array $excluded): array {
+    if (!$this->policy->isStaff($this->currentUser)) {
+      return [];
+    }
+    $excluded = array_values(array_unique(array_map('intval', $excluded)));
+    sort($excluded);
+    $key = 'home:' . $this->roles() . ':' . implode(',', $excluded);
+    if (!array_key_exists($key, $this->memo)) {
+      $eligible = function () use ($excluded): QueryInterface {
+        $query = $this->published();
+        if ($excluded) {
+          $query->condition($query->orConditionGroup()
+            ->condition('field_blog_categoria', $excluded, 'NOT IN')
+            ->notExists('field_blog_categoria'));
+        }
+        return $query;
+      };
+      $ids = array_values($eligible()->condition('field_blog_destaque', 1)->range(0, 1)->execute());
+      $rest = $eligible()->range(0, BlogHomeSettings::LIMIT - count($ids));
+      if ($ids) {
+        $rest->condition('nid', $ids[0], '<>');
+      }
+      $this->memo[$key] = $this->load([...$ids, ...array_values($rest->execute())]);
     }
     return $this->memo[$key];
   }

@@ -1,0 +1,29 @@
+uuid: 79232b21-b017-4c43-a16e-e05c9aba869a
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - views.view.blog
+  module:
+    - system
+    - views
+  theme:
+    - default
+id: default_views_block__blog_block_home
+theme: default
+region: content_full
+weight: 11
+provider: null
+plugin: 'views_block:blog-block_home'
+settings:
+  id: 'views_block:blog-block_home'
+  label: ''
+  label_display: '0'
+  provider: views
+  views_label: ''
+  items_per_page: null
+visibility:
+  request_path:
+    id: request_path
+    negate: false
+    pages: '<front>'

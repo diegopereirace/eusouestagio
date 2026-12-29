@@ -5,3 +5,12 @@ custom_blog.settings:
     _title: 'Blog'
   requirements:
     _permission: 'administer site configuration'
+
+custom_blog.home_settings:
+  path: '/painel/moderador/blog/vitrine'
+  defaults:
+    _form: '\Drupal\custom_blog\Form\BlogHomeSettingsForm'
+    _title: 'Vitrine do Blog na home'
+    _subtitle: 'Textos da seção exibida no fim da página inicial.'
+  requirements:
+    _role: 'moderador+administrator'

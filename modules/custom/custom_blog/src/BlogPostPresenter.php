@@ -7,6 +7,7 @@ namespace Drupal\custom_blog;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileUrlGeneratorInterface;
+use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
 use Drupal\taxonomy\TermInterface;
 use Drupal\views\ViewExecutable;
@@ -25,6 +26,7 @@ final class BlogPostPresenter {
     private readonly DateFormatterInterface $dateFormatter,
     private readonly FileUrlGeneratorInterface $fileUrlGenerator,
     private readonly BlogPostQuery $query,
+    private readonly BlogHomeSettings $homeSettings,
   ) {}
 
   public static function readingMinutes(string $html): int {
@@ -110,6 +112,19 @@ final class BlogPostPresenter {
       'page' => (int) $view->getCurrentPage() + 1,
       'categories' => $categories,
       'featured' => $featured ? $this->card($featured, TRUE) : NULL,
+    ];
+  }
+
+  public function home(): array {
+    $texts = $this->homeSettings->texts();
+    $nodes = $this->homeSettings->exists() ? $this->query->homeSelection($this->homeSettings->excludedIds()) : [];
+    $cards = array_map(fn (NodeInterface $n) => $this->card($n), $nodes);
+    return [
+      'title' => $texts['title'],
+      'subtitle' => $texts['subtitle'],
+      'cta' => ['label' => $texts['cta_label'], 'url' => Url::fromRoute('view.blog.page_1')->toString()],
+      'cards' => $cards,
+      'count' => count($cards),
     ];
   }
 

@@ -8,6 +8,7 @@ use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleExtensionList;
 use Drupal\Core\Extension\ModuleHandlerInterface;
+use Drupal\Core\State\StateInterface;
 use Drupal\file\FileInterface;
 
 /**
@@ -17,11 +18,19 @@ final class BlogSeeder {
 
   public const CATEGORIES = ['Carreira e Estágio', 'Currículo e Entrevistas', 'Mercado de Trabalho', 'Para Empresas', 'Desenvolvimento Pessoal'];
 
+  /**
+   * Marca na State API de que a foto da feature 087 já foi aplicada.
+   */
+  public const LISTING_BANNER_STATE = 'custom_blog.listing_banner_087_applied';
+
+  public const LISTING_BANNER_ALT = 'Dois jovens estagiários trabalhando em um notebook com um profissional experiente em um escritório claro';
+
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly ModuleHandlerInterface $moduleHandler,
     private readonly ModuleExtensionList $moduleList,
     private readonly TimeInterface $time,
+    private readonly StateInterface $state,
   ) {}
 
   public static function articleUuid(int $index): string {
@@ -79,13 +88,51 @@ final class BlogSeeder {
     return "085: $count artigos de exemplo criados.";
   }
 
+  /**
+   * Feature 087: troca uma única vez as fotos do banner original da listagem.
+   */
+  public function replaceListingBannerImages(): string {
+    if ($this->state->get(self::LISTING_BANNER_STATE)) {
+      return '087: troca da foto do banner já aplicada.';
+    }
+    $this->moduleHandler->loadInclude('custom_configs', 'install');
+    $found = $this->entityTypeManager->getStorage('node')->loadByProperties(['uuid' => BlogProvisioner::uuid('listing-banner')]);
+    if (!$found) {
+      $this->markListingBannerApplied();
+      return '087: banner original não encontrado; nada foi recriado.';
+    }
+    $node = reset($found);
+    if (!$node->hasField('field_local_exibicao') || $node->get('field_local_exibicao')->value !== 'blog') {
+      $this->markListingBannerApplied();
+      return '087: aviso: o banner original não é mais exibido no Blog; mantido sem alteração.';
+    }
+    foreach ($this->listingBannerImages(TRUE) as $field => $value) {
+      $node->set($field, $value);
+    }
+    $node->save();
+    $this->markListingBannerApplied();
+    return '087: fotos do banner da listagem substituídas.';
+  }
+
+  private function listingBannerImages(bool $replace = FALSE): array {
+    $images = [];
+    foreach (['desktop', 'mobile'] as $variant) {
+      $name = "banner-listagem-claro-$variant.webp";
+      $images["field_imagem_$variant"] = ['target_id' => $this->file($name, "public://blog/$name", $replace)->id(), 'alt' => self::LISTING_BANNER_ALT];
+    }
+    return $images;
+  }
+
+  private function markListingBannerApplied(): void {
+    $this->state->set(self::LISTING_BANNER_STATE, $this->time->getCurrentTime());
+  }
+
   private function seedListingBanner(): void {
     $nodes = $this->entityTypeManager->getStorage('node');
     $uuid = BlogProvisioner::uuid('listing-banner');
     if (!$this->entityTypeManager->getStorage('node_type')->load('banners') || $nodes->loadByProperties(['uuid' => $uuid])) {
       return;
     }
-    $alt = 'Ilustração do Blog Eu Sou Estágio';
     $nodes->create([
       'type' => 'banners',
       'uuid' => $uuid,
@@ -98,9 +145,8 @@ final class BlogSeeder {
       'field_titulo' => 'Conteúdo para dar o',
       'field_text_simple_2' => 'próximo passo',
       'field_text_simple_long' => 'Dicas de estágio, carreira e mercado de trabalho para estudantes e empresas.',
-      'field_imagem_desktop' => ['target_id' => $this->file('banner-listagem-desktop.webp', 'public://blog/banner-listagem-desktop.webp')->id(), 'alt' => $alt],
-      'field_imagem_mobile' => ['target_id' => $this->file('banner-listagem-mobile.webp', 'public://blog/banner-listagem-mobile.webp')->id(), 'alt' => $alt],
-    ])->save();
+    ] + $this->listingBannerImages())->save();
+    $this->markListingBannerApplied();
   }
 
   private function term(string $vid, string $name, int $weight = 0): int {
@@ -115,8 +161,8 @@ final class BlogSeeder {
     return (int) $term->id();
   }
 
-  private function file(string $asset, string $uri): FileInterface {
-    return _custom_configs_seed_file_from_module_asset("blog/$asset", $uri, 'blog', 1)
+  private function file(string $asset, string $uri, bool $replace = FALSE): FileInterface {
+    return _custom_configs_seed_file_from_module_asset("blog/$asset", $uri, 'blog', 1, $replace)
       ?? throw new \RuntimeException("085: asset blog/$asset ausente.");
   }
 

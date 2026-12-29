@@ -46,6 +46,8 @@
 - Q: Desvios técnicos de acesso e reaproveitamento de campos (R2 e R4)? → A: Aprovados.
 - Q: Atualizar o `PRD.md`? → A: Sim, junto com a implementação.
 - Q: Onde fica "Blog" no menu principal? → A: Imediatamente antes de "Contato" (R13), conforme pedido para pesquisar e implementar a melhor posição.
+- Q: Como navegar entre categorias? → A: Sem recarregar a página, o mais rápido possível e com um efeito sutil. O banner aprovado permanece em todas as listagens (FR-022, FR-024, FR-026, FR-027).
+- Q: O que o compartilhamento precisa oferecer? → A: Todas as informações necessárias para que redes sociais e mensageiros montem a pré-visualização do link (FR-049).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -98,7 +100,7 @@ O Leitor abre `/blog`, percorre os artigos do mais recente ao mais antigo e filt
 1. **Given** os 15 artigos de exemplo, **When** o Leitor abre `/blog`, **Then** vê o banner da listagem, os atalhos de categoria e os cards.
 2. **Given** mais artigos do que cabem em uma página, **When** o Leitor troca de página, **Then** só a grade é atualizada, a tela volta ao início da grade e leitores de tela são avisados da mudança.
 3. **Given** um card, **When** exibido, **Then** mostra capa, categoria clicável, título clicável, resumo, data, tempo de leitura e "Ler artigo →".
-4. **Given** o atalho de uma categoria, **When** acionado, **Then** abre a listagem daquela categoria.
+4. **Given** o atalho de uma categoria, **When** acionado, **Then** só a listagem é trocada pela daquela categoria, o banner e os atalhos ficam no lugar e o endereço passa a ser o da categoria.
 
 ---
 
@@ -150,6 +152,8 @@ Ao fim da leitura, o Leitor compartilha o artigo ou segue para outro relacionado
 2. **Given** um artigo, **When** o Leitor escolhe WhatsApp ou LinkedIn, **Then** o serviço abre com o link do artigo; antes do clique, nenhuma conexão com esses serviços ocorre.
 3. **Given** artigos da mesma categoria ou com tags em comum, **When** a página carrega, **Then** até 3 relacionados aparecem, sem repetir o artigo atual.
 4. **Given** nenhum artigo relacionado, **When** a página carrega, **Then** a seção é omitida.
+5. **Given** o Blog liberado, **When** o link de um artigo é compartilhado, **Then** a página informa título, descrição, imagem, endereço, nome do site e dados do artigo para a pré-visualização.
+6. **Given** um título ou descrição personalizados para buscadores, **When** o editor não definiu outro valor para o compartilhamento, **Then** a pré-visualização usa o valor personalizado.
 
 ---
 
@@ -183,6 +187,7 @@ O `administrator` encontra o SEO preparado e libera o Blog ao Público com uma �
 - Texto muito curto: tempo de leitura mínimo de 1 minuto.
 - Página de paginação inexistente: não exibe erro técnico.
 - Tabela larga ou título longo no celular: a página não ganha rolagem horizontal.
+- Capa indisponível ou resumo ausente: a pré-visualização usa a imagem padrão do site e o subtítulo ou o início do texto.
 - Navegador sem permissão de cópia: o Leitor recebe orientação para copiar manualmente.
 - Nova implantação: não duplica artigos, não recria alterações editoriais e não reativa a restrição já desligada.
 
@@ -219,12 +224,12 @@ O `administrator` encontra o SEO preparado e libera o Blog ao Público com uma �
 
 **Listagens**
 
-- **FR-022**: `/blog` MUST exibir um banner com imagem e texto editáveis pela Equipe editorial.
+- **FR-022**: `/blog` e as páginas de tag e categoria MUST exibir o mesmo banner, com imagem e texto editáveis pela Equipe editorial. Nas páginas de termo, o título principal é o nome do termo.
 - **FR-023**: As listagens MUST mostrar apenas artigos publicados, do mais recente ao mais antigo, 6 por página.
-- **FR-024**: A troca de página MUST ocorrer sem recarregar a página, levar ao início da grade, mover o foco e anunciar a mudança. Os links de página MUST funcionar também sem esse recurso.
+- **FR-024**: A troca de página MUST ocorrer sem recarregar a página, levar ao início da grade, mover o foco e anunciar a mudança. Os links de página MUST funcionar também sem esse recurso e o endereço MUST acompanhar a página exibida.
 - **FR-025**: O card MUST conter capa, categoria clicável, título clicável, resumo limitado a 3 linhas, data, tempo de leitura e "Ler artigo →".
-- **FR-026**: `/blog` MUST oferecer atalhos para as categorias com ao menos um artigo publicado.
-- **FR-027**: As páginas de tag e categoria MUST listar exclusivamente os artigos daquele termo, com a mesma grade e paginação, cabeçalho identificando o termo, total de artigos, link "← Ver todos os artigos do Blog" e mensagem para lista vazia.
+- **FR-026**: `/blog` MUST oferecer atalhos para as categorias com ao menos um artigo publicado. Dentro das listagens, atalhos, categoria do card e links de volta MUST trocar só o conteúdo, sem recarregar a página, atualizando endereço e título e respeitando Voltar/Avançar. O foco MUST permanecer no atalho acionado e a mudança MUST ser anunciada. Os links MUST funcionar sem esse recurso e em caso de falha.
+- **FR-027**: As páginas de tag e categoria MUST listar exclusivamente os artigos daquele termo, com a mesma grade e paginação, cabeçalho compacto abaixo dos atalhos identificando o termo, total de artigos, link "← Ver todos os artigos do Blog" e mensagem para lista vazia.
 
 **Artigo**
 
@@ -258,6 +263,10 @@ O `administrator` encontra o SEO preparado e libera o Blog ao Público com uma �
 - **FR-046**: Toda a funcionalidade MUST ser ativada em produção pela implantação normal, sem passos manuais.
 - **FR-047**: Reexecuções MUST NOT duplicar conteúdo nem sobrescrever edições feitas pela equipe.
 - **FR-048**: Na implantação, o link "Blog" do menu principal (desktop e celular) MUST ficar imediatamente antes de "Contato", preservando a ordem relativa dos demais itens.
+
+**Pré-visualização de links**
+
+- **FR-049**: Artigos, `/blog` e páginas de termo MUST publicar os dados de pré-visualização usados por redes sociais e mensageiros (Open Graph e cartões do X/Twitter): título, descrição, tipo, endereço, nome do site, idioma e imagem grande com formato, dimensões e texto alternativo. O artigo MUST incluir autor, datas, categoria e tags. Valores personalizados pelo editor MUST prevalecer. Respostas de acesso negado MUST NOT expor esses dados.
 
 ### Key Entities
 
@@ -312,7 +321,7 @@ Na opção A, o destaque aparece só na primeira página e fica fora da grade. C
 - Os exemplos trazem orientações gerais e não citam estatísticas, leis específicas ou empresas reais.
 - As imagens de exemplo são ilustrações originais na paleta da marca, salvo se a equipe fornecer fotos licenciadas.
 - Os arquivos de imagem, isoladamente, continuam acessíveis a quem conhecer o endereço exato do arquivo. A restrição protege páginas, listagens e links.
-- Enquanto restrito, links compartilhados só abrem para a Equipe editorial.
+- Enquanto restrito, links compartilhados só abrem para a Equipe editorial, e os serviços externos não conseguem montar a pré-visualização.
 
 ## Dependencies
 

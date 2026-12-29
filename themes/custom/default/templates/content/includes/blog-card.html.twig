@@ -9,7 +9,7 @@
   <div class="blog-card__body">
     <div class="blog-card__labels">
       {% if card.featured %}<span class="blog-badge blog-badge--featured">Destaque</span>{% endif %}
-      {% if card.category %}<a class="blog-badge" href="{{ card.category.url }}">{{ card.category.label }}</a>{% endif %}
+      {% if card.category %}<a class="blog-badge" href="{{ card.category.url }}" data-blog-nav>{{ card.category.label }}</a>{% endif %}
     </div>
     <{{ heading }} class="blog-card__title"><a href="{{ card.url }}">{{ card.title }}</a></{{ heading }}>
     <p class="blog-card__summary">{{ card.summary }}</p>

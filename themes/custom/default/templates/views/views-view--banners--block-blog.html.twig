@@ -9,9 +9,11 @@
     </picture>
     <div class="container blog-hero__content">
       {% if b.tag %}<p class="blog-hero__tag">{{ b.tag }}</p>{% endif %}
-      <h1 class="blog-hero__title">
+      {# Nas páginas de termo o H1 é o nome do termo. #}
+      {% set tag = b.secondary ? 'p' : 'h1' %}
+      <{{ tag }} class="blog-hero__title">
         {%- if b.title or b.highlight -%}{{ b.title }}{% if b.highlight %} <span>{{ b.highlight }}</span>{% endif %}{%- else -%}Blog Eu Sou Estágio{%- endif -%}
-      </h1>
+      </{{ tag }}>
       {% if b.lead %}<p class="blog-hero__lead">{{ b.lead }}</p>{% endif %}
       {% if b.ctas %}
         <div class="blog-hero__ctas">

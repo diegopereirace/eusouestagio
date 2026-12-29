@@ -91,9 +91,9 @@ Novos: `field_blog_categoria`, `field_tags`, `field_blog_destaque`, `field_metat
 
 ## R6 — Banner da listagem
 
-**Decision**: opção `blog` em `field_local_exibicao`, display `block_blog` na View `banners` e placement na região `banner` só em `/blog`. Reusa o preset `internas` de `_default_banner_slide_data()` (1800×500 e 828×460).
+**Decision**: opção `blog` em `field_local_exibicao`, display `block_blog` na View `banners` e placement na região `banner` em `/blog`, `/blog/categoria/*` e `/blog/tag/*` (hook `11128`, que preserva visibilidade editada). Reusa o preset `internas` de `_default_banner_slide_data()` (1800×500 e 828×460).
 
-**Rationale**: mesmo fluxo editorial das outras páginas, sem novos image styles. O H1 de `/blog` fica no template do banner; sem banner publicado, a listagem renderiza um H1 de reserva.
+**Rationale**: mesmo fluxo editorial das outras páginas, sem novos image styles. O H1 de `/blog` fica no template do banner; sem banner publicado, a listagem renderiza um H1 de reserva. Nas páginas de termo o H1 é o nome do termo e o título do banner vira `<p>` com o mesmo estilo.
 
 ## R7 — Destaque e relacionados
 
@@ -105,9 +105,11 @@ Novos: `field_blog_categoria`, `field_tags`, `field_blog_destaque`, `field_metat
 
 ## R8 — Filtro por categoria
 
-**Decision**: pills como links para `/blog/categoria/[nome]`.
+**Decision**: pills como links para `/blog/categoria/[nome]`, aprimorados com `fetch`. A mesma URL com `?_blog=fragmento` devolve só o HTML da listagem, servido por `BlogTermSubscriber` depois da checagem de acesso e guardado no cache de renderização. A paginação usa o mesmo mecanismo, e o `use_ajax` da View fica desligado. No navegador há cache em memória, pré-carregamento por intenção e em ociosidade, e `history.pushState`.
 
-**Rationale**: reaproveita as páginas de categoria, gera URLs indexáveis e dispensa filtro exposto.
+**Rationale**: reaproveita as páginas de categoria, gera URLs indexáveis e dispensa filtro exposto. O fragmento evita montar a página inteira. O seletor fica na URL e permanece na requisição porque os caches de página do Drupal usam a URL como chave; ele é removido apenas dos links gerados.
+
+**Alternatives considered**: AJAX do Views com filtro exposto (URLs com query string e mais JavaScript); buscar a página inteira e recortar (mesmo custo de servidor).
 
 ## R9 — Imagens e SEO
 
@@ -143,3 +145,11 @@ Nenhum dos pacotes está instalado; os princípios foram consultados nas fontes 
 **Rationale**: as páginas de conversão continuam na frente e "Contato" segue encerrando o menu. A [NN/g](https://www.nngroup.com/articles/contact-us-pages/) observou que usuários procuram contato no canto superior direito. A [AGConsult](https://www.agconsult.com/en/usability-blog/contact-info-how-what-and-where/) recomenda contato como último item, e [Becky Lord Design](https://beckylord.co.uk/why-contact-should-always-be-the-last-thing-on-your-menu/) sugere o blog antes dele. O blog tem conteúdo para estudantes e empresas, então fica depois dos dois públicos. A posição é relativa a "Contato" porque os pesos de produção podem diferir.
 
 **Alternatives considered**: depois de "Contato" (tira "Contato" do fim); antes de "Vagas" (afasta a tarefa principal); só no rodapé (reduz a visibilidade do Blog).
+
+## R14 — Metatags de pré-visualização
+
+**Decision**: `BlogShareMetadata` deriva as tags ausentes dos valores finais do Metatag em `hook_metatags_attachments_alter`.
+
+**Rationale**: a prévia acompanha personalizações do editor e da configuração de produção, sem `hook_update_N` nem alteração em `config/sync`.
+
+**Alternatives considered**: instalar `metatag_twitter_cards` e duplicar os tokens nos defaults (a prévia do X divergiria de um `og_title` personalizado e exigiria hook de deploy).

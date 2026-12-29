@@ -1,39 +1,45 @@
 {{ attach_library('default/blog') }}
 {% set l = blog_listing %}
-<div{{ attributes.addClass('view', 'view-blog', 'blog', 'blog-listing', dom_id ? 'js-view-dom-id-' ~ dom_id).setAttribute('data-blog-page', l.page) }}>
+<div{{ attributes.addClass('view', 'view-blog', 'blog', 'blog-listing', dom_id ? 'js-view-dom-id-' ~ dom_id).setAttribute('data-blog-page', l.page).setAttribute('data-blog-label', l.term ? l.term.label : 'Todos').setAttribute('data-blog-total', l.total).setAttribute('data-blog-term', l.term ? '1' : '0') }}>
   {{ title_prefix }}{{ title_suffix }}
-  {% if l.term %}
-    <header class="blog-listing__header">
-      <a class="blog-back" href="/blog"><span aria-hidden="true">←</span> Ver todos os artigos do Blog</a>
-      <h1 class="blog-listing__title">{{ l.term.is_tag ? 'Tag: #' : 'Categoria: ' }}{{ l.term.label }}</h1>
-      <p class="blog-listing__count">{{ l.total }}</p>
-    </header>
-  {% elseif l.show_heading %}
-    <header class="blog-listing__header">
-      <h1 class="blog-listing__title">Blog Eu Sou Estágio</h1>
-    </header>
-  {% endif %}
-
   <nav class="blog-pills" aria-label="Categorias do Blog">
     <ul>
       {% for c in l.categories %}
-        <li><a class="blog-pill{{ c.active ? ' is-active' }}" href="{{ c.url }}"{{ c.active ? ' aria-current="page"' }}>{{ c.label }}</a></li>
+        <li><a class="blog-pill{{ c.active ? ' is-active' }}" href="{{ c.url }}" data-blog-nav{{ c.active ? ' aria-current="page"' }}>{{ c.label }}</a></li>
       {% endfor %}
     </ul>
   </nav>
 
-  <div class="blog-listing__results" tabindex="-1">
-    {% if l.featured %}
-      {% include '@default/content/includes/blog-card.html.twig' with {card: l.featured} only %}
+  <div class="blog-listing__content">
+    {% if l.show_heading %}
+      <header class="blog-listing__header">
+        <h1 class="blog-listing__title">Blog Eu Sou Estágio</h1>
+      </header>
+    {% elseif l.term %}
+      <header class="blog-listing__term">
+        <div class="blog-listing__term-main">
+          <h1 class="blog-listing__term-title">{{ l.term.is_tag ? 'Tag: #' : 'Categoria: ' }}{{ l.term.label }}</h1>
+          <p class="blog-listing__count">{{ l.total }}</p>
+        </div>
+        <a class="blog-back" href="/blog" data-blog-nav><span aria-hidden="true">←</span> Ver todos os artigos do Blog</a>
+      </header>
     {% endif %}
-    {% if rows %}
-      <div class="blog-grid">{{ rows }}</div>
-    {% elseif not l.featured %}
-      <div class="blog-empty">
-        <p>Ainda não há artigos publicados {{ l.term ? 'sobre este assunto' : 'por aqui' }}.</p>
-        {% if l.term %}<a class="blog-button" href="/blog">Ver todos os artigos</a>{% endif %}
-      </div>
-    {% endif %}
+
+    <div class="blog-listing__results" tabindex="-1">
+      {% if l.featured %}
+        <div class="blog-listing__featured">
+          {% include '@default/content/includes/blog-card.html.twig' with {card: l.featured} only %}
+        </div>
+      {% endif %}
+      {% if rows %}
+        <div class="blog-grid">{{ rows }}</div>
+      {% elseif not l.featured %}
+        <div class="blog-empty">
+          <p>Ainda não há artigos publicados {{ l.term ? 'sobre este assunto' : 'por aqui' }}.</p>
+          {% if l.term %}<a class="blog-button" href="/blog" data-blog-nav>Ver todos os artigos</a>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+    {% if pager %}<div class="blog-pager">{{ pager }}</div>{% endif %}
   </div>
-  {% if pager %}<div class="blog-pager">{{ pager }}</div>{% endif %}
 </div>

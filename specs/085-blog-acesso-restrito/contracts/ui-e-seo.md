@@ -17,6 +17,7 @@ Montadas em PHP; os templates só exibem.
 - Banner: `<picture>` com `<source media="(min-width: 768px)">`; `<img loading="eager" fetchpriority="high">`.
 - Demais imagens: `loading="lazy" decoding="async"`.
 - Paginação: região `aria-live="polite"` persistente fora do trecho substituído; foco vai para o início da grade (`tabindex="-1"`).
+- Navegação por fragmentos: links `a[data-blog-nav]` e `.blog-pager a` dentro de `.blog-listing`; só `.blog-listing__content` é substituído. Resposta em `<div data-blog-fragment data-blog-title>`. Nas páginas de termo, `.blog-hero__title` é `<p>`.
 - Compartilhamento: `https://wa.me/?text=` e `https://www.linkedin.com/sharing/share-offsite/?url=`, com `rel="noopener noreferrer"`.
 - Embed: `<iframe class="embed-requires-consent" data-consent-category="functional" data-consent-src="…" title="…">`, hosts `www.youtube-nocookie.com` e `player.vimeo.com`.
 
@@ -28,9 +29,21 @@ Montadas em PHP; os templates só exibem.
 | Capa | `scale(1.03)`, contêiner `overflow: hidden` |
 | Pills e links | cor e fundo, 180ms ease |
 | Seta | `translateX(3px)` |
-| Grade após AJAX | fade-in até 250ms |
+| Espera do fragmento | opacidade .5 após 100ms |
+| Cards após a troca | fade e `translateY(8px)` em 220ms, escalonamento de 20ms, total até 320ms |
 
 Sob `prefers-reduced-motion: reduce`: sem transformações, animações nem rolagem suave. Hover só em `(hover: hover)`.
+
+## Metatags de pré-visualização
+
+Completadas por `BlogShareMetadata` em `hook_metatags_attachments_alter`, sobre os valores já resolvidos pelo Metatag, nas rotas do artigo, de `/blog` e dos termos. Cada tag aparece uma vez, salvo `article:tag`.
+
+- Todas: `description`, `og:site_name`, `og:locale`, `og:type`, `og:url`, `og:title`, `og:description`, `og:image`, `og:image:secure_url` (só em HTTPS), `og:image:type`, `og:image:width`, `og:image:height`, `og:image:alt`, `twitter:card` (`summary_large_image`), `twitter:title`, `twitter:description`, `twitter:image`, `twitter:image:alt`.
+- Artigo: `author`, `og:updated_time`, `article:published_time`, `article:modified_time` (ISO 8601), `article:author`, `article:section` e uma `article:tag` por tag publicada. O autor é o de exibição ou "Equipe Eu Sou Estágio".
+- `title` ou `description` personalizados no artigo passam para `og:*` e `twitter:*` quando estes não foram personalizados.
+- `og:image` personalizada descarta largura e altura herdadas. Sem capa, vale `og-share.png`; sem resumo, o subtítulo ou 160 caracteres do corpo.
+- Fora: `twitter:site`, `twitter:creator`, `fb:app_id` e `article:publisher`, que dependem de contas externas.
+- Nunca emitidas em respostas 403.
 
 ## JSON-LD
 

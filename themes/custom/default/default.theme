@@ -242,7 +242,10 @@ function default_preprocess_views_view__banners__block_blog(array &$variables): 
   if (!$media) {
     return;
   }
+  // O título muda de nível entre /blog e as páginas de termo.
+  $variables['#cache']['contexts'][] = 'route.name';
   $variables['blog_banner'] = $media + [
+    'secondary' => \Drupal::routeMatch()->getRouteName() !== 'view.blog.page_1',
     'tag' => _default_banner_plain_value($node, 'field_text_simple'),
     'title' => _default_banner_plain_value($node, 'field_titulo'),
     'highlight' => _default_banner_plain_value($node, 'field_text_simple_2'),

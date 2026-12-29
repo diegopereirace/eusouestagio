@@ -3,10 +3,17 @@ services:
     autowire: true
 
   Drupal\custom_blog\BlogAccessPolicy: ~
-  Drupal\custom_blog\BlogPostQuery: ~
+  Drupal\custom_blog\BlogPostQuery:
+    arguments:
+      $cache: '@cache.data'
   Drupal\custom_blog\BlogPostPresenter: ~
   Drupal\custom_blog\BlogStructuredData: ~
+  Drupal\custom_blog\BlogShareMetadata:
+    arguments:
+      $metatagManager: '@metatag.manager'
   Drupal\custom_blog\BlogProvisioner: ~
   Drupal\custom_blog\BlogSeeder: ~
   Drupal\custom_blog\EventSubscriber\BlogTermSubscriber:
+    arguments:
+      $metatagManager: '@metatag.manager'
     tags: [{ name: event_subscriber }]

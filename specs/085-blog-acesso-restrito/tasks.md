@@ -104,6 +104,19 @@
 - [X] T061 Calcular a posição do link "Blog" antes de "Contato" em `modules/custom/custom_blog/src/BlogProvisioner.php`
 - [X] T062 Adicionar `custom_configs_update_11127` em `modules/custom/custom_configs/custom_configs.install` e validar o menu
 
+## Phase 13: Navegação por fragmentos (FR-022, FR-024, FR-026, FR-027)
+
+- [X] T063 Servir `?_blog=fragmento` em `modules/custom/custom_blog/src/EventSubscriber/BlogTermSubscriber.php` e otimizar `BlogPostQuery.php`
+- [X] T064 Adicionar `custom_configs_update_11128` e exportar `config/sync/`
+- [X] T065 Reorganizar `blog-listing.html.twig` e manter H1 único em `views-view--banners--block-blog.html.twig`
+- [X] T066 Implementar navegação e transição em `themes/custom/default/src/js/blog.js` e `src/css/components/blog.scss`
+- [X] T067 Ampliar `verify_085_blog.php` e validar
+
+## Phase 14: Metatags de pré-visualização (FR-049)
+
+- [X] T068 Criar `modules/custom/custom_blog/src/BlogShareMetadata.php` e ligá-lo em `src/Hook/BlogHooks.php`
+- [X] T069 Ampliar `verify_085_blog.php` e validar as metatags nas páginas do Blog
+
 ## Dependências
 
 T001 → T002–T003 → Phase 2 → US1 → Seed/US2 → US3 → US4 → (US5, US6, US7) → Phases 10–11. MVP interno: até US4. A entrega em produção inclui todas as fases.

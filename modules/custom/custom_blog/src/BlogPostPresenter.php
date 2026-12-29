@@ -98,7 +98,8 @@ final class BlogPostPresenter {
       $categories[] = $this->term($category) + ['active' => $term && $term->id() === $category->id()];
     }
 
-    $total = (int) $view->total_rows;
+    // O destaque fica fora da contagem da View.
+    $total = (int) $view->total_rows + ((!$term && $this->query->featured()) ? 1 : 0);
     return [
       'term' => $term ? [
         'is_tag' => $term->bundle() === BlogAccessPolicy::TAG_VID,

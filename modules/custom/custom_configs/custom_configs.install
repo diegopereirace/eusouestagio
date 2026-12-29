@@ -21638,3 +21638,10 @@ function custom_configs_update_11126(): string {
 function custom_configs_update_11127(): string {
   return \Drupal::service(\Drupal\custom_blog\BlogProvisioner::class)->repositionMainMenuLink();
 }
+
+/**
+ * Feature 085: banner em todas as listagens do Blog para a navegação AJAX.
+ */
+function custom_configs_update_11128(): string {
+  return \Drupal::service(\Drupal\custom_blog\BlogProvisioner::class)->enableFragmentNavigation();
+}

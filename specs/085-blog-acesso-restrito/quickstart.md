@@ -24,6 +24,7 @@ Base: `http://localhost:8082`. Tenha contas `moderador`, `administrator`, `candi
 1. `/blog`: 1 destaque e 6 cards; páginas seguintes com 6 e 2.
 2. Marcar `window.__blog = 1` no console e paginar. A variável persiste, o foco vai para a grade e a ordem é decrescente.
 3. Desativar JavaScript e paginar: os links funcionam.
+4. Trocar de categoria: a variável persiste, o banner e os atalhos não se movem, URL e título mudam e Voltar/Avançar funcionam.
 
 ## C. Artigo
 
@@ -41,7 +42,7 @@ Base: `http://localhost:8082`. Tenha contas `moderador`, `administrator`, `candi
 ## E. SEO, responsivo e movimento
 
 1. Um único `<h1>` em cada tipo de página.
-2. Conferir title, description, canonical, Open Graph e `article:*`.
+2. Conferir title, description, canonical, Open Graph, `twitter:*`, `author` e `article:*` (uma `article:tag` por tag). Após a liberação em produção, validar um artigo no Post Inspector do LinkedIn e no Sharing Debugger da Meta.
 3. Validar o JSON-LD em validator.schema.org colando o código.
 4. Revisar em 320, 360, 768 e 1280px.
 5. Emular `prefers-reduced-motion: reduce`: sem deslocamentos nem fade.
@@ -68,4 +69,6 @@ Executado pelo operador em `/var/www/html`: `bash scripts/deploy-prod.sh`. Depoi
 | E | H1 único, metatags e JSON-LD conferidos; JSON-LD lido como JSON, sem validador externo. Sem rolagem horizontal em 320–1280px; movimento reduzido desliga animações; embed aguarda consentimento. |
 | F | Reexecução preservou a edição e os 15 artigos. Liberação deu 200 ao anônimo; reversão voltou a 403. |
 | Menu | `11127` moveu "Blog" para antes de "Contato". Ordem e navegação conferidas no navegador (desktop e celular) como `administrator`. Criação do zero, reexecução e preservação de posição editada conferidas em transação revertida. Anônimo segue sem o link. |
+| Fragmentos | `11128` aplicado; reexecução e preservação de visibilidade editada conferidas. Fragmento 403 para anônimo, `candidato` e `empresa` após acesso de admin. No navegador: troca sem recarga, cliques rápidos, histórico, paginação, estado vazio, falha de rede, 360px e movimento reduzido. Teclado simulado por clique com `detail = 0`. Resposta local como admin: ~770ms e 237 KB (página) → ~150ms e 6 KB (fragmento); troca em cache ~7ms. |
+| Pré-visualização | 21 páginas do Blog com o conjunto completo e sem duplicatas; personalizações e alternativas cobertas pelo script. Anônimo: 403 sem tags do Blog no modo restrito e tags presentes com o Blog liberado. Sem validação externa, pois o ambiente é local. |
 | Regressão | `/`, `/vagas`, `/sobre-nos`, `/taxonomy/term/1` e `/painel/moderador/vagas/lista` em 200; "Abrir Vaga" presente para admin. |

@@ -16,6 +16,7 @@ use Drupal\Core\Session\AccountInterface;
 use Drupal\custom_blog\BlogAccessPolicy;
 use Drupal\custom_blog\BlogPostPresenter;
 use Drupal\custom_blog\BlogPostQuery;
+use Drupal\custom_blog\BlogShareMetadata;
 use Drupal\custom_blog\BlogStructuredData;
 use Drupal\node\NodeInterface;
 use Drupal\taxonomy\TermInterface;
@@ -36,6 +37,7 @@ final class BlogHooks {
     private readonly BlogPostQuery $query,
     private readonly BlogPostPresenter $presenter,
     private readonly BlogStructuredData $structuredData,
+    private readonly BlogShareMetadata $shareMetadata,
     private readonly Connection $database,
     private readonly RendererInterface $renderer,
     private readonly AccountInterface $currentUser,
@@ -164,6 +166,25 @@ final class BlogHooks {
     $graph = $post ? $this->structuredData->forPost($post) : $this->structuredData->forListing();
     $attachments['#attached']['html_head'][] = $this->structuredData->attachment($graph);
     $attachments['#cache']['tags'] = Cache::mergeTags($attachments['#cache']['tags'] ?? [], BlogPostPresenter::CACHE_TAGS);
+  }
+
+  #[Hook('metatags_attachments_alter')]
+  public function metatagsAttachmentsAlter(array &$metatag_attachments): void {
+    if ($this->requestStack->getCurrentRequest()?->attributes->has('exception') || !$this->policy->canView($this->currentUser)) {
+      return;
+    }
+    $route = $this->routeMatch->getRouteName();
+    $entity = $this->routePost();
+    if ($route === 'entity.taxonomy_term.canonical') {
+      $term = $this->routeMatch->getParameter('taxonomy_term');
+      if ($term instanceof TermInterface && in_array($term->bundle(), BlogAccessPolicy::VOCABULARIES, TRUE)) {
+        $entity = $term;
+      }
+    }
+    if ((!$entity && $route !== 'view.blog.page_1') || ($entity && !$entity->access('view', $this->currentUser))) {
+      return;
+    }
+    $metatag_attachments['#attached']['html_head'] = $this->shareMetadata->complete($metatag_attachments['#attached']['html_head'] ?? [], $entity);
   }
 
   private function routePost(): ?NodeInterface {

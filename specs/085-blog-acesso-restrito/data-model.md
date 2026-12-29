@@ -73,13 +73,13 @@ Base `node_field_data`; `type = blog`; ordem `created DESC`, `nid DESC`; cache `
 
 | Display | Caminho | Acesso | Comportamento |
 |---------|---------|--------|---------------|
-| `page_1` | `blog` | `custom_blog_access` | publicados; teaser; 6/página; `use_ajax`; exclui o destaque |
+| `page_1` | `blog` | `custom_blog_access` | publicados; teaser; 6/página; `use_ajax: false` (navegação por fragmentos); exclui o destaque |
 | `embed_termo` | via rota do termo | `custom_blog_access` | publicados; argumento `tid`; mesma grade e pager |
 | `page_gestao` | `painel/moderador/blog/lista` | Role `administrator`, `moderador` | todos os status; tabela com título, categoria, status, data e editar; filtro por título e status; ação "Novo artigo" |
 
 ## 9. Metatag
 
-`node__blog`: `title` e `og_title` = `[node:title] | Blog Eu Sou Estágio`; `description` e `og_description` = `[node:field_text_simple]`; `canonical_url` e `og_url` = `[node:url]`; `og_type` = `article`; `og_image` = `[node:field_imagem:blog_og:url]`; `og_image_alt` = `[node:field_imagem:alt]`; `og_image_width` 1200; `og_image_height` 630; `article_published_time` = `[node:created:html_datetime]`; `article_modified_time` = `[node:changed:html_datetime]`; `article_section` = `[node:field_blog_categoria]`.
+`node__blog`: `title` e `og_title` = `[node:title] | Blog Eu Sou Estágio`; `description` e `og_description` = `[node:field_text_simple]`; `canonical_url` e `og_url` = `[node:url]`; `og_type` = `article`; `og_image` = `[node:field_imagem:blog_og:url]`; `og_image_alt` = `[node:field_imagem:alt]`; `og_image_width` 1200; `og_image_height` 630; `article_published_time` = `[node:created:html_datetime]`; `article_modified_time` = `[node:changed:html_datetime]`; `article_section` = `[node:field_blog_categoria]`. As demais tags de pré-visualização são derivadas em tempo de execução ([contrato](contracts/ui-e-seo.md)).
 
 `taxonomy_term__tags` e `taxonomy_term__categoria_blog`: `title` = `Artigos sobre [term:name] | Blog Eu Sou Estágio`; `canonical_url` = `[term:url]`; descrição com o nome do termo.
 
@@ -92,7 +92,7 @@ Base `node_field_data`; `type = blog`; ordem `created DESC`, `nid DESC`; cache `
 | `main` → "Blog" | `internal:/blog` | Calculado para ficar imediatamente antes de Contato. Sem intervalo livre, Contato e os itens seguintes avançam 1 (local: Blog -45, Contato -44). Sem Contato: -44. O hook `11127` só move o link que ainda está em -44 e depois de Contato |
 | `moderador` → "Blog" | `internal:/painel/moderador/blog/lista` | 40 |
 
-Banner: node `banners`, `field_local_exibicao = blog`; placement `default_views_block__banners_block_blog`, região `banner`, só `/blog`.
+Banner: node `banners`, `field_local_exibicao = blog`; placement `default_views_block__banners_block_blog`, região `banner`, em `/blog`, `/blog/categoria/*` e `/blog/tag/*`. O hook `11128` amplia a visibilidade apenas se ela ainda for exatamente `/blog`.
 
 ## 11. Seed
 

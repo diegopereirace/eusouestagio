@@ -98,7 +98,7 @@ display:
       query:
         type: views_query
         options: {  }
-      use_ajax: true
+      use_ajax: false
       display_extenders: {  }
     cache_metadata:
       max-age: -1

@@ -22,6 +22,11 @@ final class BlogProvisioner {
    */
   private const LEGACY_MAIN_WEIGHT = -44;
 
+  /**
+   * Páginas em que o banner da listagem aparece.
+   */
+  public const BANNER_PAGES = "/blog\n/blog/categoria/*\n/blog/tag/*";
+
   private array $created = [];
 
   public function __construct(
@@ -365,7 +370,7 @@ final class BlogProvisioner {
       'display' => [
         'default' => ['id' => 'default', 'display_title' => 'Padrão', 'display_plugin' => 'default', 'position' => 0, 'display_options' => [
           'title' => 'Blog',
-          'use_ajax' => TRUE,
+          'use_ajax' => FALSE,
           'access' => ['type' => 'custom_blog_access', 'options' => []],
           'cache' => ['type' => 'tag', 'options' => []],
           'pager' => $pager(6),
@@ -454,8 +459,44 @@ final class BlogProvisioner {
     $this->create('block', 'default_views_block__banners_block_blog', [
       'theme' => 'default', 'region' => 'banner', 'weight' => 0, 'plugin' => $plugin,
       'settings' => ['id' => $plugin, 'label' => '', 'label_display' => '0', 'provider' => 'views'],
-      'visibility' => ['request_path' => ['id' => 'request_path', 'negate' => FALSE, 'pages' => '/blog']],
+      'visibility' => ['request_path' => ['id' => 'request_path', 'negate' => FALSE, 'pages' => self::BANNER_PAGES]],
     ]);
+  }
+
+  /**
+   * Prepara a navegação por fragmentos: banner em todas as listagens e
+   * paginação sem o AJAX do Views. Visibilidade editada fica como está.
+   */
+  public function enableFragmentNavigation(): string {
+    $changed = [];
+
+    $block = $this->entityTypeManager->getStorage('block')->load('default_views_block__banners_block_blog');
+    $visibility = $block?->getVisibility() ?? [];
+    $condition = $visibility['request_path'] ?? NULL;
+    if (count($visibility) === 1 && $condition && empty($condition['negate']) && trim((string) ($condition['pages'] ?? '')) === '/blog') {
+      $block->setVisibilityConfig('request_path', ['pages' => self::BANNER_PAGES] + $condition)->save();
+      $changed[] = 'banner';
+    }
+
+    $view = $this->entityTypeManager->getStorage('view')->load('blog');
+    if ($view) {
+      $displays = $view->get('display');
+      $dirty = FALSE;
+      foreach (['default', 'page_1', 'embed_termo'] as $id) {
+        if (!empty($displays[$id]['display_options']['use_ajax'])) {
+          $displays[$id]['display_options']['use_ajax'] = FALSE;
+          $dirty = TRUE;
+        }
+      }
+      if ($dirty) {
+        $view->set('display', $displays)->save();
+        $changed[] = 'view';
+      }
+    }
+
+    return $changed
+      ? '085: navegação por fragmentos preparada (' . implode(', ', $changed) . ').'
+      : '085: navegação por fragmentos já preparada.';
   }
 
   /**

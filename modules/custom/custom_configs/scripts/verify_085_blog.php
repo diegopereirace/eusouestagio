@@ -14,8 +14,15 @@ use Drupal\custom_blog\BlogAccessPolicy;
 use Drupal\custom_blog\BlogPostPresenter;
 use Drupal\custom_blog\BlogPostQuery;
 use Drupal\custom_blog\BlogSeeder;
+use Drupal\custom_blog\BlogProvisioner;
+use Drupal\custom_blog\BlogShareMetadata;
+use Drupal\custom_blog\EventSubscriber\BlogTermSubscriber;
 use Drupal\custom_blog\Plugin\Filter\BlogEmbedFilter;
 use Drupal\views\Views;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Event\ControllerEvent;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
 
 $failures = 0;
 $check = function (bool $ok, string $label) use (&$failures): void {
@@ -55,6 +62,15 @@ $check(str_contains($html, 'blog-table'), 'tabela responsiva');
 foreach (['blog_card' => 'webp', 'blog_post_banner_desktop' => 'webp', 'blog_post_banner_mobile' => 'webp', 'blog_og' => 'jpg'] as $id => $ext) {
   $check(str_ends_with((string) $etm->getStorage('image_style')->load($id)?->getDerivativeExtension('png'), $ext), "formato de $id");
 }
+
+// Navegação por fragmentos.
+foreach (['page_1', 'embed_termo'] as $display) {
+  $view = Views::getView('blog');
+  $view->setDisplay($display);
+  $check(!$view->ajaxEnabled(), "$display sem AJAX do Views");
+}
+$pages = $etm->getStorage('block')->load('default_views_block__banners_block_blog')?->getVisibility()['request_path']['pages'] ?? '';
+$check(trim($pages) !== '/blog', 'banner ampliado para as listagens (' . str_replace("\n", ' ', BlogProvisioner::BANNER_PAGES) . ')');
 
 $admin = $etm->getStorage('user')->load(1);
 $check($admin && $policy->isStaff($admin), 'uid 1 tem papel administrator');
@@ -112,8 +128,25 @@ if ($sample) {
       $view->setExposedInput(['type' => 'blog']);
       $view->execute();
       $check(($view->result !== []) === $expected, "$role: view content");
+      $check((bool) \Drupal::service(BlogPostQuery::class)->activeCategories() === $expected, "$role: categorias ativas");
       if (!$expected) {
         $check(!$sample->access('view all revisions', $account), "$role: revisões");
+        $routes = [
+          ['/blog', ['_route' => 'view.blog.page_1']],
+          ['/taxonomy/term/' . $term->id(), ['_route' => 'entity.taxonomy_term.canonical', 'taxonomy_term' => $term]],
+        ];
+        foreach ($routes as [$path, $attributes]) {
+          $request = Request::create($path, 'GET', [BlogTermSubscriber::FRAGMENT_PARAM => BlogTermSubscriber::FRAGMENT_VALUE]);
+          $request->attributes->add($attributes);
+          $event = new ControllerEvent(\Drupal::service('http_kernel'), fn () => NULL, $request, HttpKernelInterface::MAIN_REQUEST);
+          \Drupal::service(BlogTermSubscriber::class)->onController($event);
+          try {
+            ($event->getController())();
+            $check(FALSE, "$role: fragmento $path");
+          }
+          catch (AccessDeniedHttpException) {
+          }
+        }
       }
     }
     finally {
@@ -128,6 +161,56 @@ if ($sample) {
   foreach ($related as $r) {
     $check($r->id() !== $sample->id(), 'relacionado exclui o atual');
   }
+
+  // Metatags de pré-visualização.
+  $manager = \Drupal::service('metatag.manager');
+  $share = function (?object $entity, ?array $raw = NULL) use ($manager): array {
+    $raw ??= $entity ? $manager->tagsFromEntityWithDefaults($entity) : [];
+    $head = $manager->generateElements($raw, $entity)['#attached']['html_head'] ?? [];
+    $found = [];
+    foreach (\Drupal::service(BlogShareMetadata::class)->complete($head, $entity) as [$element]) {
+      $a = $element['#attributes'];
+      if ($name = $a['property'] ?? $a['name'] ?? NULL) {
+        $found[$name][] = (string) $a['content'];
+      }
+    }
+    return $found;
+  };
+  $required = ['og:title', 'og:type', 'og:url', 'og:site_name', 'og:locale', 'og:image', 'og:image:type', 'og:image:width', 'og:image:height', 'og:image:alt', 'twitter:card', 'twitter:title', 'twitter:image', 'twitter:image:alt'];
+  $clone = clone $sample;
+  $clone->set('field_metatag', NULL);
+  $clone->set('field_titulo', NULL);
+  foreach (['artigo' => $clone, 'termo' => $term, 'listagem' => NULL] as $label => $entity) {
+    $meta = $share($entity);
+    foreach ($required as $name) {
+      $check(count($meta[$name] ?? []) === 1, "$label: uma tag $name");
+    }
+    $check(($meta['twitter:image'] ?? 0) === ($meta['og:image'] ?? 1), "$label: twitter:image igual a og:image");
+    $check(($meta['twitter:title'] ?? 0) === ($meta['og:title'] ?? 1), "$label: twitter:title igual a og:title");
+  }
+  $meta = $share($clone);
+  foreach (['description', 'og:description', 'twitter:description', 'og:updated_time', 'article:published_time', 'article:modified_time'] as $name) {
+    $check(count($meta[$name] ?? []) === 1, "artigo: uma tag $name");
+  }
+  $check(($meta['og:image:type'][0] ?? '') === 'image/jpeg', 'artigo: capa em JPEG');
+  $check(($meta['author'][0] ?? '') === BlogPostPresenter::DEFAULT_AUTHOR, 'artigo: autor padrão');
+  $check((bool) preg_match('/[+-]\d{2}:\d{2}$|Z$/', $meta['article:published_time'][0] ?? ''), 'artigo: data ISO 8601');
+  $published_tags = array_filter($clone->get('field_tags')->referencedEntities(), fn ($t) => $t->isPublished());
+  $check(count($meta['article:tag'] ?? []) === count($published_tags), 'artigo: uma article:tag por tag');
+
+  $clone->set('field_metatag', json_encode(['title' => 'Título & "teste"', 'description' => 'Descrição própria', 'og_image' => 'https://example.com/foto.png']));
+  $meta = $share($clone);
+  $check(($meta['og:title'][0] ?? '') === 'Título & "teste"' && ($meta['twitter:title'][0] ?? '') === 'Título & "teste"', 'título personalizado na prévia');
+  $check(($meta['og:description'][0] ?? '') === 'Descrição própria', 'descrição personalizada na prévia');
+  $check(($meta['og:image:secure_url'][0] ?? '') === 'https://example.com/foto.png' && ($meta['og:image:type'][0] ?? '') === 'image/png', 'imagem personalizada com HTTPS e MIME');
+  $check(!isset($meta['og:image:width']), 'imagem personalizada sem dimensões herdadas');
+
+  $clone->set('field_metatag', NULL);
+  $clone->set('field_imagem', NULL);
+  $clone->set('field_text_simple', NULL);
+  $meta = $share($clone);
+  $check(str_ends_with($meta['og:image'][0] ?? '', 'og-share.png'), 'sem capa: imagem padrão');
+  $check(!empty($meta['og:description'][0]), 'sem resumo: descrição alternativa');
 }
 
 echo ($restricted ? 'Modo restrito. ' : 'Modo público. ') . ($failures ? "$failures falha(s).\n" : "OK.\n");

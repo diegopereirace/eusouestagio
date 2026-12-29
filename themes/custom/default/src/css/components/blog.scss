@@ -82,6 +82,8 @@ $heading: Poppins, system-ui, sans-serif;
   &__tag { margin: 0 0 .75rem; font-weight: 600; font-size: .875rem; letter-spacing: .04em; text-transform: uppercase; }
 
   .blog-hero__title {
+    // Pode ser <p> nas páginas de termo; o visual é o mesmo do <h1>.
+    font-family: $heading;
     color: #fff;
     font-size: clamp(1.625rem, 1.1rem + 2.6vw, 3rem);
     font-weight: 700;
@@ -140,6 +142,7 @@ $heading: Poppins, system-ui, sans-serif;
 
 .blog-pills {
   margin-bottom: 1.5rem;
+  scroll-margin-top: 120px;
   // No celular, uma faixa rolável para não empurrar os artigos para baixo.
   ul { display: flex; gap: .5rem; list-style: none; margin: 0; padding: 6px; overflow-x: auto; scrollbar-width: thin; }
   li { flex: none; white-space: nowrap; }
@@ -200,7 +203,32 @@ $heading: Poppins, system-ui, sans-serif;
   .blog-listing__title { font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem); font-weight: 700; margin: .25rem 0 .5rem; overflow-wrap: anywhere; }
   &__count { margin: 0; color: $muted; }
   &__results { scroll-margin-top: 120px; outline: none; }
-  &.is-refreshed .blog-listing__results { animation: blog-fade 240ms ease both; }
+
+  &__term {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: .5rem;
+    border-bottom: 1px solid $line;
+    .blog-back { font-size: .9375rem; }
+  }
+  &__term-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; min-width: 0; }
+  .blog-listing__term-title { font-size: clamp(1.125rem, 1rem + .6vw, 1.5rem); font-weight: 700; line-height: 1.3; margin: 0; overflow-wrap: anywhere; }
+
+  &__content { transition: opacity 150ms ease; }
+  &.is-loading &__content { opacity: .5; pointer-events: none; }
+
+  // 220ms + até 5 × 20ms de escalonamento = 320ms.
+  .is-entering {
+    :is(.blog-listing__featured, .blog-card-wrap) {
+      animation: blog-rise 220ms ease-out backwards;
+      animation-delay: calc(var(--blog-i, 0) * 20ms);
+    }
+    :is(.blog-listing__term, .blog-listing__header, .blog-empty, .blog-pager) { animation: blog-fade 220ms ease-out backwards; }
+  }
 }
 
 .blog-back { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; color: $navy; font-weight: 600; }
@@ -362,6 +390,7 @@ $heading: Poppins, system-ui, sans-serif;
 }
 
 @keyframes blog-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes blog-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .blog, .blog *, .blog *::before, .blog *::after {

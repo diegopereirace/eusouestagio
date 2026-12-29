@@ -31,7 +31,7 @@ Não há `.specify/memory/constitution.md`; gates derivados de `.cursor/rules/`.
 |------|--------|
 | SDD antes do código | PASS — gate de aprovação em T001 |
 | Código em `modules/custom` | PASS |
-| `hook_update_N` idempotente + `drush cex` | PASS — 11124–11127 |
+| `hook_update_N` idempotente + `drush cex` | PASS — 11124–11128 |
 | Prod-owned (071) e seeds imutáveis (057) | PASS — cria só o ausente |
 | Reuso de storages | PASS — R4 |
 | Clean URLs, cache, segurança | PASS |
@@ -52,6 +52,7 @@ modules/custom/custom_blog/
     ├── BlogPostQuery.php
     ├── BlogPostPresenter.php
     ├── BlogStructuredData.php
+    ├── BlogShareMetadata.php
     ├── BlogProvisioner.php
     ├── BlogSeeder.php
     ├── EventSubscriber/BlogTermSubscriber.php
@@ -62,7 +63,7 @@ modules/custom/custom_blog/
         └── views/access/BlogAccess.php
 
 modules/custom/custom_configs/
-├── custom_configs.install            # 11124–11127
+├── custom_configs.install            # 11124–11128
 ├── assets/blog/
 └── scripts/verify_085_blog.php
 
@@ -97,8 +98,8 @@ Layout planejado: **opção A**. O destaque é renderizado no cabeçalho da View
 ### WS4 — Artigo (FR-028–033)
 Layout planejado: **opção A**. Em `page.html.twig`, rotas do artigo usam contêiner de largura total para o banner; o conteúdo volta a um contêiner interno. Chamada final fixa para `/vagas`.
 
-### WS5 — SEO (FR-034–039)
-Metatag e Pathauto por config; JSON-LD por `hook_page_attachments`, somente quando o acesso é permitido.
+### WS5 — SEO (FR-034–039, FR-049)
+Metatag e Pathauto por config; JSON-LD por `hook_page_attachments` e complemento das metatags de pré-visualização por `hook_metatags_attachments_alter` (R14), somente quando o acesso é permitido.
 
 ### WS6 — Visual (FR-040–043)
 Prefixo `.blog-`, mobile first: 1 coluna, 2 a partir de 768px, 3 a partir de 992px. `npm run build` e versionar `dist/`.
@@ -111,6 +112,7 @@ Prefixo `.blog-`, mobile first: 1 coluna, 2 a partir de 768px, 3 a partir de 992
 | `custom_configs_update_11125` | `BlogProvisioner::ensure()` |
 | `custom_configs_update_11126` | `BlogSeeder::seed()` |
 | `custom_configs_update_11127` | `BlogProvisioner::repositionMainMenuLink()` (FR-048) |
+| `custom_configs_update_11128` | `BlogProvisioner::enableFragmentNavigation()` (FR-022, FR-026) |
 
 Na origem: `drush updb -y`, `drush cex -y --deactivate-config-ignore` (mantendo só os arquivos da feature), `drush cr`. Em produção, o operador executa `bash scripts/deploy-prod.sh` em `/var/www/html`.
 

@@ -1,4 +1,4 @@
-"""Gera o PDF breve para o cliente sobre o cadastro de estudante.
+"""Gera o PDF único para o cliente sobre o cadastro de estudante.
 
 Uso (a partir da raiz do repo):
     python docs/cadastro/gerar-pdf-explicacao-cliente.py
@@ -22,7 +22,6 @@ ORANGE = (253, 123, 26)
 GRAY = (90, 98, 110)
 TEXT = (30, 30, 30)
 GREEN = (27, 122, 74)
-RED = (176, 52, 52)
 LIGHT = (244, 246, 249)
 OK_BG = (232, 244, 236)
 WARN_BG = (255, 244, 230)
@@ -49,9 +48,9 @@ def recortar(origem: Path, destino: Path, box: tuple[int, int, int, int]) -> Non
 
 def preparar_prints() -> None:
     IMG.mkdir(exist_ok=True)
-    # Remove a barra preta do admin e sobras inferiores.
     recortar(IMG / "edicao-instituicao-estado.png", IMG / "print-instituicao.png", (20, 70, 700, 545))
     recortar(IMG / "edicao-duracao-matricula.png", IMG / "print-curso.png", (20, 88, 700, 545))
+    recortar(IMG / "edicao-matricula.png", IMG / "print-matricula.png", (20, 70, 700, 620))
     recortar(IMG / "lista-estudantes-prod-recorte.png", IMG / "print-lista.png", (0, 70, 1024, 452))
 
 
@@ -64,98 +63,94 @@ def gerar_diagramas() -> None:
     IMG.mkdir(exist_ok=True)
     preparar_prints()
 
-    # 1. Antes e depois do caminho do dado
-    w, h = 1400, 520
+    w, h = 1400, 280
     im = Image.new("RGB", (w, h), "white")
     d = ImageDraw.Draw(im)
-    d.text((40, 24), "O caminho do dado do estudante", font=font(32, True), fill=NAVY)
 
-    rounded(d, (40, 100, 360, 280), (232, 240, 250))
-    d.text((70, 130), "1. Cadastro", font=font(26, True), fill=NAVY)
-    d.text((70, 175), "O estudante preenche", font=font(22), fill=TEXT)
-    d.text((70, 210), "curso, instituição", font=font(22), fill=TEXT)
-    d.text((70, 245), "e demais dados.", font=font(22), fill=TEXT)
+    rounded(d, (40, 30, 400, 250), (232, 240, 250))
+    d.text((70, 55), "1. Na tela", font=font(26, True), fill=NAVY)
+    d.text((70, 110), "O cadastro pedia", font=font(22), fill=TEXT)
+    d.text((70, 145), "curso, RG e matrícula.", font=font(22), fill=TEXT)
+    d.text((70, 180), "O estudante preenchia.", font=font(22), fill=TEXT)
 
-    draw_arrow(d, 380, 190, 470)
+    draw_arrow(d, 420, 140, 500)
 
-    rounded(d, (490, 100, 860, 280), WARN_BG)
-    d.text((520, 130), "2. Antes", font=font(26, True), fill=ORANGE)
-    d.text((520, 175), "Parte dos dados", font=font(22), fill=TEXT)
-    d.text((520, 210), "não aparecia ou", font=font(22), fill=TEXT)
-    d.text((520, 245), "não era gravada.", font=font(22), fill=TEXT)
+    rounded(d, (520, 30, 880, 250), WARN_BG)
+    d.text((550, 55), "2. No sistema", font=font(26, True), fill=ORANGE)
+    d.text((550, 110), "Esses três valores", font=font(22), fill=TEXT)
+    d.text((550, 145), "não eram gravados.", font=font(22), fill=TEXT)
+    d.text((550, 180), "O dado se perdia.", font=font(22), fill=TEXT)
 
-    draw_arrow(d, 880, 190, 970)
+    draw_arrow(d, 900, 140, 980)
 
-    rounded(d, (990, 100, 1360, 280), OK_BG)
-    d.text((1020, 130), "3. Agora", font=font(26, True), fill=GREEN)
-    d.text((1020, 175), "O cadastro grava", font=font(22), fill=TEXT)
-    d.text((1020, 210), "e a edição mostra", font=font(22), fill=TEXT)
-    d.text((1020, 245), "o mesmo conjunto.", font=font(22), fill=TEXT)
-
-    rounded(d, (40, 330, 1360, 480), LIGHT)
-    d.text((70, 360), "Resumo", font=font(24, True), fill=NAVY)
-    d.text((70, 405), "O estudante preenchia o formulário. Alguns dados se perdiam ou ficavam difíceis de ver.", font=font(22), fill=TEXT)
-    d.text((70, 440), "A correção faz o cadastro, a edição e a consulta mostrarem as mesmas informações.", font=font(22), fill=TEXT)
-    im.save(IMG / "diagrama-caminho.png")
-
-    # 2. Três problemas
-    w, h = 1400, 430
-    im = Image.new("RGB", (w, h), "white")
-    d = ImageDraw.Draw(im)
-    cards = [
-        ((40, 30, 460, 400), "1", "Campos escondidos", "Na edição do usuário,\nalguns dados do cadastro\nnão apareciam, como\nduração do curso."),
-        ((490, 30, 910, 400), "2", "Dado descartado", "O formulário pedia número,\nCEP e estado da instituição.\nO sistema não gravava\nesses três campos."),
-        ((940, 30, 1360, 400), "3", "Contas antigas", "Em cadastros anteriores,\ncurso, RG e matrícula\nforam pedidos e não\nficaram salvos."),
-    ]
-    for box, num, title, body in cards:
-        rounded(d, box, LIGHT)
-        cx = box[0] + 36
-        cy = box[1] + 36
-        d.ellipse((cx, cy, cx + 54, cy + 54), fill=ORANGE)
-        d.text((cx + 16, cy + 10), num, font=font(28, True), fill="white")
-        d.text((box[0] + 36, box[1] + 110), title, font=font(26, True), fill=NAVY)
-        y = box[1] + 165
-        for line in body.split("\n"):
-            d.text((box[0] + 36, y), line, font=font(22), fill=TEXT)
-            y += 36
+    rounded(d, (1000, 30, 1360, 250), (255, 236, 236))
+    d.text((1030, 55), "3. Na conta", font=font(26, True), fill=(176, 52, 52))
+    d.text((1030, 110), "A conta antiga ficou", font=font(22), fill=TEXT)
+    d.text((1030, 145), "sem curso, RG e", font=font(22), fill=TEXT)
+    d.text((1030, 180), "matrícula.", font=font(22), fill=TEXT)
     im.save(IMG / "diagrama-problemas.png")
 
-    # 3. Significado do traço
-    w, h = 1400, 360
+    w, h = 1400, 280
     im = Image.new("RGB", (w, h), "white")
     d = ImageDraw.Draw(im)
-    rounded(d, (40, 30, 680, 330), OK_BG)
-    d.text((70, 55), "Curso preenchido", font=font(26, True), fill=GREEN)
-    d.text((70, 110), "Psicologia", font=font(36, True), fill=NAVY)
-    d.text((70, 175), "O nome do curso está gravado.", font=font(22), fill=TEXT)
-    d.text((70, 215), "Cadastro recente já mostra", font=font(22), fill=TEXT)
-    d.text((70, 255), "essa informação na lista.", font=font(22), fill=TEXT)
 
-    rounded(d, (720, 30, 1360, 330), WARN_BG)
-    d.text((750, 55), "Traço na coluna Curso", font=font(26, True), fill=ORANGE)
-    d.text((750, 110), "—", font=font(48, True), fill=NAVY)
-    d.text((750, 175), "O nome do curso ainda não", font=font(22), fill=TEXT)
-    d.text((750, 215), "está gravado. A conta continua", font=font(22), fill=TEXT)
-    d.text((750, 255), "válida e não precisa ser refeita.", font=font(22), fill=TEXT)
+    rounded(d, (40, 30, 400, 250), OK_BG)
+    d.text((70, 55), "1. Agora grava", font=font(26, True), fill=GREEN)
+    d.text((70, 110), "O cadastro novo", font=font(22), fill=TEXT)
+    d.text((70, 145), "salva curso, RG", font=font(22), fill=TEXT)
+    d.text((70, 180), "e matrícula.", font=font(22), fill=TEXT)
+
+    draw_arrow(d, 420, 140, 500)
+
+    rounded(d, (520, 30, 880, 250), (232, 240, 250))
+    d.text((550, 55), "2. Conta antiga", font=font(26, True), fill=NAVY)
+    d.text((550, 110), "O estudante entra", font=font(22), fill=TEXT)
+    d.text((550, 145), "no perfil e informa", font=font(22), fill=TEXT)
+    d.text((550, 180), "os três dados.", font=font(22), fill=TEXT)
+
+    draw_arrow(d, 900, 140, 980)
+
+    rounded(d, (1000, 30, 1360, 250), OK_BG)
+    d.text((1030, 55), "3. Acesso volta", font=font(26, True), fill=GREEN)
+    d.text((1030, 110), "Depois de salvar,", font=font(22), fill=TEXT)
+    d.text((1030, 145), "vagas e candidaturas", font=font(22), fill=TEXT)
+    d.text((1030, 180), "voltam ao normal.", font=font(22), fill=TEXT)
+    im.save(IMG / "diagrama-solucao.png")
+
+    w, h = 1400, 280
+    im = Image.new("RGB", (w, h), "white")
+    d = ImageDraw.Draw(im)
+    rounded(d, (40, 16, 680, 264), OK_BG)
+    d.text((70, 36), "Curso preenchido", font=font(26, True), fill=GREEN)
+    d.text((70, 82), "Psicologia", font=font(36, True), fill=NAVY)
+    d.text((70, 140), "O nome do curso está gravado.", font=font(22), fill=TEXT)
+    d.text((70, 176), "Cadastro recente já mostra", font=font(22), fill=TEXT)
+    d.text((70, 212), "essa informação na lista.", font=font(22), fill=TEXT)
+
+    rounded(d, (720, 16, 1360, 264), WARN_BG)
+    d.text((750, 36), "Traço na coluna Curso", font=font(26, True), fill=ORANGE)
+    d.text((750, 82), "—", font=font(48, True), fill=NAVY)
+    d.text((750, 140), "O nome do curso ainda não", font=font(22), fill=TEXT)
+    d.text((750, 176), "está gravado. A conta continua", font=font(22), fill=TEXT)
+    d.text((750, 212), "válida e não precisa ser refeita.", font=font(22), fill=TEXT)
     im.save(IMG / "diagrama-traco.png")
 
-    # 4. Contas antigas: o que ficou e o que falta
-    w, h = 1400, 380
+    w, h = 1400, 300
     im = Image.new("RGB", (w, h), "white")
     d = ImageDraw.Draw(im)
-    rounded(d, (40, 30, 680, 350), OK_BG)
-    d.text((70, 55), "Continua salvo", font=font(26, True), fill=GREEN)
+    rounded(d, (40, 16, 680, 284), OK_BG)
+    d.text((70, 36), "Continua salvo", font=font(26, True), fill=GREEN)
     for i, item in enumerate(["Nome do estudante", "Telefone", "Cidade", "Nome da instituição"]):
-        y = 118 + i * 50
+        y = 90 + i * 44
         d.ellipse((72, y + 4, 92, y + 24), fill=GREEN)
         d.line((77, y + 14, 82, y + 20), fill="white", width=3)
         d.line((82, y + 20, 89, y + 9), fill="white", width=3)
         d.text((104, y), item, font=font(24), fill=TEXT)
 
-    rounded(d, (720, 30, 1360, 350), WARN_BG)
-    d.text((750, 55), "Ainda em branco nas contas antigas", font=font(24, True), fill=ORANGE)
-    for i, item in enumerate(["Nome do curso", "RG e matrícula", "Número, CEP e estado", "da instituição"]):
-        d.text((750, 115 + i * 50), "•  " + item, font=font(24), fill=TEXT)
+    rounded(d, (720, 16, 1360, 284), WARN_BG)
+    d.text((750, 36), "Ainda em branco nas contas antigas", font=font(24, True), fill=ORANGE)
+    for i, item in enumerate(["Nome do curso", "RG", "Número de matrícula", "Número, CEP e estado da instituição"]):
+        d.text((750, 90 + i * 44), "•  " + item, font=font(24), fill=TEXT)
     im.save(IMG / "diagrama-contas.png")
 
 
@@ -175,7 +170,21 @@ class ClientePDF(FPDF):
         self.cell(0, 6, f"Página {self.page_no()}", align="C")
 
 
+def parte(pdf: FPDF, texto: str) -> None:
+    if pdf.get_y() + 22 > pdf.h - 18:
+        pdf.add_page()
+    pdf.ln(2)
+    pdf.set_fill_color(*NAVY)
+    pdf.set_text_color(255, 255, 255)
+    pdf.set_font("Arial", "B", 14)
+    pdf.cell(0, 10, "  " + texto, fill=True, new_x="LMARGIN", new_y="NEXT")
+    pdf.ln(4)
+    pdf.set_text_color(*TEXT)
+
+
 def titulo(pdf: FPDF, texto: str) -> None:
+    if pdf.get_y() + 28 > pdf.h - 18:
+        pdf.add_page()
     pdf.ln(2)
     pdf.set_font("Arial", "B", 13)
     pdf.set_text_color(*NAVY)
@@ -210,6 +219,23 @@ def legenda(pdf: FPDF, texto: str) -> None:
     pdf.set_text_color(*TEXT)
 
 
+def caixa(pdf: FPDF, texto: str, fundo=OK_BG) -> None:
+    pdf.set_fill_color(*fundo)
+    x = pdf.l_margin
+    w = pdf.w - pdf.l_margin - pdf.r_margin
+    pdf.set_font("Arial", "", 11)
+    linhas = pdf.multi_cell(w - 8, 6, texto, dry_run=True, output="LINES")
+    h = 8 + len(linhas) * 6
+    if pdf.get_y() + h > pdf.h - 18:
+        pdf.add_page()
+    y = pdf.get_y()
+    pdf.rect(x, y, w, h, style="F")
+    pdf.set_xy(x + 4, y + 4)
+    pdf.set_text_color(*TEXT)
+    pdf.multi_cell(w - 8, 6, texto)
+    pdf.ln(6)
+
+
 def main() -> None:
     gerar_diagramas()
 
@@ -218,7 +244,7 @@ def main() -> None:
     pdf.add_font("Arial", "B", str(FONT_DIR / "arialbd.ttf"))
     pdf.set_margins(14, 14, 14)
     pdf.set_auto_page_break(auto=True, margin=16)
-    pdf.set_title("Cadastro de estudante: o que foi identificado e resolvido")
+    pdf.set_title("Cadastro de estudante: e-mail, campos e orientação")
     pdf.set_author("Eu Sou Estágio")
     pdf.add_page()
 
@@ -230,58 +256,33 @@ def main() -> None:
     pdf.multi_cell(0, 8, "Cadastro de estudante", align="L")
     pdf.set_x(14)
     pdf.set_font("Arial", "", 11)
-    pdf.cell(0, 7, "O que foi identificado, o que foi resolvido e o que os traços significam")
+    pdf.cell(0, 7, "O que houve, o que fazer, quem foi avisado e o papel do admin.")
     pdf.set_y(42)
     pdf.set_font("Arial", "", 9.5)
     pdf.set_text_color(*GRAY)
     pdf.cell(0, 6, "Eu Sou Estágio  ·  29 de dezembro de 2026  ·  Explicação para o cliente")
     pdf.ln(8)
 
-    titulo(pdf, "Em poucas palavras")
+    parte(pdf, "1. O que houve?")
     paragrafo(
         pdf,
-        "O cadastro do estudante pedia várias informações. Parte delas não aparecia "
-        "com clareza na edição do usuário, e alguns dados da instituição não eram gravados. "
-        "Isso foi corrigido. Os cadastros que já existiam foram preservados.",
+        "O cadastro do estudante já pedia nome do curso, RG e número de matrícula. "
+        "O estudante via esses campos e preenchia. Até 28/12, o sistema não gravava "
+        "esses três valores. O cadastro era concluído e os dados se perdiam.",
     )
-    imagem(pdf, IMG / "diagrama-caminho.png", 182)
-
-    titulo(pdf, "O que foi identificado")
-    paragrafo(pdf, "Foram encontrados três pontos:")
+    paragrafo(
+        pdf,
+        "Por isso as contas antigas ficaram sem curso, RG e matrícula, mesmo quando a pessoa "
+        "já tinha informado. Nome, telefone, cidade e instituição continuam salvos. "
+        "A conta continua válida. Não é preciso criar outra conta.",
+    )
     imagem(pdf, IMG / "diagrama-problemas.png", 182)
-
-    pdf.add_page()
-    titulo(pdf, "O que foi resolvido")
     paragrafo(
         pdf,
-        "A edição do usuário agora mostra os mesmos dados do cadastro. "
-        "Número, CEP e estado da instituição passam a ser gravados. "
-        "Nome, telefone e instituição das contas antigas foram preservados.",
+        "Na lista de estudantes, o traço na coluna Curso significa que o nome do curso "
+        "ainda não está salvo. O traço não significa que a conta foi apagada.",
     )
-    paragrafo(pdf, "Prints da edição do usuário depois da correção:")
-
-    y = pdf.get_y()
-    h1 = altura_imagem(IMG / "print-instituicao.png", 88)
-    h2 = altura_imagem(IMG / "print-curso.png", 88)
-    pdf.image(str(IMG / "print-instituicao.png"), x=14, y=y, w=88)
-    pdf.image(str(IMG / "print-curso.png"), x=108, y=y, w=88)
-    pdf.set_y(y + max(h1, h2) + 2)
-    pdf.set_font("Arial", "", 8.5)
-    pdf.set_text_color(*GRAY)
-    pdf.set_x(14)
-    pdf.cell(88, 5, "Instituição com número, CEP e estado.", align="C")
-    pdf.set_x(108)
-    pdf.cell(88, 5, "Nome do curso e duração visíveis.", align="C")
-    pdf.ln(8)
-    pdf.set_text_color(*TEXT)
-
-    titulo(pdf, "O que os traços da lista significam")
-    paragrafo(
-        pdf,
-        "Na lista de estudantes, a coluna Curso mostra o nome do curso gravado. "
-        "Quando aparece um traço, esse nome ainda não está salvo.",
-    )
-    imagem(pdf, IMG / "print-lista.png", 182)
+    imagem(pdf, IMG / "print-lista.png", 148)
     legenda(
         pdf,
         "Lista de produção. O cadastro mais recente já mostra Psicologia. "
@@ -289,45 +290,58 @@ def main() -> None:
     )
 
     pdf.add_page()
-    imagem(pdf, IMG / "diagrama-traco.png", 182)
-    titulo(pdf, "Contas que já existiam")
+    parte(pdf, "2. O que é preciso fazer?")
     paragrafo(
         pdf,
-        "A atualização preservou os cadastros existentes. O que já estava salvo continua salvo. "
-        "O que nunca foi gravado permanece em branco até o estudante completar o perfil.",
+        "O estudante entra na conta, abre o perfil em "
+        "https://eusouestagio.com.br/painel/estudante/perfil, preenche nome do curso, "
+        "RG e número de matrícula e salva. O RG deve ter de 6 a 12 dígitos.",
     )
-    imagem(pdf, IMG / "diagrama-contas.png", 182)
     paragrafo(
         pdf,
-        "Não é necessário criar outra conta. No próximo acesso, o estudante preenche "
-        "os dados que faltam. Número, CEP e estado da instituição também ficam em branco "
-        "nas contas feitas antes desta correção, porque esses três campos ainda não eram gravados.",
+        "Enquanto faltar algum desses três dados, o sistema só libera perfil, alteração de senha e saída. "
+        "Depois de salvar, vagas e candidaturas voltam ao normal. Contas novas já nascem com os três "
+        "campos preenchidos, porque o sistema agora grava esses valores.",
+    )
+    imagem(pdf, IMG / "diagrama-solucao.png", 182)
+    caixa(
+        pdf,
+        "Frase para o estudante: seu e-mail é da plataforma Eu Sou Estágio. Sua conta continua válida. "
+        "No cadastro antigo, curso, RG e matrícula apareciam na tela, mas não eram gravados. "
+        "Entre no perfil e informe esses três dados de novo. Não é necessário criar outra conta.",
     )
 
-    titulo(pdf, "Como explicar em uma frase")
-    pdf.set_fill_color(*OK_BG)
-    x = pdf.l_margin
-    w = pdf.w - pdf.l_margin - pdf.r_margin
-    texto = (
-        "Corrigimos o cadastro para gravar e mostrar todos os dados do estudante. "
-        "As contas antigas foram preservadas. O traço na coluna Curso indica apenas "
-        "que o nome do curso ainda não está salvo, e o estudante completa isso no perfil."
-    )
-    pdf.set_font("Arial", "", 11)
-    linhas = pdf.multi_cell(w - 8, 6, texto, dry_run=True, output="LINES")
-    h = 8 + len(linhas) * 6
-    y = pdf.get_y()
-    pdf.rect(x, y, w, h, style="F")
-    pdf.set_xy(x + 4, y + 4)
-    pdf.set_text_color(*TEXT)
-    pdf.multi_cell(w - 8, 6, texto)
-    pdf.ln(6)
-
-    titulo(pdf, "Próximo passo")
+    parte(pdf, "3. Todos já foram avisados?")
     paragrafo(
         pdf,
-        "Orientar os estudantes com traço na coluna Curso a entrar no site, abrir o perfil "
-        "e completar nome do curso, RG e matrícula. Depois de salvar, a lista passa a mostrar o curso.",
+        "Quem avisa é a própria plataforma, por e-mail automático. A equipe não dispara esse aviso. "
+        "O assunto é “Eu Sou Estágio — complete seu cadastro”.",
+    )
+    paragrafo(
+        pdf,
+        "O sistema foi feito para avisar, uma única vez, cada estudante com conta ativa e com "
+        "curso, RG ou matrícula vazios. Empresas, moderadores e contas já completas não recebem. "
+        "Quem já recebeu o e-mail não recebe de novo.",
+    )
+    paragrafo(
+        pdf,
+        "Aviso não é o mesmo que cadastro completo. O estudante pode ter recebido o e-mail e "
+        "ainda não ter preenchido o perfil. O traço na lista mostra dado faltando, não falta de e-mail. "
+        "Se o estudante entrar no site sem esses dados, o sistema o leva ao perfil, mesmo sem novo e-mail.",
+    )
+
+    parte(pdf, "4. E se o admin quiser atualizar sozinho?")
+    paragrafo(
+        pdf,
+        "Pode. O administrador abre a edição do usuário no admin, preenche nome do curso, RG e "
+        "número de matrícula e salva. Esses três campos aparecem nessa tela. Depois de gravados, "
+        "o estudante deixa de ficar preso no perfil e volta a acessar vagas e candidaturas.",
+    )
+    paragrafo(
+        pdf,
+        "O admin só deve gravar os dados reais do estudante. Não inventar RG, curso ou matrícula. "
+        "A ficha do moderador serve para consultar o cadastro. A atualização pelo admin não dispara "
+        "novo e-mail e não cria outra conta.",
     )
 
     pdf.output(str(OUT))

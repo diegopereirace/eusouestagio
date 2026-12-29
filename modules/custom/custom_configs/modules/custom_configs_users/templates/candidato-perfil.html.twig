@@ -172,7 +172,7 @@
           <strong>{{ inst.nome }}</strong>
           {% if inst.endereco %}
             <div class="text-muted small mt-1">
-              {{ inst.endereco }}{% if inst.bairro %}, {{ inst.bairro }}{% endif %}{% if inst.cidade %} — {{ inst.cidade }}{% endif %}
+              {{ inst.endereco }}{% if inst.numero %}, {{ inst.numero }}{% endif %}{% if inst.bairro %}, {{ inst.bairro }}{% endif %}{% if inst.cidade %} — {{ inst.cidade }}{% endif %}{% if inst.estado %} / {{ inst.estado }}{% endif %}{% if inst.cep %} — CEP {{ inst.cep }}{% endif %}
             </div>
           {% endif %}
         </div>

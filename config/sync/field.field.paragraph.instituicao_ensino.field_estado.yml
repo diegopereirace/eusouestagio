@@ -1,0 +1,21 @@
+uuid: f6b17afd-19c6-42a4-9791-b24e1aa86869
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_estado
+    - paragraphs.paragraphs_type.instituicao_ensino
+  module:
+    - options
+id: paragraph.instituicao_ensino.field_estado
+field_name: field_estado
+entity_type: paragraph
+bundle: instituicao_ensino
+label: Estado
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

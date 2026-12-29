@@ -687,8 +687,35 @@ class CandidatoEditForm extends FormBase
         '#type' => 'textfield',
         '#title' => $this->t('Endereço'),
         '#maxlength' => 255,
-        '#default_value' => $p ? (string) ($p->get('field_endereco')->value ?? '') : '',
+        '#default_value' => $this->paragraphValue($p, 'field_endereco'),
         '#attributes' => ['class' => ['form-control']],
+      ];
+
+      $form['section_instituicao']['instituicoes_wrapper']['inst_' . $i]['body']['row']['col_numero'] = [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['col-12', 'col-md-2']],
+      ];
+      $form['section_instituicao']['instituicoes_wrapper']['inst_' . $i]['body']['row']['col_numero']['inst_numero_' . $i] = [
+        '#type' => 'textfield',
+        '#title' => $this->t('Número'),
+        '#maxlength' => 20,
+        '#default_value' => $this->paragraphValue($p, 'field_numero'),
+        '#attributes' => ['class' => ['form-control']],
+      ];
+
+      $form['section_instituicao']['instituicoes_wrapper']['inst_' . $i]['body']['row']['col_cep'] = [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['col-12', 'col-md-4']],
+      ];
+      $form['section_instituicao']['instituicoes_wrapper']['inst_' . $i]['body']['row']['col_cep']['inst_cep_' . $i] = [
+        '#type' => 'textfield',
+        '#title' => $this->t('CEP'),
+        '#maxlength' => 9,
+        '#default_value' => $this->paragraphValue($p, 'field_cep'),
+        '#attributes' => [
+          'class' => ['form-control', 'mask-cep'],
+          'placeholder' => '00000-000',
+        ],
       ];
 
       $form['section_instituicao']['instituicoes_wrapper']['inst_' . $i]['body']['row']['col_bairro'] = [
@@ -699,7 +726,7 @@ class CandidatoEditForm extends FormBase
         '#type' => 'textfield',
         '#title' => $this->t('Bairro'),
         '#maxlength' => 100,
-        '#default_value' => $p ? (string) ($p->get('field_bairro')->value ?? '') : '',
+        '#default_value' => $this->paragraphValue($p, 'field_bairro'),
         '#attributes' => ['class' => ['form-control']],
       ];
 
@@ -711,8 +738,20 @@ class CandidatoEditForm extends FormBase
         '#type' => 'textfield',
         '#title' => $this->t('Cidade'),
         '#maxlength' => 100,
-        '#default_value' => $p ? (string) ($p->get('field_cidade')->value ?? '') : '',
+        '#default_value' => $this->paragraphValue($p, 'field_cidade'),
         '#attributes' => ['class' => ['form-control']],
+      ];
+
+      $form['section_instituicao']['instituicoes_wrapper']['inst_' . $i]['body']['row']['col_estado'] = [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['col-12', 'col-md-2']],
+      ];
+      $form['section_instituicao']['instituicoes_wrapper']['inst_' . $i]['body']['row']['col_estado']['inst_estado_' . $i] = [
+        '#type' => 'select',
+        '#title' => $this->t('Estado'),
+        '#options' => ['' => $this->t('- Selecione -')] + $this->getListOptions('field_estado'),
+        '#default_value' => $this->paragraphValue($p, 'field_estado'),
+        '#attributes' => ['class' => ['form-select']],
       ];
     }
 
@@ -1411,8 +1450,11 @@ class CandidatoEditForm extends FormBase
         return [
           'field_nome_instituicao' => $fs->getValue('inst_nome_' . $i),
           'field_endereco' => $fs->getValue('inst_endereco_' . $i),
+          'field_numero' => $fs->getValue('inst_numero_' . $i),
+          'field_cep' => $fs->getValue('inst_cep_' . $i),
           'field_bairro' => $fs->getValue('inst_bairro_' . $i),
           'field_cidade' => $fs->getValue('inst_cidade_' . $i),
+          'field_estado' => $fs->getValue('inst_estado_' . $i),
         ];
       }
     );
@@ -1458,6 +1500,16 @@ class CandidatoEditForm extends FormBase
     $user->save();
     $this->messenger()->addStatus($this->t('Suas informações foram atualizadas com sucesso.'));
     $form_state->setRedirect('custom_panel.painel');
+  }
+
+  /**
+   * Valor de um campo do parágrafo, vazio quando o campo ainda não existe.
+   */
+  private function paragraphValue(?Paragraph $paragraph, string $field_name): string {
+    if (!$paragraph || !$paragraph->hasField($field_name) || $paragraph->get($field_name)->isEmpty()) {
+      return '';
+    }
+    return (string) $paragraph->get($field_name)->value;
   }
 
   /**

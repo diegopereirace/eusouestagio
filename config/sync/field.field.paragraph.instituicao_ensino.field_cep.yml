@@ -1,0 +1,19 @@
+uuid: d52bb5cd-0dc1-4959-bd5d-23e212145be0
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_cep
+    - paragraphs.paragraphs_type.instituicao_ensino
+id: paragraph.instituicao_ensino.field_cep
+field_name: field_cep
+entity_type: paragraph
+bundle: instituicao_ensino
+label: CEP
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

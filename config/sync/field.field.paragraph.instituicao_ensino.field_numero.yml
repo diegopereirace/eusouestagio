@@ -1,0 +1,19 @@
+uuid: 1e65f9ea-6852-49cc-a3ff-76d59821589c
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_numero
+    - paragraphs.paragraphs_type.instituicao_ensino
+id: paragraph.instituicao_ensino.field_numero
+field_name: field_numero
+entity_type: paragraph
+bundle: instituicao_ensino
+label: Número
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

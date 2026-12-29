@@ -1639,30 +1639,25 @@ class CandidatoRegistrationForm extends FormBase
             $cidade = $form_state->getValue('inst_cidade_' . $i);
             $estado = $form_state->getValue('inst_estado_' . $i);
 
-            if (!empty($nome) || !empty($endereco) || !empty($numero) || !empty($cep) || !empty($bairro) || !empty($cidade) || !empty($estado)) {
-                $p_values = ['type' => 'instituicao_ensino'];
-                if (!empty($nome)) {
-                    $p_values['field_nome_instituicao'] = $nome;
+            $inst_candidates = [
+                'field_nome_instituicao' => $nome,
+                'field_endereco' => $endereco,
+                'field_numero' => $numero,
+                'field_cep' => $cep,
+                'field_bairro' => $bairro,
+                'field_cidade' => $cidade,
+                'field_estado' => $estado,
+            ];
+            $paragraph = Paragraph::create(['type' => 'instituicao_ensino']);
+            $wrote_inst = FALSE;
+            foreach ($inst_candidates as $field_name => $field_value) {
+                if ($field_value === NULL || $field_value === '' || !$paragraph->hasField($field_name)) {
+                    continue;
                 }
-                if (!empty($endereco)) {
-                    $p_values['field_endereco'] = $endereco;
-                }
-                if (!empty($numero)) {
-                    $p_values['field_numero'] = $numero;
-                }
-                if (!empty($cep)) {
-                    $p_values['field_cep'] = $cep;
-                }
-                if (!empty($bairro)) {
-                    $p_values['field_bairro'] = $bairro;
-                }
-                if (!empty($cidade)) {
-                    $p_values['field_cidade'] = $cidade;
-                }
-                if (!empty($estado)) {
-                    $p_values['field_estado'] = $estado;
-                }
-                $paragraph = Paragraph::create($p_values);
+                $paragraph->set($field_name, $field_value);
+                $wrote_inst = TRUE;
+            }
+            if ($wrote_inst) {
                 $paragraph->save();
                 $inst_paragraphs[] = [
                     'target_id' => $paragraph->id(),

@@ -21784,3 +21784,496 @@ function custom_configs_update_11137(): string {
 function custom_configs_update_11138(): string {
   return _custom_configs_notify_candidato_cadastro_incompleto_11132();
 }
+
+/**
+ * Espelha o cadastro de candidato na edição e na visualização do usuário.
+ *
+ * Cria número, CEP e estado na instituição. Não altera valores já gravados.
+ */
+function custom_configs_update_11139(): string {
+  $parts = [
+    _custom_configs_ensure_instituicao_endereco_11139(),
+    _custom_configs_ensure_user_candidato_displays_11139(),
+  ];
+  return implode(' ', array_filter($parts));
+}
+
+/**
+ * Completa rótulos da visualização da instituição após o 11139.
+ */
+function custom_configs_update_11140(): string {
+  return _custom_configs_ensure_instituicao_endereco_11139();
+}
+
+/**
+ * Garante número, CEP e estado no parágrafo de instituição de ensino.
+ */
+function _custom_configs_ensure_instituicao_endereco_11139(): string {
+  $parts = [];
+
+  foreach ([
+    'field_numero' => 'Número',
+    'field_cep' => 'CEP',
+  ] as $field_name => $label) {
+    if (!\Drupal\field\Entity\FieldStorageConfig::loadByName('paragraph', $field_name)) {
+      \Drupal\field\Entity\FieldStorageConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'paragraph',
+        'type' => 'string',
+        'settings' => [
+          'max_length' => 255,
+          'case_sensitive' => FALSE,
+          'is_ascii' => FALSE,
+        ],
+        'cardinality' => 1,
+        'translatable' => TRUE,
+      ])->save();
+      $parts[] = (string) t('Storage paragraph.@field criado.', ['@field' => $field_name]);
+    }
+    if (!\Drupal\field\Entity\FieldConfig::loadByName('paragraph', 'instituicao_ensino', $field_name)) {
+      \Drupal\field\Entity\FieldConfig::create([
+        'field_name' => $field_name,
+        'entity_type' => 'paragraph',
+        'bundle' => 'instituicao_ensino',
+        'label' => $label,
+        'required' => FALSE,
+      ])->save();
+      $parts[] = (string) t('Instance paragraph.instituicao_ensino.@field criada.', ['@field' => $field_name]);
+    }
+  }
+
+  if (!\Drupal\field\Entity\FieldStorageConfig::loadByName('paragraph', 'field_estado')) {
+    $allowed = [];
+    $user_estado = \Drupal\field\Entity\FieldStorageConfig::loadByName('user', 'field_estado');
+    if ($user_estado) {
+      $allowed = $user_estado->getSetting('allowed_values') ?: [];
+    }
+    \Drupal\field\Entity\FieldStorageConfig::create([
+      'field_name' => 'field_estado',
+      'entity_type' => 'paragraph',
+      'type' => 'list_string',
+      'settings' => [
+        'allowed_values' => $allowed,
+        'allowed_values_function' => '',
+      ],
+      'cardinality' => 1,
+      'translatable' => TRUE,
+    ])->save();
+    $parts[] = (string) t('Storage paragraph.field_estado criado.');
+  }
+  if (!\Drupal\field\Entity\FieldConfig::loadByName('paragraph', 'instituicao_ensino', 'field_estado')) {
+    \Drupal\field\Entity\FieldConfig::create([
+      'field_name' => 'field_estado',
+      'entity_type' => 'paragraph',
+      'bundle' => 'instituicao_ensino',
+      'label' => 'Estado',
+      'required' => FALSE,
+    ])->save();
+    $parts[] = (string) t('Instance paragraph.instituicao_ensino.field_estado criada.');
+  }
+
+  $form_weights = [
+    'field_nome_instituicao' => ['type' => 'string_textfield', 'weight' => 0, 'settings' => ['size' => 60, 'placeholder' => '']],
+    'field_endereco' => ['type' => 'string_textfield', 'weight' => 1, 'settings' => ['size' => 60, 'placeholder' => '']],
+    'field_numero' => ['type' => 'string_textfield', 'weight' => 2, 'settings' => ['size' => 60, 'placeholder' => '']],
+    'field_cep' => ['type' => 'string_textfield', 'weight' => 3, 'settings' => ['size' => 60, 'placeholder' => '']],
+    'field_bairro' => ['type' => 'string_textfield', 'weight' => 4, 'settings' => ['size' => 60, 'placeholder' => '']],
+    'field_cidade' => ['type' => 'string_textfield', 'weight' => 5, 'settings' => ['size' => 60, 'placeholder' => '']],
+    'field_estado' => ['type' => 'options_select', 'weight' => 6, 'settings' => []],
+  ];
+  if (_custom_configs_sync_form_components_11139('paragraph.instituicao_ensino.default', 'paragraph', 'instituicao_ensino', $form_weights)) {
+    $parts[] = (string) t('Form display paragraph.instituicao_ensino atualizado.');
+  }
+
+  $view_weights = [
+    'field_nome_instituicao' => ['type' => 'string', 'weight' => 0, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_endereco' => ['type' => 'string', 'weight' => 1, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_numero' => ['type' => 'string', 'weight' => 2, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_cep' => ['type' => 'string', 'weight' => 3, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_bairro' => ['type' => 'string', 'weight' => 4, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_cidade' => ['type' => 'string', 'weight' => 5, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_estado' => ['type' => 'list_default', 'weight' => 6, 'label' => 'above', 'settings' => []],
+  ];
+  if (_custom_configs_sync_view_components_11139('paragraph.instituicao_ensino.default', 'paragraph', 'instituicao_ensino', $view_weights)) {
+    $parts[] = (string) t('View display paragraph.instituicao_ensino atualizado.');
+  }
+
+  return $parts === [] ? (string) t('11139: instituição já tinha número, CEP e estado.') : implode(' ', $parts);
+}
+
+/**
+ * Ordena o formulário e a visualização do usuário como o cadastro de candidato.
+ */
+function _custom_configs_ensure_user_candidato_displays_11139(): string {
+  $parts = [];
+  $paragraph_widget = [
+    'title' => 'Parágrafo',
+    'title_plural' => 'Parágrafos',
+    'edit_mode' => 'open',
+    'closed_mode' => 'summary',
+    'autocollapse' => 'none',
+    'closed_mode_threshold' => 0,
+    'add_mode' => 'dropdown',
+    'form_display_mode' => 'default',
+    'default_paragraph_type' => '',
+    'features' => [
+      'collapse_edit_all' => 'collapse_edit_all',
+      'duplicate' => 'duplicate',
+    ],
+  ];
+  $text = ['size' => 60, 'placeholder' => ''];
+
+  $form_weights = [
+    'user_picture' => ['type' => 'image_image', 'weight' => 0, 'settings' => ['progress_indicator' => 'throbber', 'preview_image_style' => 'thumbnail']],
+    'account' => ['type' => NULL, 'weight' => 1, 'settings' => []],
+    'field_nome_completo' => ['type' => 'string_textfield', 'weight' => 2, 'settings' => $text],
+    'field_cpf' => ['type' => 'string_textfield', 'weight' => 3, 'settings' => $text],
+    'field_rg' => ['type' => 'string_textfield', 'weight' => 4, 'settings' => $text],
+    'field_orgao_emissor' => ['type' => 'string_textfield', 'weight' => 5, 'settings' => $text],
+    'field_data_nascimento' => ['type' => 'datetime_default', 'weight' => 6, 'settings' => []],
+    'field_sexo' => ['type' => 'options_select', 'weight' => 7, 'settings' => []],
+    'field_identidade_genero' => ['type' => 'options_select', 'weight' => 8, 'settings' => []],
+    'field_estado_civil' => ['type' => 'options_select', 'weight' => 9, 'settings' => []],
+    'field_quantidade_filhos' => ['type' => 'options_select', 'weight' => 10, 'settings' => []],
+    'field_nacionalidade' => ['type' => 'string_textfield', 'weight' => 11, 'settings' => $text],
+    'field_estado_natal' => ['type' => 'string_textfield', 'weight' => 12, 'settings' => $text],
+    'field_nome_mae' => ['type' => 'string_textfield', 'weight' => 13, 'settings' => $text],
+    'field_nome_pai' => ['type' => 'string_textfield', 'weight' => 14, 'settings' => $text],
+    'field_cep' => ['type' => 'string_textfield', 'weight' => 15, 'settings' => $text],
+    'field_endereco' => ['type' => 'string_textfield', 'weight' => 16, 'settings' => $text],
+    'field_numero' => ['type' => 'string_textfield', 'weight' => 17, 'settings' => $text],
+    'field_complemento' => ['type' => 'string_textfield', 'weight' => 18, 'settings' => $text],
+    'field_bairro' => ['type' => 'string_textfield', 'weight' => 19, 'settings' => $text],
+    'field_cidade' => ['type' => 'string_textfield', 'weight' => 20, 'settings' => $text],
+    'field_estado' => ['type' => 'options_select', 'weight' => 21, 'settings' => []],
+    'field_telefone' => ['type' => 'string_textfield', 'weight' => 22, 'settings' => $text],
+    'field_instagram' => ['type' => 'string_textfield', 'weight' => 23, 'settings' => $text],
+    'field_linkedin' => ['type' => 'string_textfield', 'weight' => 24, 'settings' => $text],
+    'field_instituicao_ensino' => ['type' => 'paragraphs', 'weight' => 6, 'settings' => $paragraph_widget],
+    'field_escolaridade' => ['type' => 'options_select', 'weight' => 26, 'settings' => []],
+    'field_periodo_letivo' => ['type' => 'string_textfield', 'weight' => 27, 'settings' => $text],
+    'field_nome_curso' => ['type' => 'string_textfield', 'weight' => 28, 'settings' => $text],
+    'field_tipo_curso' => ['type' => 'options_select', 'weight' => 29, 'settings' => []],
+    'field_horario_curso' => ['type' => 'options_select', 'weight' => 30, 'settings' => []],
+    'field_duracao_curso' => ['type' => 'string_textfield', 'weight' => 31, 'settings' => $text],
+    'field_previsao_formatura' => ['type' => 'datetime_default', 'weight' => 32, 'settings' => []],
+    'field_disponibilidade_estagio' => ['type' => 'options_select', 'weight' => 33, 'settings' => []],
+    'field_numero_matricula' => ['type' => 'string_textfield', 'weight' => 34, 'settings' => $text],
+    'field_cursos_extracurriculares' => ['type' => 'paragraphs', 'weight' => 8, 'settings' => $paragraph_widget],
+    'field_experiencias_profissionais' => ['type' => 'paragraphs', 'weight' => 9, 'settings' => $paragraph_widget],
+    'field_possui_deficiencia' => ['type' => 'boolean_checkbox', 'weight' => 37, 'settings' => ['display_label' => TRUE]],
+    'field_numero_cid' => ['type' => 'string_textfield', 'weight' => 38, 'settings' => $text],
+    'field_termo' => ['type' => 'boolean_checkbox', 'weight' => 11, 'settings' => ['display_label' => TRUE]],
+    'field_inscricao_municipal' => ['type' => 'string_textfield', 'weight' => 40, 'settings' => $text],
+    'field_cnpj' => ['type' => 'string_textfield', 'weight' => 41, 'settings' => $text],
+    'field_cpf_empresa' => ['type' => 'string_textfield', 'weight' => 42, 'settings' => $text],
+    'field_razao_social' => ['type' => 'string_textfield', 'weight' => 43, 'settings' => $text],
+    'field_nome_fantasia' => ['type' => 'string_textfield', 'weight' => 44, 'settings' => $text],
+    'field_unidade_empresa' => ['type' => 'string_textfield', 'weight' => 45, 'settings' => $text],
+    'field_responsavel_cadastro' => ['type' => 'string_textfield', 'weight' => 46, 'settings' => $text],
+    'field_sobre_empresa' => ['type' => 'string_textarea', 'weight' => 47, 'settings' => ['rows' => 5, 'placeholder' => '']],
+    'timezone' => ['type' => NULL, 'weight' => 13, 'settings' => []],
+    'language' => ['type' => NULL, 'weight' => 14, 'settings' => []],
+    'path' => ['type' => 'path', 'weight' => 15, 'settings' => []],
+  ];
+
+  /** @var \Drupal\Core\Entity\Display\EntityFormDisplayInterface|null $form_display */
+  $form_display = \Drupal::entityTypeManager()->getStorage('entity_form_display')->load('user.user.default');
+  if (!$form_display) {
+    return (string) t('11139: form display user.user.default ausente.');
+  }
+  $form_changed = FALSE;
+  foreach ($form_weights as $field_name => $defaults) {
+    if ($field_name !== 'account' && $field_name !== 'timezone' && $field_name !== 'language' && $field_name !== 'path' && $field_name !== 'user_picture') {
+      $instance = \Drupal\field\Entity\FieldConfig::loadByName('user', 'user', $field_name);
+      if (!$instance && !in_array($field_name, ['account', 'timezone', 'language', 'path', 'user_picture'], TRUE)) {
+        continue;
+      }
+    }
+    $component = $form_display->getComponent($field_name);
+    if ($component) {
+      if ((int) ($component['weight'] ?? 0) !== $defaults['weight'] || ($component['region'] ?? '') !== 'content') {
+        $component['weight'] = $defaults['weight'];
+        $component['region'] = 'content';
+        $form_display->setComponent($field_name, $component);
+        $form_changed = TRUE;
+      }
+      continue;
+    }
+    $component = [
+      'weight' => $defaults['weight'],
+      'region' => 'content',
+      'settings' => $defaults['settings'],
+      'third_party_settings' => [],
+    ];
+    if ($defaults['type'] !== NULL) {
+      $component['type'] = $defaults['type'];
+    }
+    $form_display->setComponent($field_name, $component);
+    $form_changed = TRUE;
+  }
+
+  $groups = [
+    'group_pessoal' => [
+      'label' => 'Dados pessoais',
+      'weight' => 2,
+      'children' => [
+        'field_nome_completo',
+        'field_cpf',
+        'field_rg',
+        'field_orgao_emissor',
+        'field_data_nascimento',
+        'field_sexo',
+        'field_identidade_genero',
+        'field_estado_civil',
+        'field_quantidade_filhos',
+        'field_nacionalidade',
+        'field_estado_natal',
+      ],
+    ],
+    'group_filiacao' => [
+      'label' => 'Filiação',
+      'weight' => 3,
+      'children' => ['field_nome_mae', 'field_nome_pai'],
+    ],
+    'group_endereco' => [
+      'label' => 'Endereço',
+      'weight' => 4,
+      'children' => [
+        'field_cep',
+        'field_endereco',
+        'field_numero',
+        'field_complemento',
+        'field_bairro',
+        'field_cidade',
+        'field_estado',
+      ],
+    ],
+    'group_contato' => [
+      'label' => 'Contato e redes',
+      'weight' => 5,
+      'children' => ['field_telefone', 'field_instagram', 'field_linkedin'],
+    ],
+    'group_academico' => [
+      'label' => 'Informações acadêmicas',
+      'weight' => 7,
+      'children' => [
+        'field_escolaridade',
+        'field_periodo_letivo',
+        'field_nome_curso',
+        'field_tipo_curso',
+        'field_horario_curso',
+        'field_duracao_curso',
+        'field_previsao_formatura',
+        'field_disponibilidade_estagio',
+        'field_numero_matricula',
+      ],
+    ],
+    'group_complementar' => [
+      'label' => 'Informações complementares',
+      'weight' => 10,
+      'children' => ['field_possui_deficiencia', 'field_numero_cid'],
+    ],
+    'group_empresa' => [
+      'label' => 'Dados da empresa',
+      'weight' => 12,
+      'children' => [
+        'field_inscricao_municipal',
+        'field_cnpj',
+        'field_cpf_empresa',
+        'field_razao_social',
+        'field_nome_fantasia',
+        'field_unidade_empresa',
+        'field_responsavel_cadastro',
+        'field_sobre_empresa',
+      ],
+    ],
+  ];
+  $tps = $form_display->getThirdPartySettings('field_group') ?: [];
+  foreach ($groups as $group_name => $group) {
+    $definition = [
+      'children' => $group['children'],
+      'label' => $group['label'],
+      'region' => 'content',
+      'parent_name' => '',
+      'weight' => $group['weight'],
+      'format_type' => 'fieldset',
+      'format_settings' => [
+        'classes' => '',
+        'show_empty_fields' => FALSE,
+        'id' => '',
+        'label_as_html' => FALSE,
+        'description' => '',
+        'required_fields' => TRUE,
+      ],
+    ];
+    $current = $tps[$group_name] ?? NULL;
+    if ($current !== $definition) {
+      $form_display->setThirdPartySetting('field_group', $group_name, $definition);
+      $form_changed = TRUE;
+    }
+  }
+  if ($form_changed) {
+    $form_display->save();
+    $parts[] = (string) t('Form display user.user.default alinhado ao cadastro de candidato.');
+  }
+
+  $view_weights = [
+    'user_picture' => ['type' => 'image', 'weight' => 0, 'label' => 'hidden', 'settings' => ['image_link' => 'content', 'image_style' => 'thumbnail', 'image_loading' => ['attribute' => 'lazy']]],
+    'member_for' => ['type' => NULL, 'weight' => 1, 'label' => 'above', 'settings' => []],
+    'field_nome_completo' => ['type' => 'string', 'weight' => 2, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_cpf' => ['type' => 'string', 'weight' => 3, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_rg' => ['type' => 'string', 'weight' => 4, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_orgao_emissor' => ['type' => 'string', 'weight' => 5, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_data_nascimento' => ['type' => 'datetime_default', 'weight' => 6, 'label' => 'above', 'settings' => ['timezone_override' => '', 'format_type' => 'medium']],
+    'field_sexo' => ['type' => 'list_default', 'weight' => 7, 'label' => 'above', 'settings' => []],
+    'field_identidade_genero' => ['type' => 'list_default', 'weight' => 8, 'label' => 'above', 'settings' => []],
+    'field_estado_civil' => ['type' => 'list_default', 'weight' => 9, 'label' => 'above', 'settings' => []],
+    'field_quantidade_filhos' => ['type' => 'list_default', 'weight' => 10, 'label' => 'above', 'settings' => []],
+    'field_nacionalidade' => ['type' => 'string', 'weight' => 11, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_estado_natal' => ['type' => 'string', 'weight' => 12, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_nome_mae' => ['type' => 'string', 'weight' => 13, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_nome_pai' => ['type' => 'string', 'weight' => 14, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_cep' => ['type' => 'string', 'weight' => 15, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_endereco' => ['type' => 'string', 'weight' => 16, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_numero' => ['type' => 'string', 'weight' => 17, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_complemento' => ['type' => 'string', 'weight' => 18, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_bairro' => ['type' => 'string', 'weight' => 19, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_cidade' => ['type' => 'string', 'weight' => 20, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_estado' => ['type' => 'list_default', 'weight' => 21, 'label' => 'above', 'settings' => []],
+    'field_telefone' => ['type' => 'string', 'weight' => 22, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_instagram' => ['type' => 'string', 'weight' => 23, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_linkedin' => ['type' => 'string', 'weight' => 24, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_instituicao_ensino' => ['type' => 'entity_reference_revisions_entity_view', 'weight' => 25, 'label' => 'above', 'settings' => ['view_mode' => 'default', 'link' => '']],
+    'field_escolaridade' => ['type' => 'list_default', 'weight' => 26, 'label' => 'above', 'settings' => []],
+    'field_periodo_letivo' => ['type' => 'string', 'weight' => 27, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_nome_curso' => ['type' => 'string', 'weight' => 28, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_tipo_curso' => ['type' => 'list_default', 'weight' => 29, 'label' => 'above', 'settings' => []],
+    'field_horario_curso' => ['type' => 'list_default', 'weight' => 30, 'label' => 'above', 'settings' => []],
+    'field_duracao_curso' => ['type' => 'string', 'weight' => 31, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_previsao_formatura' => ['type' => 'datetime_default', 'weight' => 32, 'label' => 'above', 'settings' => ['timezone_override' => '', 'format_type' => 'medium']],
+    'field_disponibilidade_estagio' => ['type' => 'list_default', 'weight' => 33, 'label' => 'above', 'settings' => []],
+    'field_numero_matricula' => ['type' => 'string', 'weight' => 34, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_cursos_extracurriculares' => ['type' => 'entity_reference_revisions_entity_view', 'weight' => 35, 'label' => 'above', 'settings' => ['view_mode' => 'default', 'link' => '']],
+    'field_experiencias_profissionais' => ['type' => 'entity_reference_revisions_entity_view', 'weight' => 36, 'label' => 'above', 'settings' => ['view_mode' => 'default', 'link' => '']],
+    'field_possui_deficiencia' => ['type' => 'boolean', 'weight' => 37, 'label' => 'above', 'settings' => ['format' => 'default', 'format_custom_false' => '', 'format_custom_true' => '']],
+    'field_numero_cid' => ['type' => 'string', 'weight' => 38, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_termo' => ['type' => 'boolean', 'weight' => 39, 'label' => 'above', 'settings' => ['format' => 'default', 'format_custom_false' => '', 'format_custom_true' => '']],
+    'field_inscricao_municipal' => ['type' => 'string', 'weight' => 40, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_cnpj' => ['type' => 'string', 'weight' => 41, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_cpf_empresa' => ['type' => 'string', 'weight' => 42, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_razao_social' => ['type' => 'string', 'weight' => 43, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_nome_fantasia' => ['type' => 'string', 'weight' => 44, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_unidade_empresa' => ['type' => 'string', 'weight' => 45, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_responsavel_cadastro' => ['type' => 'string', 'weight' => 46, 'label' => 'above', 'settings' => ['link_to_entity' => FALSE]],
+    'field_sobre_empresa' => ['type' => 'basic_string', 'weight' => 47, 'label' => 'above', 'settings' => []],
+  ];
+  if (_custom_configs_sync_view_components_11139('user.user.default', 'user', 'user', $view_weights, TRUE)) {
+    $parts[] = (string) t('View display user.user.default alinhado ao cadastro de candidato.');
+  }
+
+  return $parts === [] ? (string) t('11139: displays do usuário já espelhavam o cadastro.') : implode(' ', $parts);
+}
+
+/**
+ * Cria ou reordena componentes de form display sem alterar valores de conteúdo.
+ */
+function _custom_configs_sync_form_components_11139(string $id, string $entity_type, string $bundle, array $weights): bool {
+  $storage = \Drupal::entityTypeManager()->getStorage('entity_form_display');
+  /** @var \Drupal\Core\Entity\Display\EntityFormDisplayInterface|null $display */
+  $display = $storage->load($id);
+  if (!$display) {
+    $display = $storage->create([
+      'targetEntityType' => $entity_type,
+      'bundle' => $bundle,
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+  }
+  $changed = (bool) $display->isNew();
+  foreach ($weights as $field_name => $defaults) {
+    if (!\Drupal\field\Entity\FieldConfig::loadByName($entity_type, $bundle, $field_name)) {
+      continue;
+    }
+    $component = $display->getComponent($field_name);
+    if ($component) {
+      if ((int) ($component['weight'] ?? 0) !== $defaults['weight']) {
+        $component['weight'] = $defaults['weight'];
+        $component['region'] = 'content';
+        $display->setComponent($field_name, $component);
+        $changed = TRUE;
+      }
+      continue;
+    }
+    $display->setComponent($field_name, [
+      'type' => $defaults['type'],
+      'weight' => $defaults['weight'],
+      'region' => 'content',
+      'settings' => $defaults['settings'],
+      'third_party_settings' => [],
+    ]);
+    $changed = TRUE;
+  }
+  if ($changed) {
+    $display->save();
+  }
+  return $changed;
+}
+
+/**
+ * Cria ou reordena componentes de view display sem alterar valores de conteúdo.
+ */
+function _custom_configs_sync_view_components_11139(string $id, string $entity_type, string $bundle, array $weights, bool $allow_extra = FALSE): bool {
+  $storage = \Drupal::entityTypeManager()->getStorage('entity_view_display');
+  /** @var \Drupal\Core\Entity\Display\EntityViewDisplayInterface|null $display */
+  $display = $storage->load($id);
+  if (!$display) {
+    $display = $storage->create([
+      'targetEntityType' => $entity_type,
+      'bundle' => $bundle,
+      'mode' => 'default',
+      'status' => TRUE,
+    ]);
+  }
+  $changed = (bool) $display->isNew();
+  foreach ($weights as $field_name => $defaults) {
+    $is_extra = in_array($field_name, ['user_picture', 'member_for'], TRUE);
+    if (!$allow_extra && !$is_extra && !\Drupal\field\Entity\FieldConfig::loadByName($entity_type, $bundle, $field_name)) {
+      continue;
+    }
+    if ($allow_extra && !$is_extra && !\Drupal\field\Entity\FieldConfig::loadByName($entity_type, $bundle, $field_name)) {
+      continue;
+    }
+    $component = $display->getComponent($field_name);
+    $label = $defaults['label'] ?? 'above';
+    if ($component) {
+      $needs = (int) ($component['weight'] ?? 0) !== $defaults['weight']
+        || ($component['region'] ?? '') !== 'content'
+        || ($component['label'] ?? '') !== $label;
+      if ($needs) {
+        $component['weight'] = $defaults['weight'];
+        $component['region'] = 'content';
+        $component['label'] = $label;
+        $display->setComponent($field_name, $component);
+        $changed = TRUE;
+      }
+      continue;
+    }
+    $component = [
+      'label' => $label,
+      'weight' => $defaults['weight'],
+      'region' => 'content',
+      'settings' => $defaults['settings'],
+      'third_party_settings' => [],
+    ];
+    if ($defaults['type'] !== NULL) {
+      $component['type'] = $defaults['type'];
+    }
+    $display->setComponent($field_name, $component);
+    $changed = TRUE;
+  }
+  if ($changed) {
+    $display->save();
+  }
+  return $changed;
+}

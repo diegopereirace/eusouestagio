@@ -69,8 +69,11 @@ class CandidatoPerfilController extends ControllerBase {
                     $instituicoes[] = [
                         'nome'     => $this->fieldVal($p, 'field_nome_instituicao'),
                         'endereco' => $this->fieldVal($p, 'field_endereco'),
+                        'numero'   => $this->fieldVal($p, 'field_numero'),
+                        'cep'      => $this->fieldVal($p, 'field_cep'),
                         'bairro'   => $this->fieldVal($p, 'field_bairro'),
                         'cidade'   => $this->fieldVal($p, 'field_cidade'),
+                        'estado'   => $this->fieldVal($p, 'field_estado'),
                     ];
                 }
             }

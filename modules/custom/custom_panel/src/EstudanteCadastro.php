@@ -70,8 +70,11 @@ final class EstudanteCadastro {
       'instituicoes' => self::paragraphs($user, 'field_instituicao_ensino', [
         'nome' => 'field_nome_instituicao',
         'endereco' => 'field_endereco',
+        'numero' => 'field_numero',
+        'cep' => 'field_cep',
         'bairro' => 'field_bairro',
         'cidade' => 'field_cidade',
+        'estado' => 'field_estado',
       ]),
       'cursos' => self::paragraphs($user, 'field_cursos_extracurriculares', [
         'tipo' => 'field_tipo_habilidade',

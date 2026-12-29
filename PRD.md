@@ -249,6 +249,8 @@ Contato/endereço: `field_cep`, `field_endereco`, `field_numero`, `field_complem
 
 Formação: `field_escolaridade`, `field_periodo_letivo`, `field_nome_curso`, `field_tipo_curso`, `field_horario_curso`, `field_duracao_curso`, `field_previsao_formatura`, `field_disponibilidade_estagio`, `field_numero_matricula`, `field_possui_deficiencia`, `field_numero_cid`, `field_termo`. Cadastro e edição do perfil exigem `field_nome_curso`, `field_rg` e `field_numero_matricula`. Contas antigas sem esses valores recebem aviso único (`custom_configs_users` / `cadastro_adaptacao`, hook `11132`) e completam no perfil.
 
+A edição e a visualização nativas do usuário no Drupal (`/user/{uid}/edit` e `/user/{uid}`) expõem o mesmo conjunto de campos do cadastro de candidato, inclusive duração do curso e cursos extracurriculares (hooks `11139`/`11140`). O deploy não reescreve valores já gravados.
+
 Paragraphs: `field_instituicao_ensino`, `field_cursos_extracurriculares`, `field_experiencias_profissionais`.
 
 Exportados em config install do submodule: `field_rg`, `field_responsavel_*` (também usados em empresa).

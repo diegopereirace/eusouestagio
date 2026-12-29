@@ -113,8 +113,11 @@
           <dl class="row mb-3{% if not loop.last %} border-bottom pb-3{% endif %}">
             {{ ficha.row('Instituição'|t, inst.nome, empty_label) }}
             {{ ficha.row('Endereço'|t, inst.endereco, empty_label) }}
+            {{ ficha.row('Número'|t, inst.numero, empty_label) }}
+            {{ ficha.row('CEP'|t, inst.cep, empty_label) }}
             {{ ficha.row('Bairro'|t, inst.bairro, empty_label) }}
             {{ ficha.row('Cidade'|t, inst.cidade, empty_label) }}
+            {{ ficha.row('Estado'|t, inst.estado, empty_label) }}
           </dl>
         {% endfor %}
       {% else %}

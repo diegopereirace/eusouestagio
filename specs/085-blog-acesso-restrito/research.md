@@ -135,3 +135,11 @@ Nenhum dos pacotes está instalado; os princípios foram consultados nas fontes 
 
 - `mattpocock/skills`: `domain-modeling` (glossário e ADRs), `codebase-design` (poucas classes com interface pequena), `to-tickets` (tarefas em fatias verticais), `tdd` (verificação antes da regra de acesso), `code-review` (revisão final por padrão e por aderência à spec). Não há skill específica de Drupal ou Twig.
 - `DietrichGebert/ponytail` (linha 5.x, branch `main`): reuso antes de código novo, nenhuma dependência Composer, um teste para lógica com ramificação ou segurança, sem cortar segurança nem acessibilidade.
+
+## R13 — Posição do Blog no menu principal
+
+**Decision**: "Blog" entra imediatamente antes de "Contato": Início → Sobre Nós → Vagas → Para Sua Empresa → Estudantes → Blog → Contato.
+
+**Rationale**: as páginas de conversão continuam na frente e "Contato" segue encerrando o menu. A [NN/g](https://www.nngroup.com/articles/contact-us-pages/) observou que usuários procuram contato no canto superior direito. A [AGConsult](https://www.agconsult.com/en/usability-blog/contact-info-how-what-and-where/) recomenda contato como último item, e [Becky Lord Design](https://beckylord.co.uk/why-contact-should-always-be-the-last-thing-on-your-menu/) sugere o blog antes dele. O blog tem conteúdo para estudantes e empresas, então fica depois dos dois públicos. A posição é relativa a "Contato" porque os pesos de produção podem diferir.
+
+**Alternatives considered**: depois de "Contato" (tira "Contato" do fim); antes de "Vagas" (afasta a tarefa principal); só no rodapé (reduz a visibilidade do Blog).

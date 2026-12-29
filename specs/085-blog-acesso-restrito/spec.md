@@ -45,6 +45,7 @@
 - Q: Layout do artigo? → A: Opção A, coluna única, com atenção obrigatória ao responsivo e a telas pequenas.
 - Q: Desvios técnicos de acesso e reaproveitamento de campos (R2 e R4)? → A: Aprovados.
 - Q: Atualizar o `PRD.md`? → A: Sim, junto com a implementação.
+- Q: Onde fica "Blog" no menu principal? → A: Imediatamente antes de "Contato" (R13), conforme pedido para pesquisar e implementar a melhor posição.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -256,6 +257,7 @@ O `administrator` encontra o SEO preparado e libera o Blog ao Público com uma �
 - **FR-045**: Os exemplos MUST cobrir as 5 categorias (3 cada), ter ao menos uma tag em 7 artigos e outras em 3 ou mais, 6 com banner próprio e 9 sem, 2 em destaque e datas escalonadas nas semanas anteriores à implantação.
 - **FR-046**: Toda a funcionalidade MUST ser ativada em produção pela implantação normal, sem passos manuais.
 - **FR-047**: Reexecuções MUST NOT duplicar conteúdo nem sobrescrever edições feitas pela equipe.
+- **FR-048**: Na implantação, o link "Blog" do menu principal (desktop e celular) MUST ficar imediatamente antes de "Contato", preservando a ordem relativa dos demais itens.
 
 ### Key Entities
 

@@ -89,7 +89,7 @@ Base `node_field_data`; `type = blog`; ordem `created DESC`, `nid DESC`; cache `
 
 | Item | Destino | Peso |
 |------|---------|------|
-| `main` → "Blog" | `internal:/blog` | -44 (após Contato, sem mover itens existentes) |
+| `main` → "Blog" | `internal:/blog` | Calculado para ficar imediatamente antes de Contato. Sem intervalo livre, Contato e os itens seguintes avançam 1 (local: Blog -45, Contato -44). Sem Contato: -44. O hook `11127` só move o link que ainda está em -44 e depois de Contato |
 | `moderador` → "Blog" | `internal:/painel/moderador/blog/lista` | 40 |
 
 Banner: node `banners`, `field_local_exibicao = blog`; placement `default_views_block__banners_block_blog`, região `banner`, só `/blog`.

@@ -21631,3 +21631,10 @@ function custom_configs_update_11125(): string {
 function custom_configs_update_11126(): string {
   return \Drupal::service(\Drupal\custom_blog\BlogSeeder::class)->seed();
 }
+
+/**
+ * Feature 085: posiciona o link do Blog antes de Contato no menu principal.
+ */
+function custom_configs_update_11127(): string {
+  return \Drupal::service(\Drupal\custom_blog\BlogProvisioner::class)->repositionMainMenuLink();
+}

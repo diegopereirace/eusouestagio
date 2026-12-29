@@ -8,6 +8,7 @@ use Drupal\Core\Entity\EntityDisplayRepositoryInterface;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Routing\RouteBuilderInterface;
+use Drupal\menu_link_content\MenuLinkContentInterface;
 
 /**
  * Cria a estrutura do Blog. Só cria o que falta; nunca sobrescreve.
@@ -15,6 +16,11 @@ use Drupal\Core\Routing\RouteBuilderInterface;
 final class BlogProvisioner {
 
   private const BANNER_HELP = 'Opcional. Se você cadastrar uma imagem aqui, ela será exibida como banner no topo deste artigo (com recorte automático pelo ponto focal). Se deixar em branco, o site exibirá automaticamente o banner padrão do Blog.';
+
+  /**
+   * Peso inicial antigo do link no menu principal (depois de Contato).
+   */
+  private const LEGACY_MAIN_WEIGHT = -44;
 
   private array $created = [];
 
@@ -46,7 +52,7 @@ final class BlogProvisioner {
     $this->ensureView();
     $this->ensureBannerDisplay();
     $this->routerBuilder->rebuild();
-    $this->ensureMenuLink('main', 'internal:/blog', -44);
+    $this->ensureMenuLink('main', 'internal:/blog', NULL);
     $this->ensureMenuLink('moderador', 'internal:/painel/moderador/blog/lista', 40);
 
     return $this->created
@@ -452,7 +458,81 @@ final class BlogProvisioner {
     ]);
   }
 
-  private function ensureMenuLink(string $menu, string $uri, int $weight): void {
+  /**
+   * Move o link "Blog" que ainda está na posição inicial antiga.
+   *
+   * Links reposicionados pela equipe ficam como estão.
+   */
+  public function repositionMainMenuLink(): string {
+    $unchanged = '085: posição do Blog no menu principal mantida.';
+    $found = $this->entityTypeManager->getStorage('menu_link_content')->loadByProperties(['uuid' => self::uuid('menu:main')]);
+    $blog = reset($found);
+    if (!$blog || $blog->getMenuName() !== 'main' || $blog->getParentId() !== '' || (int) $blog->getWeight() !== self::LEGACY_MAIN_WEIGHT) {
+      return $unchanged;
+    }
+    $siblings = $this->mainMenuSiblings();
+    $contact = $this->findContactLink($siblings);
+    if (!$contact || (int) $blog->getWeight() < (int) $contact->getWeight()) {
+      return $unchanged;
+    }
+    $blog->set('weight', $this->weightBeforeContact($contact, $siblings))->save();
+    return '085: Blog posicionado antes de Contato no menu principal.';
+  }
+
+  /**
+   * Links de primeiro nível do menu principal, exceto o do Blog.
+   */
+  private function mainMenuSiblings(): array {
+    $links = $this->entityTypeManager->getStorage('menu_link_content')->loadByProperties(['menu_name' => 'main']);
+    return array_filter($links, fn ($link) => $link->getParentId() === '' && $link->uuid() !== self::uuid('menu:main'));
+  }
+
+  private function findContactLink(array $siblings): ?MenuLinkContentInterface {
+    foreach ($siblings as $link) {
+      try {
+        $path = '/' . ltrim($link->getUrlObject()->toString(), '/');
+      }
+      catch (\Exception) {
+        $path = '';
+      }
+      if (in_array($path, ['/contato', '/fale-conosco'], TRUE)) {
+        return $link;
+      }
+    }
+    foreach ($siblings as $link) {
+      if (mb_strtolower(trim((string) $link->getTitle())) === 'contato') {
+        return $link;
+      }
+    }
+    return NULL;
+  }
+
+  /**
+   * Reserva um peso imediatamente antes de Contato.
+   *
+   * Sem intervalo livre, Contato e os itens seguintes avançam uma posição,
+   * mantendo a ordem relativa.
+   */
+  private function weightBeforeContact(MenuLinkContentInterface $contact, array $siblings): int {
+    $weight = (int) $contact->getWeight();
+    $weights = array_map(fn ($link) => (int) $link->getWeight(), $siblings);
+    if (!in_array($weight - 1, $weights, TRUE)) {
+      return $weight - 1;
+    }
+    foreach ($siblings as $link) {
+      $current = (int) $link->getWeight();
+      if ($current >= $weight) {
+        $link->set('weight', $current + 1)->save();
+      }
+    }
+    return $weight;
+  }
+
+  /**
+   * @param int|null $weight
+   *   Peso fixo, ou NULL para posicionar antes de Contato no menu principal.
+   */
+  private function ensureMenuLink(string $menu, string $uri, ?int $weight): void {
     if (!$this->entityTypeManager->getStorage('menu')->load($menu)) {
       return;
     }
@@ -460,6 +540,11 @@ final class BlogProvisioner {
     $uuid = self::uuid("menu:$menu");
     if ($storage->loadByProperties(['uuid' => $uuid]) || $storage->loadByProperties(['menu_name' => $menu, 'link__uri' => $uri])) {
       return;
+    }
+    if ($weight === NULL) {
+      $siblings = $this->mainMenuSiblings();
+      $contact = $this->findContactLink($siblings);
+      $weight = $contact ? $this->weightBeforeContact($contact, $siblings) : self::LEGACY_MAIN_WEIGHT;
     }
     $storage->create(['uuid' => $uuid, 'title' => 'Blog', 'menu_name' => $menu, 'link' => ['uri' => $uri], 'weight' => $weight])->save();
     $this->created[] = "menu:$menu";

@@ -16,7 +16,7 @@ Base: `http://localhost:8082`. Tenha contas `moderador`, `administrator`, `candi
 1. Como anônimo, `candidato` e `empresa`: abrir `/` e `/vagas`. "Blog" ausente no header (desktop e celular) e no rodapé.
 2. Com os mesmos perfis, abrir `/blog`, uma tag, uma categoria, um artigo e `/node/{nid}`. Esperado: 403.
 3. Buscar em `/search/node?keys=estágio` o título de um artigo. Nenhum resultado do Blog.
-4. Como `moderador` e `administrator`: links visíveis; listagens e os 15 artigos abrem.
+4. Como `moderador` e `administrator`: links visíveis, com "Blog" imediatamente antes de "Contato" no desktop e no celular; listagens e os 15 artigos abrem.
 5. Cache: `moderador` abre `/contato`; em seguida anônimo e `candidato` abrem `/contato`. Repetir na ordem inversa após `drush cr`.
 
 ## B. Listagem
@@ -67,4 +67,5 @@ Executado pelo operador em `/var/www/html`: `bash scripts/deploy-prod.sh`. Depoi
 | D | Gestão e formulário abertos no navegador como `administrator` (como `moderador`, só por HTTP). Autocomplete e criação de tag funcionaram; `/blog/tag/estagio` com 7 artigos e AJAX; estado vazio conferido. |
 | E | H1 único, metatags e JSON-LD conferidos; JSON-LD lido como JSON, sem validador externo. Sem rolagem horizontal em 320–1280px; movimento reduzido desliga animações; embed aguarda consentimento. |
 | F | Reexecução preservou a edição e os 15 artigos. Liberação deu 200 ao anônimo; reversão voltou a 403. |
+| Menu | `11127` moveu "Blog" para antes de "Contato". Ordem e navegação conferidas no navegador (desktop e celular) como `administrator`. Criação do zero, reexecução e preservação de posição editada conferidas em transação revertida. Anônimo segue sem o link. |
 | Regressão | `/`, `/vagas`, `/sobre-nos`, `/taxonomy/term/1` e `/painel/moderador/vagas/lista` em 200; "Abrir Vaga" presente para admin. |

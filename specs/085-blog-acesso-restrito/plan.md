@@ -31,7 +31,7 @@ Não há `.specify/memory/constitution.md`; gates derivados de `.cursor/rules/`.
 |------|--------|
 | SDD antes do código | PASS — gate de aprovação em T001 |
 | Código em `modules/custom` | PASS |
-| `hook_update_N` idempotente + `drush cex` | PASS — 11124–11126 |
+| `hook_update_N` idempotente + `drush cex` | PASS — 11124–11127 |
 | Prod-owned (071) e seeds imutáveis (057) | PASS — cria só o ausente |
 | Reuso de storages | PASS — R4 |
 | Clean URLs, cache, segurança | PASS |
@@ -62,7 +62,7 @@ modules/custom/custom_blog/
         └── views/access/BlogAccess.php
 
 modules/custom/custom_configs/
-├── custom_configs.install            # 11124–11126
+├── custom_configs.install            # 11124–11127
 ├── assets/blog/
 └── scripts/verify_085_blog.php
 
@@ -103,13 +103,14 @@ Metatag e Pathauto por config; JSON-LD por `hook_page_attachments`, somente quan
 ### WS6 — Visual (FR-040–043)
 Prefixo `.blog-`, mobile first: 1 coluna, 2 a partir de 768px, 3 a partir de 992px. `npm run build` e versionar `dist/`.
 
-### WS7 — Deploy (FR-044–047)
+### WS7 — Deploy (FR-044–048)
 
 | Hook | Ação |
 |------|------|
 | `custom_configs_update_11124` | Instala `custom_blog` |
 | `custom_configs_update_11125` | `BlogProvisioner::ensure()` |
 | `custom_configs_update_11126` | `BlogSeeder::seed()` |
+| `custom_configs_update_11127` | `BlogProvisioner::repositionMainMenuLink()` (FR-048) |
 
 Na origem: `drush updb -y`, `drush cex -y --deactivate-config-ignore` (mantendo só os arquivos da feature), `drush cr`. Em produção, o operador executa `bash scripts/deploy-prod.sh` em `/var/www/html`.
 

@@ -99,6 +99,11 @@
 - [X] T059 Revisar o diff (padrões e aderência à spec), removendo código morto em `modules/custom/custom_blog/` e `themes/custom/default/`
 - [X] T060 Com autorização, atualizar `PRD.md` §2.2, §2.3, §3.1, §3.1.1b, §3.4, §3.6, §4.3, §6.5 e §10
 
+## Phase 12: Posição no menu (FR-048)
+
+- [X] T061 Calcular a posição do link "Blog" antes de "Contato" em `modules/custom/custom_blog/src/BlogProvisioner.php`
+- [X] T062 Adicionar `custom_configs_update_11127` em `modules/custom/custom_configs/custom_configs.install` e validar o menu
+
 ## Dependências
 
 T001 → T002–T003 → Phase 2 → US1 → Seed/US2 → US3 → US4 → (US5, US6, US7) → Phases 10–11. MVP interno: até US4. A entrega em produção inclui todas as fases.

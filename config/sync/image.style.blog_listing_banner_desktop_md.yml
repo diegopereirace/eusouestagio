@@ -1,0 +1,23 @@
+uuid: 59a98747-f1ea-4f51-a8fc-0718bd5e6d1c
+langcode: pt-br
+status: true
+dependencies:
+  module:
+    - focal_point
+name: blog_listing_banner_desktop_md
+label: 'Blog banner listagem desktop md (768x432)'
+effects:
+  b4e09ad4-6e5b-462b-a8cd-5553f662c4e1:
+    uuid: b4e09ad4-6e5b-462b-a8cd-5553f662c4e1
+    id: focal_point_scale_and_crop
+    weight: 0
+    data:
+      width: 768
+      height: 432
+      crop_type: focal_point
+  81e47f08-299f-48e2-a3e4-28df9231940e:
+    uuid: 81e47f08-299f-48e2-a3e4-28df9231940e
+    id: image_convert
+    weight: 1
+    data:
+      extension: webp

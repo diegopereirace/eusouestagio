@@ -91,3 +91,17 @@ O hook `custom_configs_update_11130` cria os styles e troca a foto. Para desfaze
 - `drush config:status`: sem diferenças (com `config_ignore` ativo). Comparando diretamente `config.storage.sync` e `config.storage`, há divergências locais prévias: `devel.*`, `system.menu.devel`, `core.extension`, `core.menu.static_menu_link_overrides`, `custom_configs.settings`, `custom_consent.settings`, `system.site`, `smtp.*`, `metatag.metatag_defaults.{front,global}`, `filter.format.{basic_html,restricted_html}`, `user.role.{candidato,moderador}`, `views.view.{empresa_vagas,frontpage,vagas}`, `crop.type.focal_point`, os styles `banner_hero_*`, `banner_internas*` e `banner_quem_somos`, campos de usuário (`field_rg`, `field_numero_matricula`, `field_nome_curso`, `field_duracao_curso`, `field_cursos_extracurriculares`), campos `body`, campos e displays de `candidatura` e displays de `curso`, `page`, `basic`, `user` e `quem_somos`.
 - Textos do banner (nó 104): "Blog Eu Sou Estágio", "Conteúdo para dar o", "próximo passo" e "Dicas de estágio, carreira e mercado de trabalho para estudantes e empresas.", sem botões.
 - Referências em `%TEMP%\ese087` (`pre-*.png` e `pre.json`): `/blog/entrevista-de-estagio-como-se-preparar-com-confianca` (imagem própria), `/blog/curriculo-para-estagio-o-que-incluir-e-o-que-evitar` (padrão), `/`, `/cadastro/empresa` e `/para-empresas`, em 360 e 1280px.
+
+### Depois da mudança
+
+- **Foto**: gerada pelo dono do projeto em serviço externo (2688×1512), pois o gerador integrado falhou. Assets de 72 KB (desktop) e 38 KB (celular).
+- **Calibração**: no desktop, `object-position: 90% 40%` e dissolução opaca a partir de 24% entre 768 e 1199px (38% a partir de 1200px).
+- **A1–A4**: em 320, 360, 768, 1280 e 1920px, sem rolagem horizontal, corte ou sobreposição, e texto alinhado ao `.container`. Banner com 320px em 1280×720 e foto com 180px em 360×740; `.blog-pills` visível nos dois. Contraste: título 12,28:1, destaque 4,79:1, etiqueta 5,39:1, apoio 9,68:1. Com a imagem bloqueada, a área mantém o tamanho.
+- **B1–B4**: banner preservado ao trocar de categoria, voltar e avançar, sempre com um `h1`. Topo dos dois artigos idêntico em estilos e pixels. Demais banners com os mesmos estilos (diferenças só de animação do carrossel).
+- **C1–C7**: validados pelo formulário. Sem aviso de proporção com a foto nova. Botões com 6,82:1 e foco de 3px `#003060`. No desktop, o foco foi conferido em botões inseridos no DOM com a mesma marcação. Valores restaurados.
+- **D1–D5**: aprovados em transações revertidas, incluindo nó fora do Blog e asset ausente.
+- **E (pendente)**: Lighthouse celular com LCP de 3,8–3,9s e CLS de 0,001. A foto tem 18 KB e atende às recomendações de descoberta do LCP. Com a foto bloqueada, o LCP foi 3,9s; bloqueando o logo (228 KB) e o Font Awesome (225 KB), caiu para 3,0s. Um preload próprio não resolveria, e esses recursos globais estão fora do escopo. Restrição de acesso restaurada.
+- **Testes**: `phpunit` indisponível no ambiente local; a cobertura de `BannerImageGuide` veio de `verify_087_banner_blog.php`. Os três scripts terminaram com `OK`.
+- **Observação**: na primeira geração do derivado AVIF de `banner_internas_mobile`, uma de duas requisições simultâneas recebeu resposta vazia, que ficou no cache do navegador de teste. O style é preexistente e não foi alterado.
+- **Exportação**: `drush cex -y --deactivate-config-ignore --destination=/tmp/cex087`, copiando só os dois styles.
+- **A5**: foto e banner em desktop e celular aprovados pelo dono do projeto em 2026-12-29.

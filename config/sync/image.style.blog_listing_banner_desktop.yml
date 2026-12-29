@@ -1,0 +1,23 @@
+uuid: 5d90704c-1efa-48eb-a52a-47ec0ce7dbea
+langcode: pt-br
+status: true
+dependencies:
+  module:
+    - focal_point
+name: blog_listing_banner_desktop
+label: 'Blog banner listagem desktop (1280x720)'
+effects:
+  722c61e4-68d9-489d-a0c8-350af6236efa:
+    uuid: 722c61e4-68d9-489d-a0c8-350af6236efa
+    id: focal_point_scale_and_crop
+    weight: 0
+    data:
+      width: 1280
+      height: 720
+      crop_type: focal_point
+  6360e42a-bafd-4db6-a092-15f223f6d138:
+    uuid: 6360e42a-bafd-4db6-a092-15f223f6d138
+    id: image_convert
+    weight: 1
+    data:
+      extension: webp

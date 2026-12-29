@@ -21667,3 +21667,10 @@ function custom_configs_update_11130(): string {
   $images = \Drupal::service(\Drupal\custom_blog\BlogSeeder::class)->replaceListingBannerImages();
   return "$styles $images";
 }
+
+/**
+ * Novos textos do banner da listagem do Blog; preserva edições editoriais.
+ */
+function custom_configs_update_11131(): string {
+  return \Drupal::service(\Drupal\custom_blog\BlogSeeder::class)->replaceListingBannerCopy();
+}

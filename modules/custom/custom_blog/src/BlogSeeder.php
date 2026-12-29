@@ -23,6 +23,24 @@ final class BlogSeeder {
    */
   public const LISTING_BANNER_STATE = 'custom_blog.listing_banner_087_applied';
 
+  /**
+   * Textos do banner da listagem.
+   */
+  public const LISTING_BANNER_COPY = [
+    'field_titulo' => 'Conheça quem você é.',
+    'field_text_simple_2' => 'Cresça no lugar certo.',
+    'field_text_simple_long' => 'Autoconhecimento e desenvolvimento de competências para construir sua identidade, se sentir parte e alcançar alta performance.',
+  ];
+
+  /**
+   * Textos originais (085), os únicos que a atualização pode substituir.
+   */
+  public const LISTING_BANNER_LEGACY_COPY = [
+    'field_titulo' => 'Conteúdo para dar o',
+    'field_text_simple_2' => 'próximo passo',
+    'field_text_simple_long' => 'Dicas de estágio, carreira e mercado de trabalho para estudantes e empresas.',
+  ];
+
   public const LISTING_BANNER_ALT = 'Dois jovens estagiários trabalhando em um notebook com um profissional experiente em um escritório claro';
 
   public function __construct(
@@ -114,6 +132,35 @@ final class BlogSeeder {
     return '087: fotos do banner da listagem substituídas.';
   }
 
+  /**
+   * Troca os textos do banner original da listagem se ainda forem os da 085.
+   */
+  public function replaceListingBannerCopy(): string {
+    $found = $this->entityTypeManager->getStorage('node')->loadByProperties(['uuid' => BlogProvisioner::uuid('listing-banner')]);
+    if (!$found) {
+      return 'Textos do banner do Blog: banner original não encontrado; nada foi recriado.';
+    }
+    $node = reset($found);
+    if (!$node->hasField('field_local_exibicao') || $node->get('field_local_exibicao')->value !== 'blog') {
+      return 'Textos do banner do Blog: o banner original não é mais exibido no Blog; mantido sem alteração.';
+    }
+    $current = [];
+    foreach (array_keys(self::LISTING_BANNER_COPY) as $field) {
+      $current[$field] = $node->hasField($field) ? trim((string) $node->get($field)->value) : NULL;
+    }
+    if ($current === self::LISTING_BANNER_COPY) {
+      return 'Textos do banner do Blog: já atualizados.';
+    }
+    if ($current !== self::LISTING_BANNER_LEGACY_COPY) {
+      return 'Textos do banner do Blog: conteúdo editado preservado.';
+    }
+    foreach (self::LISTING_BANNER_COPY as $field => $value) {
+      $node->set($field, $value);
+    }
+    $node->save();
+    return 'Textos do banner do Blog: atualizados.';
+  }
+
   private function listingBannerImages(bool $replace = FALSE): array {
     $images = [];
     foreach (['desktop', 'mobile'] as $variant) {
@@ -142,10 +189,7 @@ final class BlogSeeder {
       'field_local_exibicao' => 'blog',
       'field_peso' => 0,
       'field_text_simple' => 'Blog Eu Sou Estágio',
-      'field_titulo' => 'Conteúdo para dar o',
-      'field_text_simple_2' => 'próximo passo',
-      'field_text_simple_long' => 'Dicas de estágio, carreira e mercado de trabalho para estudantes e empresas.',
-    ] + $this->listingBannerImages())->save();
+    ] + self::LISTING_BANNER_COPY + $this->listingBannerImages())->save();
     $this->markListingBannerApplied();
   }
 

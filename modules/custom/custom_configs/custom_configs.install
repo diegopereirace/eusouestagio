@@ -21732,7 +21732,7 @@ function _custom_configs_ensure_candidato_form_display_11132(): string {
  * Envia uma vez o aviso de adaptação às contas candidato incompletas.
  *
  * Durante o updb o tema de e-mail ainda não está disponível; nesse caso o
- * envio fica enfileirado para o cron ou o primeiro request após o deploy.
+ * envio fica enfileirado para o cron ou para a esteira CLI após o deploy.
  */
 function _custom_configs_notify_candidato_cadastro_incompleto_11132(): string {
   if (!\Drupal::hasService('custom_configs_users.cadastro_adaptacao_mailer')) {

@@ -121,6 +121,70 @@ drush() {
   php vendor/bin/drush.php "$@"
 }
 
+# curl imprime %{http_code}=000 e sai !=0 em timeout/DNS; o antigo `|| echo 000`
+# concatenava e gerava o falso código 000000.
+http_code() {
+  local url="$1"
+  local timeout="${2:-30}"
+  local code=""
+  code="$(curl -sI -o /dev/null -w '%{http_code}' --max-time "$timeout" "$url" 2>/dev/null || true)"
+  if [[ "$code" =~ ^[0-9]{3}$ ]]; then
+    printf '%s' "$code"
+  else
+    printf '000'
+  fi
+}
+
+http_code_retry() {
+  local url="$1"
+  local attempts="${2:-5}"
+  local delay="${3:-3}"
+  local timeout="${4:-30}"
+  local code="000"
+  local i
+  for ((i = 1; i <= attempts; i++)); do
+    code="$(http_code "$url" "$timeout")"
+    if [[ "$code" == "200" ]]; then
+      printf '%s' "$code"
+      return 0
+    fi
+    if ((i < attempts)); then
+      log "HTTP $code em $url (tentativa $i/$attempts); nova tentativa em ${delay}s" >&2
+      sleep "$delay"
+    fi
+  done
+  printf '%s' "$code"
+}
+
+# Envio em massa no primeiro request HTTP estoura o --max-time da verificação.
+# A esteira dispara o aviso pendente via Drush, fora do Apache.
+process_pending_cadastro_mail() {
+  log "=== Aviso de cadastro pendente (CLI) ==="
+  local module_ok=""
+  module_ok="$(drush php:eval 'echo \Drupal::moduleHandler()->moduleExists("custom_configs_users") ? "yes" : "no";' 2>/dev/null | tr -d '\r' || true)"
+  if [[ "$module_ok" != "yes" ]]; then
+    log "AVISO: custom_configs_users indisponível — pulando envio CLI"
+    return 0
+  fi
+
+  local out=""
+  if ! out="$(drush php:eval '
+    if (!\Drupal::hasService("custom_configs_users.cadastro_adaptacao_mailer")) {
+      echo "serviço ausente";
+    }
+    elseif (!(bool) \Drupal::state()->get("custom_configs_users.cadastro_adaptacao_pendente")) {
+      echo "sem aviso pendente";
+    }
+    else {
+      echo \Drupal::service("custom_configs_users.cadastro_adaptacao_mailer")->process();
+    }
+  ' 2>&1)"; then
+    log "AVISO: envio CLI do aviso de cadastro falhou: ${out:-sem saída}"
+    return 0
+  fi
+  log "OK aviso de cadastro: ${out:-sem saída}"
+}
+
 resolve_paths() {
   local configured_root="$DRUPAL_ROOT"
 
@@ -354,8 +418,9 @@ preflight() {
 
   # Baseline: site deve estar no ar antes de mutar (senão o operador corrige primeiro).
   if [[ "$context" == "deploy" || "$context" == "rollback" ]]; then
+    process_pending_cadastro_mail
     local baseline
-    baseline="$(curl -sI -o /dev/null -w '%{http_code}' --max-time 15 "${SITE_BASE_URL%/}/" || echo "000")"
+    baseline="$(http_code_retry "${SITE_BASE_URL%/}/")"
     if [[ "$baseline" != "200" ]]; then
       die "Site já responde $baseline em ${SITE_BASE_URL%/}/ — recuse deploy/rollback até restaurar HTTP 200"
     fi
@@ -528,11 +593,11 @@ smoke_http_after_composer() {
     resolve_site_base_url
   fi
   local code
-  code="$(curl -sI -o /dev/null -w '%{http_code}' --max-time 15 "${SITE_BASE_URL%/}/" || echo "000")"
+  code="$(http_code_retry "${SITE_BASE_URL%/}/" 3 2 30)"
   if [[ "$code" != "200" ]]; then
     log "Smoke falhou ($code) — reaplicando permissões de vendor/ e retentando..."
     fix_web_readable_vendor
-    code="$(curl -sI -o /dev/null -w '%{http_code}' --max-time 15 "${SITE_BASE_URL%/}/" || echo "000")"
+    code="$(http_code_retry "${SITE_BASE_URL%/}/" 3 2 30)"
   fi
   if [[ "$code" != "200" ]]; then
     die "Smoke HTTP pós-composer: ${SITE_BASE_URL%/}/ → $code (exigido 200). Abortando antes de cim/updb."
@@ -586,7 +651,7 @@ http_check() {
 
   local code
   # Sem -L: exige 200 no URL canônico (sem aceitar redirect como sucesso).
-  code="$(curl -sI -o /dev/null -w '%{http_code}' --max-time 15 "$url" || echo "000")"
+  code="$(http_code_retry "$url")"
   if [[ "$code" != "200" ]]; then
     die "Verificação HTTP falhou: $url → $code (exigido 200)"
   fi
@@ -598,6 +663,7 @@ do_verify() {
   if [[ -z "$SITE_BASE_URL" ]]; then
     resolve_site_base_url
   fi
+  process_pending_cadastro_mail
   http_check "/"
   # Canônico pós-rename de landings (/quem-somos → 301 /sobre-nos).
   http_check "/sobre-nos"
@@ -794,6 +860,10 @@ EOF
   ( http_check "/" ) >/dev/null 2>&1
   assert_eq "http_check sem URL → falha" "1" "$?" || rc=1
   set -e
+
+  local refused
+  refused="$(http_code "http://127.0.0.1:1/" 2)"
+  assert_eq "curl recusado normaliza para 000" "000" "$refused" || rc=1
 
   rm -rf "$tmp"
 

@@ -31,6 +31,23 @@ final class CadastroAdaptacaoMailer {
       return (string) t('Aviso de cadastro enfileirado para envio após o deploy.');
     }
 
+    $lock = \Drupal::lock();
+    if (!$lock->acquire('custom_configs_users.cadastro_adaptacao', 900.0)) {
+      return (string) t('Envio do aviso de cadastro já em andamento.');
+    }
+
+    try {
+      return $this->doProcess();
+    }
+    finally {
+      $lock->release('custom_configs_users.cadastro_adaptacao');
+    }
+  }
+
+  /**
+   * Envio efetivo. Chamar só com o lock já adquirido.
+   */
+  private function doProcess(): string {
     $ids = \Drupal::entityQuery('user')
       ->accessCheck(FALSE)
       ->condition('roles', 'candidato')

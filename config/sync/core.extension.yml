@@ -17,6 +17,7 @@ module:
   contextual: 0
   crop: 0
   custom_banners: 0
+  custom_blog: 0
   custom_candidaturas: 0
   custom_configs: 0
   custom_configs_users: 0

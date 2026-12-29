@@ -1,0 +1,19 @@
+uuid: 9bf8613f-7d95-4620-a12e-1b5ee1440a59
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_text_simple
+    - node.type.blog
+id: node.blog.field_text_simple
+field_name: field_text_simple
+entity_type: node
+bundle: blog
+label: Resumo
+description: 'Até 255 caracteres. Aparece nos cards e nos resultados de busca.'
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

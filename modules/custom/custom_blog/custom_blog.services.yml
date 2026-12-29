@@ -1,0 +1,12 @@
+services:
+  _defaults:
+    autowire: true
+
+  Drupal\custom_blog\BlogAccessPolicy: ~
+  Drupal\custom_blog\BlogPostQuery: ~
+  Drupal\custom_blog\BlogPostPresenter: ~
+  Drupal\custom_blog\BlogStructuredData: ~
+  Drupal\custom_blog\BlogProvisioner: ~
+  Drupal\custom_blog\BlogSeeder: ~
+  Drupal\custom_blog\EventSubscriber\BlogTermSubscriber:
+    tags: [{ name: event_subscriber }]

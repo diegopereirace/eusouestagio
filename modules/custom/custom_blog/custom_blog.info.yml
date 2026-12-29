@@ -1,0 +1,25 @@
+name: 'Custom Blog'
+description: 'Acesso, apresentação e SEO do Blog (feature 085).'
+type: module
+package: Custom
+core_version_requirement: ^11
+
+dependencies:
+  - custom_configs:custom_configs
+  - drupal:node
+  - drupal:taxonomy
+  - drupal:views
+  - drupal:image
+  - drupal:filter
+  - drupal:ckeditor5
+  - drupal:options
+  - drupal:menu_link_content
+  - drupal:block
+  - pathauto:pathauto
+  - metatag:metatag
+  - metatag:metatag_open_graph
+  - metatag:metatag_views
+  - focal_point:focal_point
+  - field_group:field_group
+
+configure: custom_blog.settings

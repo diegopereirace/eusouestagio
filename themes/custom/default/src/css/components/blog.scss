@@ -1,0 +1,373 @@
+// Blog (feature 085). Mobile first.
+$navy: #023c62;
+$ink: #0f172a;
+$orange: #fd7b1a;
+$green: #58a83c;
+$sky: #eef5ff;
+$mist: #f8fafc;
+$body: #4e4e4e;
+$muted: #45464d;
+$line: #dbe5f1;
+$heading: Poppins, system-ui, sans-serif;
+
+@mixin up($bp) {
+  @media (min-width: $bp) { @content; }
+}
+
+.blog-main {
+  width: 100%;
+  > .row { margin: 0; }
+  > .row > main { padding: 0; max-width: 100%; }
+  > .row > main > .section { margin: 0; padding: 0; }
+}
+
+.blog {
+  color: $body;
+  font-family: Inter, system-ui, sans-serif;
+  overflow-wrap: break-word;
+
+  h1, h2, h3, h4 { font-family: $heading; color: $ink; }
+
+  a:focus-visible, button:focus-visible, [tabindex="0"]:focus-visible {
+    outline: 3px solid $orange;
+    outline-offset: 2px;
+  }
+}
+
+.blog-column {
+  width: 100%;
+  max-width: calc(780px + 2.5rem);
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+// Hero: a altura acompanha o texto, então nada é cortado em telas pequenas.
+.blog-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 260px;
+  padding-block: 2.5rem 2rem;
+  background: $ink;
+  color: #fff;
+  overflow: hidden;
+
+  @include up(768px) { min-height: 340px; padding-block: 3.5rem; }
+  @include up(1200px) { min-height: 400px; }
+
+  &--post {
+    min-height: 320px;
+    padding-block: 1rem 1.75rem;
+    @include up(768px) { min-height: 420px; padding-block: 3rem; }
+    @include up(1200px) { min-height: 480px; }
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba($ink, .78), rgba($ink, .92));
+    @include up(768px) { background: linear-gradient(90deg, rgba($ink, .92) 0%, rgba($ink, .8) 60%, rgba($ink, .62) 100%); }
+  }
+
+  &__media, &__media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__content { position: relative; z-index: 1; }
+  &__tag { margin: 0 0 .75rem; font-weight: 600; font-size: .875rem; letter-spacing: .04em; text-transform: uppercase; }
+
+  .blog-hero__title {
+    color: #fff;
+    font-size: clamp(1.625rem, 1.1rem + 2.6vw, 3rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0 0 1rem;
+    max-width: 22ch;
+    text-wrap: balance;
+    span { color: #ffa25c; }
+  }
+  &--post .blog-hero__title { max-width: none; font-size: clamp(1.625rem, 1.2rem + 2vw, 2.625rem); margin-top: 1rem; }
+
+  &__lead { max-width: 60ch; margin: 0 0 1.25rem; font-size: clamp(1rem, .95rem + .3vw, 1.1875rem); line-height: 1.55; color: #f1f5f9; }
+  &__ctas { display: flex; flex-wrap: wrap; gap: .75rem; }
+}
+
+.blog-breadcrumb {
+  margin-bottom: .5rem;
+  ol { display: flex; flex-wrap: wrap; align-items: center; list-style: none; margin: 0; padding: 0; font-size: .875rem; }
+  li { display: inline-flex; align-items: center; }
+  li + li::before { content: '›'; margin-inline: .5rem; }
+  a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+}
+
+.blog-badge {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: .25rem .75rem;
+  border-radius: 999px;
+  background: $sky;
+  color: $navy;
+  font-size: .8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: background-color 180ms ease, color 180ms ease;
+
+  // Amplia a área de toque sem aumentar o selo.
+  &::after { content: ''; position: absolute; inset: -6px 0; }
+  &:is(a):hover { background: $navy; color: #fff; }
+  &--featured { background: $orange; color: $ink; }
+  &--light { background: #fff; color: $navy; }
+}
+
+.blog-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  margin: 0;
+  font-size: .875rem;
+  color: $muted;
+  &--light { color: #f1f5f9; }
+}
+
+.blog-pills {
+  margin-bottom: 1.5rem;
+  // No celular, uma faixa rolável para não empurrar os artigos para baixo.
+  ul { display: flex; gap: .5rem; list-style: none; margin: 0; padding: 6px; overflow-x: auto; scrollbar-width: thin; }
+  li { flex: none; white-space: nowrap; }
+  @include up(768px) {
+    margin-bottom: 1.75rem;
+    ul { flex-wrap: wrap; padding: 0; overflow: visible; }
+    li { flex: initial; white-space: normal; }
+  }
+}
+
+.blog-chips { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0; padding: 0; }
+
+.blog-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .5rem 1rem;
+  border: 1px solid $line;
+  border-radius: 999px;
+  background: #fff;
+  color: $navy;
+  font-size: .9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+
+  &:hover { background: $sky; border-color: $navy; color: $navy; }
+  &.is-active { background: $navy; border-color: $navy; color: #fff; }
+}
+
+.blog-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 48px;
+  padding: .75rem 1.5rem;
+  border-radius: 999px;
+  background: $orange;
+  color: $ink;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 180ms ease;
+  &:hover { background: #ff9447; color: $ink; }
+}
+
+.blog-arrow { display: inline-block; transition: transform 180ms ease; }
+.blog-button:hover .blog-arrow { transform: translateX(3px); }
+
+// Listagem
+.blog-listing {
+  padding-block: 2rem 3.5rem;
+
+  &__header { margin-bottom: 1.5rem; padding: 1.25rem; border-radius: 16px; background: $sky; @include up(768px) { padding: 2rem; } }
+  .blog-listing__title { font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem); font-weight: 700; margin: .25rem 0 .5rem; overflow-wrap: anywhere; }
+  &__count { margin: 0; color: $muted; }
+  &__results { scroll-margin-top: 120px; outline: none; }
+  &.is-refreshed .blog-listing__results { animation: blog-fade 240ms ease both; }
+}
+
+.blog-back { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; color: $navy; font-weight: 600; }
+
+.blog-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  @include up(768px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @include up(992px) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+
+  // O wrapper gerado pelo Views não participa do grid.
+  > .view-content, > .view-content > .views-row { display: contents; }
+}
+
+.blog-card-wrap { height: 100%; }
+
+.blog-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid $line;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba($ink, .05);
+  transition: transform 220ms ease, box-shadow 220ms ease;
+
+  &__media {
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    background: $sky;
+    img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 220ms ease; }
+  }
+  &__body { display: flex; flex: 1; flex-direction: column; gap: .75rem; padding: 1.25rem; min-width: 0; }
+  &__labels { display: flex; flex-wrap: wrap; gap: .5rem; &:empty { display: none; } }
+  &__summary { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0; line-height: 1.6; }
+  &__footer { display: flex; flex-direction: column; gap: .75rem; margin-top: auto; padding-top: .5rem; }
+
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba($ink, .12);
+      .blog-card__media img { transform: scale(1.03); }
+      .blog-arrow { transform: translateX(3px); }
+    }
+  }
+
+  &--featured {
+    height: auto;
+    margin-bottom: 2rem;
+    .blog-card__title { font-size: clamp(1.375rem, 1.1rem + 1.2vw, 2rem); }
+    @include up(768px) {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      .blog-card__media { position: relative; aspect-ratio: auto; min-height: 320px; img { position: absolute; inset: 0; } }
+      .blog-card__body { justify-content: center; padding: 2rem; }
+      .blog-card__footer { margin-top: 0; }
+    }
+  }
+}
+
+.blog .blog-card__title {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  a { color: inherit; text-decoration: none; }
+  // O card inteiro vira área clicável.
+  a::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 16px; }
+  a:focus-visible { outline: none; }
+  a:focus-visible::after { outline: 3px solid $orange; outline-offset: -3px; }
+}
+
+.blog-more { color: $navy; font-weight: 600; font-size: .9375rem; }
+
+.blog-empty { padding: 3rem 1.25rem; border-radius: 16px; background: $mist; text-align: center; }
+
+.blog-pager {
+  margin-top: 2.5rem;
+  ul { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 0; padding: 0; }
+  li { margin: 0; }
+  a, span.page-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 44px; min-height: 44px; padding: .25rem .75rem;
+    border: 1px solid $line; border-radius: 10px; background: #fff; color: $navy; text-decoration: none;
+  }
+}
+
+// Artigo
+.blog-post {
+  &__main { padding-block: 2.5rem 3.5rem; }
+  &__section { margin-top: 2.5rem; padding-top: 1.75rem; border-top: 1px solid $line; }
+  .blog-post__label { font-size: 1.0625rem; font-weight: 600; margin-bottom: 1rem; }
+}
+
+.blog-prose {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  @include up(768px) { font-size: 1.125rem; }
+
+  h2 { font-size: clamp(1.375rem, 1.2rem + .8vw, 1.75rem); font-weight: 700; line-height: 1.3; margin: 2.5rem 0 1rem; }
+  h3 { font-size: clamp(1.1875rem, 1.1rem + .4vw, 1.375rem); font-weight: 600; line-height: 1.35; margin: 2rem 0 .75rem; }
+  h4 { font-size: 1.125rem; font-weight: 600; margin: 1.5rem 0 .5rem; }
+  p, ul, ol { margin-bottom: 1.25rem; }
+  ul, ol { padding-left: 1.375rem; }
+  li { margin-bottom: .5rem; &::marker { color: $green; } }
+  a { color: $navy; text-decoration: underline; text-decoration-color: $orange; text-decoration-thickness: 2px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  blockquote {
+    margin: 2rem 0; padding: 1.25rem 1.5rem; border-left: 4px solid $orange; border-radius: 0 12px 12px 0;
+    background: $mist; color: $ink; font-size: 1.125em; font-weight: 500;
+    p:last-child { margin: 0; }
+  }
+  img { max-width: 100%; height: auto; border-radius: 12px; margin-block: 1rem; }
+  figure { max-width: 100%; margin: 1.5rem 0; }
+  figcaption { font-size: .875rem; color: $muted; }
+  @media (max-width: 767.98px) {
+    .align-left, .align-right, .caption { float: none; margin-inline: 0; }
+  }
+}
+
+.blog-table {
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  border: 1px solid $line;
+  border-radius: 12px;
+  table { width: 100%; border-collapse: collapse; font-size: .9375rem; overflow-wrap: normal; }
+  th, td { min-width: 8rem; padding: .75rem 1rem; border-bottom: 1px solid $line; text-align: left; }
+  th { background: $sky; color: $ink; }
+}
+
+.blog-embed {
+  margin: 2rem 0;
+  iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: 12px; }
+  iframe:not([src]) { display: none; }
+}
+
+.blog-share-status { margin: .75rem 0 0; color: $navy; font-weight: 500; overflow-wrap: anywhere; &:empty { margin: 0; } }
+
+.blog-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 2.5rem;
+  padding: 1.5rem;
+  border-radius: 16px;
+  background: $navy;
+  color: #fff;
+  p { margin: 0; }
+  .blog-cta__title { font-family: $heading; font-size: 1.25rem; font-weight: 700; margin-bottom: .5rem; }
+  @include up(768px) { flex-direction: row; align-items: center; justify-content: space-between; padding: 2rem; }
+}
+
+.blog-related {
+  padding-block: 3rem;
+  background: $mist;
+  .blog-related__title { font-size: clamp(1.375rem, 1.2rem + .8vw, 1.75rem); font-weight: 700; margin-bottom: 1.5rem; }
+}
+
+@keyframes blog-fade { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .blog, .blog *, .blog *::before, .blog *::after {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    scroll-behavior: auto !important;
+  }
+}

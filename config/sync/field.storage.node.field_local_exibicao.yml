@@ -26,6 +26,9 @@ settings:
     -
       value: para_estudantes
       label: 'Para Estudantes'
+    -
+      value: blog
+      label: Blog
   allowed_values_function: ''
 module: options
 locked: false

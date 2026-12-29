@@ -1,0 +1,51 @@
+uuid: 8901310b-822d-4fca-a7f9-e264850ceadb
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - filter.format.blog_html
+  module:
+    - ckeditor5
+format: blog_html
+editor: ckeditor5
+settings:
+  toolbar:
+    items:
+      - heading
+      - '|'
+      - bold
+      - italic
+      - link
+      - '|'
+      - bulletedList
+      - numberedList
+      - blockQuote
+      - '|'
+      - drupalInsertImage
+      - insertTable
+      - '|'
+      - sourceEditing
+  plugins:
+    ckeditor5_heading:
+      enabled_headings:
+        - heading2
+        - heading3
+        - heading4
+    ckeditor5_imageResize:
+      allow_resize: true
+    ckeditor5_list:
+      properties:
+        reversed: true
+        startIndex: true
+        styles: false
+      multiBlock: true
+    ckeditor5_sourceEditing:
+      allowed_tags: {  }
+image_upload:
+  status: true
+  scheme: public
+  directory: blog/conteudo
+  max_size: '2 MB'
+  max_dimensions:
+    width: 1600
+    height: 1600

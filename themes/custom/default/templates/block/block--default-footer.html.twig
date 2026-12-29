@@ -36,8 +36,11 @@
 {% set estudantes_links = [
   {'label': 'Buscar Vagas', 'href': '/vagas'},
   {'label': 'Cadastro de Estudantes', 'href': '/cadastro/candidato'},
-  {'label': 'Blog', 'href': '/blog'},
 ] %}
+{# Blog: segue a política de acesso do módulo custom_blog (feature 085). #}
+{% if can_view_blog|default(false) %}
+  {% set estudantes_links = estudantes_links|merge([{'label': 'Blog', 'href': '/blog'}]) %}
+{% endif %}
 {% set empresas_links = [
   {'label': 'Contratar Estagiário', 'href': '/cadastro/empresa'},
 ] %}

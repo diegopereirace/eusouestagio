@@ -1,0 +1,24 @@
+uuid: 4ee4ebaa-c2dc-42e2-a59d-c8f829d1648b
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_text_long_formatted
+    - filter.format.blog_html
+    - node.type.blog
+  module:
+    - text
+id: node.blog.field_text_long_formatted
+field_name: field_text_long_formatted
+entity_type: node
+bundle: blog
+label: Conteúdo
+description: 'Para incorporar um vídeo do YouTube ou do Vimeo, cole o link sozinho em um parágrafo.'
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats:
+    - blog_html
+field_type: text_long

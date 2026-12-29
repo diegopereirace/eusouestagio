@@ -1,0 +1,23 @@
+{{ attach_library('default/blog') }}
+{% if blog_banner %}
+  {% set b = blog_banner %}
+  <div{{ attributes.addClass('blog', 'blog-hero') }}>
+    {{ title_prefix }}{{ title_suffix }}
+    <picture class="blog-hero__media">
+      <source media="(min-width: 768px)" srcset="{{ b.desktop_srcset }}" sizes="100vw" width="{{ b.width }}" height="{{ b.height }}">
+      <img src="{{ b.mobile }}" srcset="{{ b.mobile_srcset }}" sizes="100vw" alt="{{ b.alt }}" width="{{ b.mobile_width }}" height="{{ b.mobile_height }}" loading="eager" fetchpriority="high">
+    </picture>
+    <div class="container blog-hero__content">
+      {% if b.tag %}<p class="blog-hero__tag">{{ b.tag }}</p>{% endif %}
+      <h1 class="blog-hero__title">
+        {%- if b.title or b.highlight -%}{{ b.title }}{% if b.highlight %} <span>{{ b.highlight }}</span>{% endif %}{%- else -%}Blog Eu Sou Estágio{%- endif -%}
+      </h1>
+      {% if b.lead %}<p class="blog-hero__lead">{{ b.lead }}</p>{% endif %}
+      {% if b.ctas %}
+        <div class="blog-hero__ctas">
+          {% for cta in b.ctas %}<a class="blog-button" href="{{ cta.url }}">{{ cta.title }}</a>{% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}

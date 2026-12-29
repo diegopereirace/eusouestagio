@@ -1,0 +1,9 @@
+uuid: b56bd965-d2a7-4fab-adce-67f33b3ab32d
+langcode: pt-br
+status: true
+dependencies: {  }
+name: 'Categorias do Blog'
+vid: categoria_blog
+description: 'Categorias principais dos artigos.'
+weight: 0
+new_revision: false

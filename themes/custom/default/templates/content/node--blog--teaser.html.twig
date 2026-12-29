@@ -1,0 +1,4 @@
+<div{{ attributes.addClass('blog-card-wrap') }}>
+  {{ title_prefix }}{{ title_suffix }}
+  {% include '@default/content/includes/blog-card.html.twig' with {card: blog_card} only %}
+</div>

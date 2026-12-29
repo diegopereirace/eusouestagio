@@ -230,6 +230,28 @@ function default_preprocess_views_view_unformatted__banners__block_quem_somos(ar
 }
 
 /**
+ * Implements hook_preprocess_HOOK() for View banners block_blog.
+ */
+function default_preprocess_views_view__banners__block_blog(array &$variables): void {
+  $variables['blog_banner'] = NULL;
+  $node = $variables['view']->result[0]->_entity ?? NULL;
+  if (!$node instanceof NodeInterface) {
+    return;
+  }
+  $media = _default_banner_slide_data($node, 'internas');
+  if (!$media) {
+    return;
+  }
+  $variables['blog_banner'] = $media + [
+    'tag' => _default_banner_plain_value($node, 'field_text_simple'),
+    'title' => _default_banner_plain_value($node, 'field_titulo'),
+    'highlight' => _default_banner_plain_value($node, 'field_text_simple_2'),
+    'lead' => _default_banner_plain_value($node, 'field_text_simple_long'),
+    'ctas' => array_filter(_default_banner_ctas_from_node($node)),
+  ];
+}
+
+/**
  * Implements hook_preprocess_HOOK() for View banners block_para_estudantes.
  *
  * Monta banner_slides via image styles (feature 079) + CTAs por node.

@@ -1,0 +1,13 @@
+uuid: dd2850a5-5e2d-4d7f-a349-92b93f984e23
+langcode: pt-br
+status: true
+dependencies: {  }
+id: taxonomy_term__categoria_blog
+label: 'Termo: categoria_blog'
+tags:
+  title: 'Artigos sobre [term:name] | Blog Eu Sou Estágio'
+  description: 'Leia artigos sobre [term:name] no Blog Eu Sou Estágio, com dicas de estágio, carreira e mercado de trabalho.'
+  canonical_url: '[term:url]'
+  og_title: 'Artigos sobre [term:name] | Blog Eu Sou Estágio'
+  og_description: 'Leia artigos sobre [term:name] no Blog Eu Sou Estágio, com dicas de estágio, carreira e mercado de trabalho.'
+  og_url: '[term:url]'

@@ -1,0 +1,24 @@
+uuid: 6435b568-1408-410d-aa53-b8783cf21b54
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - taxonomy.vocabulary.categoria_blog
+  module:
+    - taxonomy
+id: blog_categoria
+label: 'Categorias do Blog'
+type: 'canonical_entities:taxonomy_term'
+pattern: '/blog/categoria/[term:name]'
+selection_criteria:
+  6e33d2ea-2e39-4f95-a575-0c5071b78d3d:
+    id: 'entity_bundle:taxonomy_term'
+    negate: false
+    context_mapping:
+      taxonomy_term: taxonomy_term
+    bundles:
+      categoria_blog: categoria_blog
+    uuid: 6e33d2ea-2e39-4f95-a575-0c5071b78d3d
+selection_logic: and
+weight: -5
+relationships: {  }

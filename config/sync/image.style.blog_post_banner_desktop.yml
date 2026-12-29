@@ -1,0 +1,23 @@
+uuid: f95fc2a0-f68f-41d7-a011-33984a0956bd
+langcode: pt-br
+status: true
+dependencies:
+  module:
+    - focal_point
+name: blog_post_banner_desktop
+label: 'Blog banner desktop (1920x560)'
+effects:
+  bccf7987-d629-4f83-ac28-7b115908b2d6:
+    uuid: bccf7987-d629-4f83-ac28-7b115908b2d6
+    id: focal_point_scale_and_crop
+    weight: 0
+    data:
+      width: 1920
+      height: 560
+      crop_type: focal_point
+  f2c724b4-d7ba-44d6-ac96-96943fd2ac52:
+    uuid: f2c724b4-d7ba-44d6-ac96-96943fd2ac52
+    id: image_convert
+    weight: 1
+    data:
+      extension: webp

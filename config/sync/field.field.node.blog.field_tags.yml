@@ -1,0 +1,28 @@
+uuid: 51310ef5-0c18-4f09-a097-040b8fc1d6b9
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_tags
+    - node.type.blog
+    - taxonomy.vocabulary.tags
+id: node.blog.field_tags
+field_name: field_tags
+entity_type: node
+bundle: blog
+label: Tags
+description: 'Separe as tags por vírgula. Tags novas são criadas ao salvar.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      tags: tags
+    sort:
+      field: name
+      direction: asc
+    auto_create: true
+field_type: entity_reference

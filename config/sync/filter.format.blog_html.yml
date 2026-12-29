@@ -1,0 +1,50 @@
+uuid: 9d8b71eb-7567-4536-acab-ddfedb529304
+langcode: pt-br
+status: true
+dependencies:
+  module:
+    - custom_blog
+    - editor
+name: 'HTML do Blog'
+format: blog_html
+weight: 5
+filters:
+  custom_blog_embed:
+    id: custom_blog_embed
+    provider: custom_blog
+    status: true
+    weight: 20
+    settings: {  }
+  editor_file_reference:
+    id: editor_file_reference
+    provider: editor
+    status: true
+    weight: 11
+    settings: {  }
+  filter_align:
+    id: filter_align
+    provider: filter
+    status: true
+    weight: 7
+    settings: {  }
+  filter_caption:
+    id: filter_caption
+    provider: filter
+    status: true
+    weight: 8
+    settings: {  }
+  filter_html:
+    id: filter_html
+    provider: filter
+    status: true
+    weight: -10
+    settings:
+      allowed_html: '<a href> <blockquote> <br> <caption> <em> <h2> <h3> <h4> <img src alt height width data-entity-uuid data-entity-type data-caption data-align> <li> <ol start reversed> <p> <strong> <table> <tbody> <td rowspan colspan> <th rowspan colspan> <thead> <tr> <ul>'
+      filter_html_help: true
+      filter_html_nofollow: false
+  filter_html_image_secure:
+    id: filter_html_image_secure
+    provider: filter
+    status: true
+    weight: 9
+    settings: {  }

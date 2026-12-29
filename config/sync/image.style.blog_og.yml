@@ -1,0 +1,23 @@
+uuid: 77562bba-ba17-4bdb-adc6-4a473c494e6d
+langcode: pt-br
+status: true
+dependencies:
+  module:
+    - focal_point
+name: blog_og
+label: 'Blog compartilhamento (1200x630)'
+effects:
+  7c173b2b-0a9e-4795-a3bd-5edbaf1fa855:
+    uuid: 7c173b2b-0a9e-4795-a3bd-5edbaf1fa855
+    id: focal_point_scale_and_crop
+    weight: 0
+    data:
+      width: 1200
+      height: 630
+      crop_type: focal_point
+  06d08982-035b-4bfc-a39a-c01021a6b841:
+    uuid: 06d08982-035b-4bfc-a39a-c01021a6b841
+    id: image_convert
+    weight: 1
+    data:
+      extension: jpg

@@ -63,7 +63,7 @@
 {% set sidebar_painel_exists = page.sidebar_painel|render|striptags('<img><video><audio><drupal-render-placeholder>')|trim is not empty %}
 {% set painel_page_header_exists = page.painel_page_header|render|striptags('<img><video><audio><drupal-render-placeholder>')|trim is not empty %}
 {% set is_painel_layout = is_painel_route|default(false) %}
-{% set main_container = is_painel_layout ? 'container-full' : container %}
+{% set main_container = is_painel_layout ? 'container-full' : (is_blog_post|default(false) ? 'blog-main' : container) %}
 
 <div id="page-wrapper" class="{% if is_painel_layout and sidebar_painel_exists %}has-painel-sidebar{% endif %}{% if is_painel_layout %} is-painel-page{% endif %}">
   <div id="page">

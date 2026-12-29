@@ -21606,3 +21606,28 @@ function _custom_configs_grant_candidato_create_candidatura_083(): string {
   $role->save();
   return (string) t('083: permissão @perm concedida ao candidato.', ['@perm' => $permission]);
 }
+
+/**
+ * Feature 085: instala o módulo do Blog antes de criar estrutura e conteúdo.
+ */
+function custom_configs_update_11124(): string {
+  if (\Drupal::moduleHandler()->moduleExists('custom_blog')) {
+    return '085: módulo custom_blog já instalado.';
+  }
+  \Drupal::service('module_installer')->install(['custom_blog'], TRUE);
+  return '085: módulo custom_blog instalado.';
+}
+
+/**
+ * Feature 085: estrutura, permissões, SEO, Views e menus do Blog.
+ */
+function custom_configs_update_11125(): string {
+  return \Drupal::service(\Drupal\custom_blog\BlogProvisioner::class)->ensure();
+}
+
+/**
+ * Feature 085: termos, banners e 15 artigos de exemplo do Blog.
+ */
+function custom_configs_update_11126(): string {
+  return \Drupal::service(\Drupal\custom_blog\BlogSeeder::class)->seed();
+}

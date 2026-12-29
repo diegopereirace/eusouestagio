@@ -1,0 +1,72 @@
+{{ attach_library('default/blog') }}
+{% set p = blog_post %}
+<article{{ attributes.addClass('blog', 'blog-post') }}>
+  {{ title_prefix }}{{ title_suffix }}
+  <header class="blog-hero blog-hero--post">
+    <picture class="blog-hero__media">
+      <source media="(min-width: 768px)" srcset="{{ p.banner.desktop }}" width="1920" height="560">
+      <img src="{{ p.banner.mobile }}" alt="{{ p.banner.alt }}" width="828" height="480" loading="eager" fetchpriority="high">
+    </picture>
+    <div class="blog-column blog-hero__content">
+      <nav class="blog-breadcrumb" aria-label="Trilha de navegação">
+        <ol>
+          {% for crumb in p.breadcrumb %}
+            <li><a href="{{ crumb.url }}">{{ crumb.label }}</a></li>
+          {% endfor %}
+        </ol>
+      </nav>
+      {% if p.category %}<a class="blog-badge blog-badge--light" href="{{ p.category.url }}">{{ p.category.label }}</a>{% endif %}
+      <h1 class="blog-hero__title">{{ p.title }}</h1>
+      {% if p.subtitle %}<p class="blog-hero__lead">{{ p.subtitle }}</p>{% endif %}
+      <p class="blog-meta blog-meta--light">
+        <span>Por {{ p.author }}</span>
+        <time datetime="{{ p.date.iso }}">{{ p.date.label }}</time>
+        <span>{{ p.reading_time }}</span>
+      </p>
+    </div>
+  </header>
+
+  <div class="blog-column blog-post__main">
+    <div class="blog-prose">{{ p.body }}</div>
+
+    {% if p.tags %}
+      <section class="blog-post__section" aria-labelledby="blog-tags-title">
+        <h2 id="blog-tags-title" class="blog-post__label">Tags</h2>
+        <ul class="blog-chips">
+          {% for tag in p.tags %}<li><a class="blog-pill" href="{{ tag.url }}">#{{ tag.label }}</a></li>{% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    <section class="blog-post__section" aria-labelledby="blog-share-title">
+      <h2 id="blog-share-title" class="blog-post__label">Compartilhe este artigo</h2>
+      <ul class="blog-chips">
+        <li><button type="button" class="blog-pill" data-blog-copy="{{ p.share.url }}"><i class="fa-solid fa-link" aria-hidden="true"></i> Copiar link</button></li>
+        <li><a class="blog-pill" href="{{ p.share.whatsapp }}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a></li>
+        <li><a class="blog-pill" href="{{ p.share.linkedin }}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i> LinkedIn</a></li>
+      </ul>
+      <p class="blog-share-status" role="status" data-blog-copy-status></p>
+    </section>
+
+    <aside class="blog-cta">
+      <div>
+        <p class="blog-cta__title">Pronto para o próximo passo?</p>
+        <p>Encontre vagas de estágio que combinam com você.</p>
+      </div>
+      <a class="blog-button" href="/vagas">Ver vagas <span class="blog-arrow" aria-hidden="true">→</span></a>
+    </aside>
+  </div>
+
+  {% if p.related %}
+    <section class="blog-related" aria-labelledby="blog-related-title">
+      <div class="container">
+        <h2 id="blog-related-title" class="blog-related__title">Artigos relacionados</h2>
+        <div class="blog-grid">
+          {% for card in p.related %}
+            {% include '@default/content/includes/blog-card.html.twig' with {card: card, heading: 'h3'} only %}
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+</article>

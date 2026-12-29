@@ -19,12 +19,15 @@ dependencies:
     - block_content.type.o_que_fazemos_bt
     - block_content.type.perfil_destaque_estudante
     - block_content.type.whatsapp
+    - filter.format.blog_html
     - filter.format.full_html
     - filter.format.restricted_html
+    - node.type.blog
     - node.type.contato
     - node.type.empresa
     - node.type.page
     - node.type.vagas
+    - taxonomy.vocabulary.categoria_blog
     - taxonomy.vocabulary.regime
     - taxonomy.vocabulary.tags
     - taxonomy.vocabulary.tecnologias
@@ -56,6 +59,7 @@ permissions:
   - 'bypass node access'
   - 'change own username'
   - 'create beneficios_estudantes block content'
+  - 'create blog content'
   - 'create como_funciona_bt block content'
   - 'create contato content'
   - 'create cta_v1 block content'
@@ -69,11 +73,13 @@ permissions:
   - 'create o_que_fazemos_bt block content'
   - 'create page content'
   - 'create perfil_destaque_estudante block content'
+  - 'create terms in categoria_blog'
   - 'create terms in regime'
   - 'create terms in tags'
   - 'create terms in tecnologias'
   - 'create vagas content'
   - 'delete any beneficios_estudantes block content'
+  - 'delete any blog content'
   - 'delete any como_funciona_bt block content'
   - 'delete any contato content'
   - 'delete any cta_v1 block content'
@@ -88,18 +94,22 @@ permissions:
   - 'delete any page content'
   - 'delete any perfil_destaque_estudante block content'
   - 'delete any vagas content'
+  - 'delete blog revisions'
   - 'delete contato revisions'
+  - 'delete own blog content'
   - 'delete own contato content'
   - 'delete own empresa content'
   - 'delete own page content'
   - 'delete own vagas content'
   - 'delete page revisions'
+  - 'delete terms in categoria_blog'
   - 'delete terms in regime'
   - 'delete terms in tags'
   - 'delete terms in tecnologias'
   - 'delete vagas revisions'
   - 'edit any basic block content'
   - 'edit any beneficios_estudantes block content'
+  - 'edit any blog content'
   - 'edit any como_funciona_bt block content'
   - 'edit any contato content'
   - 'edit any cta_v1 block content'
@@ -118,20 +128,25 @@ permissions:
   - 'edit any perfil_destaque_estudante block content'
   - 'edit any vagas content'
   - 'edit any whatsapp block content'
+  - 'edit own blog content'
   - 'edit own contato content'
   - 'edit own empresa content'
   - 'edit own page content'
   - 'edit own vagas content'
+  - 'edit terms in categoria_blog'
   - 'edit terms in regime'
   - 'edit terms in tags'
   - 'edit terms in tecnologias'
+  - 'revert blog revisions'
   - 'revert contato revisions'
   - 'revert page revisions'
   - 'revert vagas revisions'
   - 'skip CAPTCHA'
+  - 'use text format blog_html'
   - 'use text format full_html'
   - 'use text format restricted_html'
   - 'view all revisions'
+  - 'view blog revisions'
   - 'view contato revisions'
   - 'view own unpublished content'
   - 'view page revisions'

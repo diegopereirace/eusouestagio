@@ -9,3 +9,17 @@ alwaysApply: true
 - **Metodologia:** Utilizar sempre Spec Driven Development (SDD) para planejar e confirmar as etapas antes de gerar código.
 - **Objetivo:** Manter a integridade da plataforma, focando em performance de carregamento, segurança de dados e URLs limpas (Clean URLs).
 - **Atenção:** Nunca sugira alterações diretas em arquivos das pastas `core/` ou `vendor/`.
+
+# Etapas do Spec Kit
+
+Fluxo: `/speckit-specify` → `/speckit-clarify` (opcional) → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`.
+
+- Execute somente a etapa do comando chamado. Ao concluir, informe o próximo comando e encerre a resposta.
+- Não encadeie etapas nem ofereça, em formulário ou pergunta, seguir direto para a próxima. A próxima etapa começa quando o usuário chamar o comando correspondente.
+- Trate o texto enviado com `/speckit-specify` como descrição da feature, mesmo que ele cite `plan.md`, `tasks.md`, entregáveis de código ou use verbos como "crie" e "implemente".
+- Se esse texto trouxer detalhes técnicos que não cabem na `spec.md`, guarde-os em `briefing.md` na pasta da feature e consulte esse arquivo no `/speckit-plan`.
+- Responder a perguntas de esclarecimento ou aprovar um layout atualiza apenas os documentos da etapa atual.
+- No fluxo Spec Kit, gere código e altere o banco somente a partir do `/speckit-implement`.
+- Hooks obrigatórios registrados em `.specify/extensions.yml` continuam valendo.
+
+Exemplo: `/speckit-specify crie spec.md, plan.md e tasks.md e implemente o blog` gera apenas os artefatos do specify e termina indicando `/speckit-clarify` ou `/speckit-plan`.

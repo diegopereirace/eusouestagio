@@ -1,0 +1,24 @@
+uuid: 16f7d10e-ebbf-4b03-af69-a3a20ddf608d
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - taxonomy.vocabulary.tags
+  module:
+    - taxonomy
+id: blog_tag
+label: 'Tags do Blog'
+type: 'canonical_entities:taxonomy_term'
+pattern: '/blog/tag/[term:name]'
+selection_criteria:
+  0a5700b8-72a2-44a1-a8c3-a03600c02ae0:
+    id: 'entity_bundle:taxonomy_term'
+    negate: false
+    context_mapping:
+      taxonomy_term: taxonomy_term
+    bundles:
+      tags: tags
+    uuid: 0a5700b8-72a2-44a1-a8c3-a03600c02ae0
+selection_logic: and
+weight: -5
+relationships: {  }

@@ -249,6 +249,17 @@ vagas_detalhe:
     - default/fonts_inter
     - core/drupal
     - core/once
+blog:
+  js:
+    dist/js/blog.js: {}
+  css:
+    component:
+      dist/css/components/blog.css: {}
+  dependencies:
+    - default/bootstrap
+    - default/fonts_inter
+    - core/drupal
+    - core/once
 empresa_pagina:
   css:
     component:

@@ -1,0 +1,29 @@
+uuid: a6837d61-b61f-4603-aeb3-8acb88b19d20
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - views.view.banners
+  module:
+    - system
+    - views
+  theme:
+    - default
+id: default_views_block__banners_block_blog
+theme: default
+region: banner
+weight: 0
+provider: null
+plugin: 'views_block:banners-block_blog'
+settings:
+  id: 'views_block:banners-block_blog'
+  label: ''
+  label_display: '0'
+  provider: views
+  views_label: ''
+  items_per_page: null
+visibility:
+  request_path:
+    id: request_path
+    negate: false
+    pages: /blog

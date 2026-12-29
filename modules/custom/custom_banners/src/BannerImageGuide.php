@@ -26,7 +26,7 @@ final class BannerImageGuide {
         'desktop' => 1920 / 730,
         'mobile' => 828 / 621,
       ],
-      'internas' => [
+      'internas', 'blog' => [
         'desktop' => 1800 / 500,
         'mobile' => 828 / 460,
       ],
@@ -51,7 +51,7 @@ final class BannerImageGuide {
         'desktop' => [1920, 730],
         'mobile' => [828, 621],
       ],
-      'internas' => [
+      'internas', 'blog' => [
         'desktop' => [1800, 500],
         'mobile' => [828, 460],
       ],

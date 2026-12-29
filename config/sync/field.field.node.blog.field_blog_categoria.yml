@@ -1,0 +1,28 @@
+uuid: 86629a76-d046-4731-a0c4-fbb06cd8a148
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_blog_categoria
+    - node.type.blog
+    - taxonomy.vocabulary.categoria_blog
+id: node.blog.field_blog_categoria
+field_name: field_blog_categoria
+entity_type: node
+bundle: blog
+label: Categoria
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      categoria_blog: categoria_blog
+    sort:
+      field: _none
+      direction: asc
+    auto_create: false
+field_type: entity_reference

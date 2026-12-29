@@ -1,0 +1,19 @@
+uuid: c473770b-ecbd-4521-a656-f5a76f68eb65
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_text_simple_2
+    - node.type.blog
+id: node.blog.field_text_simple_2
+field_name: field_text_simple_2
+entity_type: node
+bundle: blog
+label: Subtítulo
+description: 'Opcional. Frase curta exibida abaixo do título.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

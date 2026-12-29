@@ -1,0 +1,35 @@
+uuid: d67c27a6-70e8-4859-a6ee-915d36a16430
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - core.entity_view_mode.node.teaser
+    - field.field.node.blog.field_blog_categoria
+    - field.field.node.blog.field_blog_destaque
+    - field.field.node.blog.field_imagem
+    - field.field.node.blog.field_imagem_desktop
+    - field.field.node.blog.field_metatag
+    - field.field.node.blog.field_tags
+    - field.field.node.blog.field_text_long_formatted
+    - field.field.node.blog.field_text_simple
+    - field.field.node.blog.field_text_simple_2
+    - field.field.node.blog.field_titulo
+    - node.type.blog
+id: node.blog.teaser
+targetEntityType: node
+bundle: blog
+mode: teaser
+content: {  }
+hidden:
+  field_blog_categoria: true
+  field_blog_destaque: true
+  field_imagem: true
+  field_imagem_desktop: true
+  field_metatag: true
+  field_tags: true
+  field_text_long_formatted: true
+  field_text_simple: true
+  field_text_simple_2: true
+  field_titulo: true
+  langcode: true
+  links: true

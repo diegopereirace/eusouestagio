@@ -1,0 +1,15 @@
+custom_blog.settings:
+  type: config_object
+  label: 'Configurações do Blog'
+  mapping:
+    blog_restricted_to_staff:
+      type: boolean
+      label: 'Restringir o Blog à equipe editorial'
+
+views.access.custom_blog_access:
+  type: views_access
+  label: 'Acesso do Blog'
+
+filter_settings.custom_blog_embed:
+  type: filter
+  label: 'Vídeos e mídia do Blog'

@@ -1,0 +1,24 @@
+uuid: 1a92253f-1f7b-46ad-a273-12fbfeca665f
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - node.type.blog
+  module:
+    - node
+id: blog
+label: 'Artigos do Blog'
+type: 'canonical_entities:node'
+pattern: '/blog/[node:title]'
+selection_criteria:
+  bb43ca43-1a51-416a-a0e1-7678e5f22a1c:
+    id: 'entity_bundle:node'
+    negate: false
+    context_mapping:
+      node: node
+    bundles:
+      blog: blog
+    uuid: bb43ca43-1a51-416a-a0e1-7678e5f22a1c
+selection_logic: and
+weight: -5
+relationships: {  }

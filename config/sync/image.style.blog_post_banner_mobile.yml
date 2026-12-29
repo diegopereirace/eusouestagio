@@ -1,0 +1,23 @@
+uuid: e0017b89-a6ab-448b-a268-c4f54caa96e9
+langcode: pt-br
+status: true
+dependencies:
+  module:
+    - focal_point
+name: blog_post_banner_mobile
+label: 'Blog banner mobile (828x480)'
+effects:
+  93fa58eb-6c87-4197-adb7-975baaac2ca0:
+    uuid: 93fa58eb-6c87-4197-adb7-975baaac2ca0
+    id: focal_point_scale_and_crop
+    weight: 0
+    data:
+      width: 828
+      height: 480
+      crop_type: focal_point
+  72a587d3-f3d5-4c5d-ab8f-921e75e5b8fe:
+    uuid: 72a587d3-f3d5-4c5d-ab8f-921e75e5b8fe
+    id: image_convert
+    weight: 1
+    data:
+      extension: webp

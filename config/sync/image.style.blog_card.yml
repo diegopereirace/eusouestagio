@@ -1,0 +1,23 @@
+uuid: 702748f4-888c-46df-a126-8debf5d05c7c
+langcode: pt-br
+status: true
+dependencies:
+  module:
+    - focal_point
+name: blog_card
+label: 'Blog card (800x500)'
+effects:
+  4db76dc8-e846-4607-aa3c-f41937cd2ba9:
+    uuid: 4db76dc8-e846-4607-aa3c-f41937cd2ba9
+    id: focal_point_scale_and_crop
+    weight: 0
+    data:
+      width: 800
+      height: 500
+      crop_type: focal_point
+  b1d1c594-922e-4ee6-a221-ecdd79a762de:
+    uuid: b1d1c594-922e-4ee6-a221-ecdd79a762de
+    id: image_convert
+    weight: 1
+    data:
+      extension: webp

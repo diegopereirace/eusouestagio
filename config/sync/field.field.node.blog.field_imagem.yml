@@ -1,0 +1,38 @@
+uuid: e882f725-86a2-4c4f-ac5e-c1c0946a09ce
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_imagem
+    - node.type.blog
+  module:
+    - image
+id: node.blog.field_imagem
+field_name: field_imagem
+entity_type: node
+bundle: blog
+label: 'Imagem de capa'
+description: 'Usada nos cards e no compartilhamento. Recomendado: 1200 × 750 px. Clique na imagem para definir o ponto focal.'
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:file'
+  handler_settings: {  }
+  file_directory: blog/capas
+  file_extensions: 'png jpg jpeg webp'
+  max_filesize: '2 MB'
+  max_resolution: ''
+  min_resolution: ''
+  alt_field: true
+  alt_field_required: true
+  title_field: false
+  title_field_required: false
+  default_image:
+    uuid: ''
+    alt: ''
+    title: ''
+    width: null
+    height: null
+field_type: image

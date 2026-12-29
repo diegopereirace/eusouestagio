@@ -1,0 +1,21 @@
+{# Card de artigo. Variáveis: card, heading (h2|h3). #}
+{% set heading = heading|default('h2') %}
+<article class="blog-card{{ card.featured ? ' blog-card--featured' }}">
+  {% if card.image %}
+    <div class="blog-card__media">
+      <img src="{{ card.image.url }}" alt="{{ card.image.alt }}" width="800" height="500" loading="lazy" decoding="async">
+    </div>
+  {% endif %}
+  <div class="blog-card__body">
+    <div class="blog-card__labels">
+      {% if card.featured %}<span class="blog-badge blog-badge--featured">Destaque</span>{% endif %}
+      {% if card.category %}<a class="blog-badge" href="{{ card.category.url }}">{{ card.category.label }}</a>{% endif %}
+    </div>
+    <{{ heading }} class="blog-card__title"><a href="{{ card.url }}">{{ card.title }}</a></{{ heading }}>
+    <p class="blog-card__summary">{{ card.summary }}</p>
+    <div class="blog-card__footer">
+      <p class="blog-meta"><time datetime="{{ card.date.iso }}">{{ card.date.label }}</time><span>{{ card.reading_time }}</span></p>
+      <span class="blog-more" aria-hidden="true">Ler artigo <span class="blog-arrow">→</span></span>
+    </div>
+  </div>
+</article>

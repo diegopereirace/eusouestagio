@@ -1,0 +1,38 @@
+uuid: dfa36063-3c4f-4116-a944-c0c36f32b7f4
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_imagem_desktop
+    - node.type.blog
+  module:
+    - image
+id: node.blog.field_imagem_desktop
+field_name: field_imagem_desktop
+entity_type: node
+bundle: blog
+label: 'Banner do artigo'
+description: 'Opcional. Se você cadastrar uma imagem aqui, ela será exibida como banner no topo deste artigo (com recorte automático pelo ponto focal). Se deixar em branco, o site exibirá automaticamente o banner padrão do Blog.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:file'
+  handler_settings: {  }
+  file_directory: blog/banners
+  file_extensions: 'png jpg jpeg webp'
+  max_filesize: '2 MB'
+  max_resolution: ''
+  min_resolution: ''
+  alt_field: true
+  alt_field_required: false
+  title_field: false
+  title_field_required: false
+  default_image:
+    uuid: ''
+    alt: ''
+    title: ''
+    width: null
+    height: null
+field_type: image

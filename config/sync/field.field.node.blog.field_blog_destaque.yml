@@ -1,0 +1,23 @@
+uuid: 4b703f58-3744-4206-af46-45639d5a2465
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_blog_destaque
+    - node.type.blog
+id: node.blog.field_blog_destaque
+field_name: field_blog_destaque
+entity_type: node
+bundle: blog
+label: Destaque
+description: 'O artigo em destaque mais recente aparece no topo do Blog.'
+required: false
+translatable: true
+default_value:
+  -
+    value: 0
+default_value_callback: ''
+settings:
+  on_label: Sim
+  off_label: Não
+field_type: boolean

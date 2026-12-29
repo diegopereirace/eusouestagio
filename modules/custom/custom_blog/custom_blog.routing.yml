@@ -1,0 +1,7 @@
+custom_blog.settings:
+  path: '/admin/config/system/custom-blog'
+  defaults:
+    _form: '\Drupal\custom_blog\Form\BlogSettingsForm'
+    _title: 'Blog'
+  requirements:
+    _permission: 'administer site configuration'

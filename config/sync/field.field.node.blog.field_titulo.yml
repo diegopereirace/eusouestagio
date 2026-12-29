@@ -1,0 +1,19 @@
+uuid: e398aeef-cd9e-4222-aeba-59889f64df52
+langcode: pt-br
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_titulo
+    - node.type.blog
+id: node.blog.field_titulo
+field_name: field_titulo
+entity_type: node
+bundle: blog
+label: 'Autor de exibição'
+description: 'Opcional. Em branco, aparece "Equipe Eu Sou Estágio".'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

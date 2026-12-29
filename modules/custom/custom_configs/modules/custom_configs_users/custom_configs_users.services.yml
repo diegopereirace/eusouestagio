@@ -1,0 +1,14 @@
+services:
+  custom_configs_users.cadastro_adaptacao_mailer:
+    class: Drupal\custom_configs_users\CadastroAdaptacaoMailer
+    arguments: ['@state', '@user.data']
+  custom_configs_users.estudante_cadastro_incompleto_subscriber:
+    class: Drupal\custom_configs_users\EventSubscriber\EstudanteCadastroIncompletoSubscriber
+    arguments: ['@current_user']
+    tags:
+      - { name: event_subscriber }
+  custom_configs_users.cadastro_adaptacao_mail_subscriber:
+    class: Drupal\custom_configs_users\EventSubscriber\CadastroAdaptacaoMailSubscriber
+    arguments: ['@custom_configs_users.cadastro_adaptacao_mailer']
+    tags:
+      - { name: event_subscriber }

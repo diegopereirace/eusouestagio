@@ -7,6 +7,7 @@ use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Element;
 use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\custom_configs_users\EstudanteCadastroObrigatorio;
 use Drupal\paragraphs\Entity\Paragraph;
 use Drupal\user\Entity\User;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -243,6 +244,22 @@ class CandidatoEditForm extends FormBase
         . '</div>',
     ];
 
+    if (EstudanteCadastroObrigatorio::isIncomplete($user)) {
+      $faltando = implode(', ', EstudanteCadastroObrigatorio::missingLabels($user));
+      $form['cadastro_adaptacao'] = [
+        '#type' => 'container',
+        '#attributes' => [
+          'class' => ['alert', 'alert-warning', 'mb-4'],
+          'role' => 'status',
+        ],
+        'texto' => [
+          '#markup' => '<p class="mb-0">' . $this->t('A plataforma está em fase de adaptação. Para continuar, preencha: @campos. Sua conta continua válida.', [
+            '@campos' => $faltando,
+          ]) . '</p>',
+        ],
+      ];
+    }
+
     // ── Seção 1 — E-mail ───────────────────────────────────────
     $form['section_acesso'] = [
       '#type' => 'container',
@@ -307,6 +324,19 @@ class CandidatoEditForm extends FormBase
         'class' => ['form-control', 'mask-cpf'],
         'placeholder' => '000.000.000-00',
       ],
+    ];
+
+    $form['section_pessoal']['row']['col_rg'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['col-12', 'col-md-4']],
+    ];
+    $form['section_pessoal']['row']['col_rg']['field_rg'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('RG'),
+      '#required' => TRUE,
+      '#maxlength' => 20,
+      '#default_value' => $this->getFieldValue($user, 'field_rg'),
+      '#attributes' => ['class' => ['form-control']],
     ];
 
     $form['section_pessoal']['row']['col_orgao_emissor'] = [
@@ -746,6 +776,7 @@ class CandidatoEditForm extends FormBase
     $form['section_academico']['row']['col_nome_curso']['field_nome_curso'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Nome do curso'),
+      '#required' => TRUE,
       '#maxlength' => 255,
       '#default_value' => $this->getFieldValue($user, 'field_nome_curso'),
       '#attributes' => ['class' => ['form-control']],
@@ -849,6 +880,7 @@ class CandidatoEditForm extends FormBase
     $form['section_academico']['row']['col_numero_matricula']['field_numero_matricula'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Número de matrícula'),
+      '#required' => TRUE,
       '#maxlength' => 60,
       '#default_value' => $this->getFieldValue($user, 'field_numero_matricula'),
       '#attributes' => ['class' => ['form-control']],
@@ -1269,6 +1301,21 @@ class CandidatoEditForm extends FormBase
       $form_state->setErrorByName('field_cpf', $this->t('O CPF informado é inválido.'));
     }
 
+    $rg = preg_replace('/\D/', '', (string) $form_state->getValue('field_rg'));
+    if (mb_strlen($rg) < 6 || mb_strlen($rg) > 12) {
+      $form_state->setErrorByName('field_rg', $this->t('O RG deve conter entre 6 e 12 dígitos.'));
+    }
+
+    $curso = trim((string) $form_state->getValue('field_nome_curso'));
+    if ($curso === '') {
+      $form_state->setErrorByName('field_nome_curso', $this->t('Informe o nome do curso.'));
+    }
+
+    $matricula = trim((string) $form_state->getValue('field_numero_matricula'));
+    if ($matricula === '') {
+      $form_state->setErrorByName('field_numero_matricula', $this->t('Informe o número de matrícula.'));
+    }
+
     // Nome completo.
     $nome = trim((string) $form_state->getValue('field_nome_completo'));
     if (mb_strlen($nome) < 3) {
@@ -1302,6 +1349,7 @@ class CandidatoEditForm extends FormBase
     $simple_fields = [
       'field_nome_completo',
       'field_cpf',
+      'field_rg',
       'field_orgao_emissor',
       'field_data_nascimento',
       'field_sexo',

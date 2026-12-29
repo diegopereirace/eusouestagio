@@ -41,8 +41,8 @@ Permitir que estudantes descubram e se candidatem a vagas de estágio, que empre
 |----|-------------|------|--------------------|
 | UC-01 | Cadastro de estudante | Anônimo → Candidato | Conta com role `candidato`, perfil inicial, e-mail de boas-vindas; moderadores notificados |
 | UC-02 | Cadastro de empresa | Anônimo → Empresa | Conta com role `empresa`, dados cadastrais (CNPJ etc.); moderadores notificados |
-| UC-03 | Login e redirecionamento ao painel | Autenticado | Login em `/user/login` sem `destination` válido → home do perfil do papel (`/painel/estudante/perfil` ou `/painel/empresa/perfil`; moderador/admin → candidaturas). `?destination=` interno é respeitado; externo cai no perfil (feature **077**). `/painel` usa a mesma precedência de papéis. |
-| UC-04 | Completar / editar perfil estudante | Candidato | Dados pessoais, endereço (CEP), formação, paragraphs de instituição/cursos/experiências |
+| UC-03 | Login e redirecionamento ao painel | Autenticado | Login em `/user/login` sem `destination` válido → home do perfil do papel (`/painel/estudante/perfil` ou `/painel/empresa/perfil`; moderador/admin → candidaturas). `?destination=` interno é respeitado; externo cai no perfil (feature **077**). `/painel` usa a mesma precedência de papéis. Candidato com `field_nome_curso`, `field_rg` ou `field_numero_matricula` vazio é redirecionado a `/painel/estudante/perfil` até completar esses dados (logout e alterar senha permanecem liberados). |
+| UC-04 | Completar / editar perfil estudante | Candidato | Dados pessoais (inclui RG), endereço (CEP), formação (curso e matrícula obrigatórios), paragraphs de instituição/cursos/experiências |
 | UC-05 | Completar / editar perfil empresa | Empresa | Razão social, fantasia, CNPJ, endereço, responsável |
 | UC-06 | Descobrir vagas | Público / Candidato | View `vagas` `page_1` em `/vagas` com filtros (curso, estado, cidade, escolaridade); landing `/estudantes` mostra destaque `block_3` (3 cards) |
 | UC-07 | Ver detalhe da vaga | Público / Candidato | Node `vagas`; candidato logado vê ações candidatar / salvar |
@@ -247,7 +247,7 @@ Identidade: `field_nome_completo`, `field_cpf`, `field_rg`, `field_orgao_emissor
 
 Contato/endereço: `field_cep`, `field_endereco`, `field_numero`, `field_complemento`, `field_bairro`, `field_cidade`, `field_estado`, `field_telefone`, `field_instagram`, `field_linkedin`.
 
-Formação: `field_escolaridade`, `field_periodo_letivo`, `field_nome_curso`, `field_tipo_curso`, `field_horario_curso`, `field_duracao_curso`, `field_previsao_formatura`, `field_disponibilidade_estagio`, `field_numero_matricula`, `field_possui_deficiencia`, `field_numero_cid`, `field_termo`.
+Formação: `field_escolaridade`, `field_periodo_letivo`, `field_nome_curso`, `field_tipo_curso`, `field_horario_curso`, `field_duracao_curso`, `field_previsao_formatura`, `field_disponibilidade_estagio`, `field_numero_matricula`, `field_possui_deficiencia`, `field_numero_cid`, `field_termo`. Cadastro e edição do perfil exigem `field_nome_curso`, `field_rg` e `field_numero_matricula`. Contas antigas sem esses valores recebem aviso único (`custom_configs_users` / `cadastro_adaptacao`, hook `11132`) e completam no perfil.
 
 Paragraphs: `field_instituicao_ensino`, `field_cursos_extracurriculares`, `field_experiencias_profissionais`.
 
@@ -417,6 +417,7 @@ Endpoints JSON existentes são **auxiliares ao front Twig/JS**, não API públic
 | `custom_candidaturas` | `nova_candidatura_moderadores` | `alert_recipients` — assunto **Nova candidatura** + nome da vaga; CTA triagem da vaga |
 | `custom_panel` | `candidatura_confirmacao` | Candidato |
 | `custom_panel` | `candidatura_status_alterado` | Candidato |
+| `custom_configs_users` | `cadastro_adaptacao` | Candidato com curso, RG ou matrícula vazios — assunto **complete seu cadastro**; CTA `/painel/estudante/perfil` |
 | Core user | conta, senha, ativação, bloqueio e cancelamento | Usuário |
 
 O invólucro de todos os disparos é `themes/custom/default/templates/mimemail-message.html.twig` (Mail System com tema `default`, o tema do site). O miolo é o fragmento `custom_configs.mail_fragment`: logo via `custom_configs_email_logo_public_url()` (HTTPS público; em Docker local aponta para o mesmo arquivo em produção), botão com URL absoluta e o mesmo endereço em texto. Cadastro de estudante: CTA para ficha no painel do moderador (feature **083**); empresa mantém link administrativo conforme template legado.

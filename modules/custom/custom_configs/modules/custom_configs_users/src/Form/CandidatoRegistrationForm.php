@@ -13,6 +13,7 @@ use Drupal\Component\Utility\Xss;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\paragraphs\Entity\Paragraph;
+use Drupal\custom_configs_users\EstudanteCadastroObrigatorio;
 use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
 use Drupal\user\UserInterface;
@@ -1756,11 +1757,24 @@ class CandidatoRegistrationForm extends FormBase
             $field_values['field_experiencias_profissionais'] = $exp_paragraphs;
         }
 
+        foreach (EstudanteCadastroObrigatorio::FIELDS as $required_field) {
+            $required_value = trim((string) ($field_values[$required_field] ?? ''));
+            if ($required_value === '' || !FieldStorageConfig::loadByName('user', $required_field)) {
+                $this->messenger()->addError($this->t('Não foi possível gravar os dados obrigatórios do cadastro. Tente novamente.'));
+                return;
+            }
+        }
+
         $user = User::create($user_values);
         foreach ($field_values as $field_name => $field_value) {
-            if ($user->hasField($field_name)) {
-                $user->set($field_name, $field_value);
+            if (!$user->hasField($field_name)) {
+                if (in_array($field_name, EstudanteCadastroObrigatorio::FIELDS, TRUE)) {
+                    $this->messenger()->addError($this->t('Não foi possível gravar os dados obrigatórios do cadastro. Tente novamente.'));
+                    return;
+                }
+                continue;
             }
+            $user->set($field_name, $field_value);
         }
         if ($user->hasField('field_termo')) {
             $user->set('field_termo', (bool) $form_state->getValue('field_termo'));
@@ -1773,6 +1787,15 @@ class CandidatoRegistrationForm extends FormBase
 
         if (!$user->id()) {
             $this->messenger()->addError($this->t('Nao foi possivel concluir o cadastro. Tente novamente.'));
+            return;
+        }
+
+        $saved = User::load((int) $user->id());
+        if (!$saved instanceof UserInterface || EstudanteCadastroObrigatorio::missingFields($saved) !== []) {
+            if ($saved instanceof UserInterface) {
+                $saved->delete();
+            }
+            $this->messenger()->addError($this->t('Não foi possível gravar os dados obrigatórios do cadastro. Tente novamente.'));
             return;
         }
 

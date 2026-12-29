@@ -1,6 +1,18 @@
 <?php
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+use Drupal\custom_configs_users\EstudanteCadastroObrigatorio;
+use Drupal\user\Entity\User;
+
+/**
+ * Implements hook_cron().
+ */
+function custom_configs_users_cron(): void {
+    if (\Drupal::hasService('custom_configs_users.cadastro_adaptacao_mailer')) {
+        \Drupal::service('custom_configs_users.cadastro_adaptacao_mailer')->processPending();
+    }
+}
 
 /**
  * Implements hook_theme().
@@ -125,6 +137,12 @@ function custom_configs_users_user_login($account): void
         return;
     }
 
+    $user = User::load((int) $account->id());
+    if (EstudanteCadastroObrigatorio::isIncomplete($user)) {
+        \Drupal::service('redirect.destination')->set(Url::fromRoute('custom_panel.painel_estudante_perfil')->toString());
+        return;
+    }
+
     $destination = \Drupal::service('user.data')->get('custom_configs_users', (int) $account->id(), 'post_login_destination');
     if (!is_string($destination) || trim($destination) === '') {
         return;
@@ -189,6 +207,11 @@ function custom_configs_users_user_pass_reset_submit(array &$form, FormStateInte
     }
 
     if ($account && method_exists($account, 'hasRole') && $account->hasRole('candidato')) {
+        $loaded = $account instanceof \Drupal\user\UserInterface ? $account : User::load((int) $account->id());
+        if (EstudanteCadastroObrigatorio::isIncomplete($loaded)) {
+            $form_state->setRedirect('custom_panel.painel_estudante_perfil');
+            return;
+        }
         $destination = \Drupal::service('user.data')->get('custom_configs_users', (int) $account->id(), 'post_login_destination');
         if (is_string($destination) && trim($destination) !== '' && _custom_configs_users_should_honour_destination(trim($destination))) {
             \Drupal::service('user.data')->delete('custom_configs_users', (int) $account->id(), 'post_login_destination');
@@ -318,4 +341,33 @@ function _custom_configs_users_account_mail_copy(string $key): ?array
     ];
 
     return $map[$key] ?? NULL;
+}
+
+/**
+ * Implements hook_mail().
+ */
+function custom_configs_users_mail(string $key, array &$message, array $params): void {
+    if ($key !== 'cadastro_adaptacao') {
+        return;
+    }
+
+    $site_name = (string) \Drupal::config('system.site')->get('name');
+    $nome = trim((string) ($params['candidato_nome'] ?? ''));
+    $perfil_url = (string) ($params['perfil_url'] ?? '');
+
+    $message['subject'] = t('@site — complete seu cadastro', ['@site' => $site_name]);
+    \Drupal::service('custom_configs.mail_fragment')->apply(
+        $message,
+        (string) t('Complete seu cadastro'),
+        [
+            $nome !== ''
+                ? (string) t('Olá, @nome.', ['@nome' => $nome])
+                : (string) t('Olá.'),
+            (string) t('A plataforma está em fase de adaptação. Nessa atualização, alguns dados obrigatórios precisam ser informados novamente.'),
+            (string) t('Sua conta continua válida e não precisa ser refeita. Entre no perfil e preencha nome do curso, RG e número de matrícula.'),
+        ],
+        [],
+        $perfil_url,
+        (string) t('Completar cadastro'),
+    );
 }

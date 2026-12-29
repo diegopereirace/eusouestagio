@@ -10,8 +10,10 @@ dependencies:
     - field.field.user.user.field_complemento
     - field.field.user.user.field_cpf
     - field.field.user.user.field_cpf_empresa
+    - field.field.user.user.field_cursos_extracurriculares
     - field.field.user.user.field_data_nascimento
     - field.field.user.user.field_disponibilidade_estagio
+    - field.field.user.user.field_duracao_curso
     - field.field.user.user.field_endereco
     - field.field.user.user.field_escolaridade
     - field.field.user.user.field_estado
@@ -26,11 +28,13 @@ dependencies:
     - field.field.user.user.field_linkedin
     - field.field.user.user.field_nacionalidade
     - field.field.user.user.field_nome_completo
+    - field.field.user.user.field_nome_curso
     - field.field.user.user.field_nome_fantasia
     - field.field.user.user.field_nome_mae
     - field.field.user.user.field_nome_pai
     - field.field.user.user.field_numero
     - field.field.user.user.field_numero_cid
+    - field.field.user.user.field_numero_matricula
     - field.field.user.user.field_orgao_emissor
     - field.field.user.user.field_periodo_letivo
     - field.field.user.user.field_possui_deficiencia
@@ -38,6 +42,7 @@ dependencies:
     - field.field.user.user.field_quantidade_filhos
     - field.field.user.user.field_razao_social
     - field.field.user.user.field_responsavel_cadastro
+    - field.field.user.user.field_rg
     - field.field.user.user.field_sexo
     - field.field.user.user.field_sobre_empresa
     - field.field.user.user.field_telefone
@@ -278,6 +283,14 @@ content:
       size: 60
       placeholder: ''
     third_party_settings: {  }
+  field_nome_curso:
+    type: string_textfield
+    weight: 28
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
   field_nome_fantasia:
     type: string_textfield
     weight: 36
@@ -313,6 +326,14 @@ content:
   field_numero_cid:
     type: string_textfield
     weight: 26
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_numero_matricula:
+    type: string_textfield
+    weight: 47
     region: content
     settings:
       size: 60
@@ -364,6 +385,14 @@ content:
   field_responsavel_cadastro:
     type: string_textfield
     weight: 38
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_rg:
+    type: string_textfield
+    weight: 6
     region: content
     settings:
       size: 60
@@ -437,4 +466,6 @@ content:
       preview_image_style: thumbnail
     third_party_settings: {  }
 hidden:
+  field_cursos_extracurriculares: true
+  field_duracao_curso: true
   langcode: true

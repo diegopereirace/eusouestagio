@@ -21674,3 +21674,113 @@ function custom_configs_update_11130(): string {
 function custom_configs_update_11131(): string {
   return \Drupal::service(\Drupal\custom_blog\BlogSeeder::class)->replaceListingBannerCopy();
 }
+
+/**
+ * Completa curso, RG e matrícula: form display, persistência e aviso único.
+ */
+function custom_configs_update_11132(): string {
+  $parts = [
+    _custom_configs_ensure_candidato_cadastro_fields_083(),
+    _custom_configs_ensure_candidato_form_display_11132(),
+    _custom_configs_notify_candidato_cadastro_incompleto_11132(),
+  ];
+  return implode(' ', array_filter($parts));
+}
+
+/**
+ * Exibe curso, RG e matrícula no formulário administrativo do usuário.
+ */
+function _custom_configs_ensure_candidato_form_display_11132(): string {
+  /** @var \Drupal\Core\Entity\Display\EntityFormDisplayInterface|null $form_display */
+  $form_display = \Drupal::entityTypeManager()
+    ->getStorage('entity_form_display')
+    ->load('user.user.default');
+  if (!$form_display) {
+    return (string) t('11132: form display user.user.default ausente.');
+  }
+
+  $weights = [
+    'field_rg' => 6,
+    'field_nome_curso' => 28,
+    'field_numero_matricula' => 47,
+  ];
+  $changed = FALSE;
+  foreach ($weights as $field_name => $weight) {
+    if ($form_display->getComponent($field_name)) {
+      continue;
+    }
+    $form_display->setComponent($field_name, [
+      'type' => 'string_textfield',
+      'weight' => $weight,
+      'region' => 'content',
+      'settings' => [
+        'size' => 60,
+        'placeholder' => '',
+      ],
+    ]);
+    $changed = TRUE;
+  }
+
+  if ($changed) {
+    $form_display->save();
+    return (string) t('11132: form display user.user.default atualizado.');
+  }
+  return (string) t('11132: form display user.user.default já tinha os campos.');
+}
+
+/**
+ * Envia uma vez o aviso de adaptação às contas candidato incompletas.
+ *
+ * Durante o updb o tema de e-mail ainda não está disponível; nesse caso o
+ * envio fica enfileirado para o cron ou o primeiro request após o deploy.
+ */
+function _custom_configs_notify_candidato_cadastro_incompleto_11132(): string {
+  if (!\Drupal::hasService('custom_configs_users.cadastro_adaptacao_mailer')) {
+    return (string) t('11132: serviço de aviso de cadastro ausente.');
+  }
+  /** @var \Drupal\custom_configs_users\CadastroAdaptacaoMailer $mailer */
+  $mailer = \Drupal::service('custom_configs_users.cadastro_adaptacao_mailer');
+  return $mailer->process();
+}
+
+/**
+ * Reenvia o aviso de adaptação às contas ainda não marcadas após falha no 11132.
+ */
+function custom_configs_update_11133(): string {
+  return _custom_configs_notify_candidato_cadastro_incompleto_11132();
+}
+
+/**
+ * Nova tentativa de aviso após diagnóstico do envio no updb.
+ */
+function custom_configs_update_11134(): string {
+  return _custom_configs_notify_candidato_cadastro_incompleto_11132();
+}
+
+/**
+ * Reenvia o aviso depois de reconstruir o registro de tema do e-mail.
+ */
+function custom_configs_update_11135(): string {
+  return _custom_configs_notify_candidato_cadastro_incompleto_11132();
+}
+
+/**
+ * Diagnóstico temporário do registro de tema durante o updb.
+ */
+function custom_configs_update_11136(): string {
+  return (string) t('11136: sem alteração.');
+}
+
+/**
+ * Sem alteração. Mantido porque o número já rodou em ambiente local.
+ */
+function custom_configs_update_11137(): string {
+  return (string) t('11137: sem alteração.');
+}
+
+/**
+ * Enfileira o aviso de adaptação para envio após o deploy.
+ */
+function custom_configs_update_11138(): string {
+  return _custom_configs_notify_candidato_cadastro_incompleto_11132();
+}

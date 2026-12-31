@@ -116,7 +116,6 @@ $validar_cadastro = static function (array $extra) use ($cadastro): array {
   $suffix = bin2hex(random_bytes(4));
   $form_state = new FormState();
   $form_state->setValues($extra + [
-    'name' => 'verify088' . $suffix,
     'mail' => 'verify088-' . $suffix . '@example.invalid',
     'field_termo' => 1,
   ]);

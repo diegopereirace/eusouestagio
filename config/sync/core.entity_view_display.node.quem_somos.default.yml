@@ -11,7 +11,6 @@ dependencies:
     - field.field.node.quem_somos.field_text_simple_long_2
     - field.field.node.quem_somos.field_titulo
     - image.style.quem_somos_missao_visao
-    - image.style.quem_somos_sobre_nos
     - node.type.quem_somos
   module:
     - image

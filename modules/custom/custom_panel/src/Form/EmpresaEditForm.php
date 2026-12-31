@@ -102,6 +102,7 @@ class EmpresaEditForm extends FormBase
       '#title' => $this->t('E-mail'),
       '#required' => TRUE,
       '#default_value' => $user->getEmail(),
+      '#description' => $this->t('Este e-mail é o acesso da empresa à plataforma.'),
       '#attributes' => ['class' => ['form-control']],
     ];
 

@@ -3,6 +3,7 @@
 namespace Drupal\custom_panel\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
+use Drupal\custom_configs\AccountIdentity;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
@@ -75,7 +76,7 @@ class EmpresaCandidaturasController extends ControllerBase
       $status_key = $candidatura->get('field_candidatura_status')->value ?? 'em_triagem';
 
       $rows[] = [
-        'candidato_nome'  => $candidato ? $candidato->getDisplayName() : '—',
+        'candidato_nome'  => $candidato ? AccountIdentity::visibleName($candidato) : '—',
         'candidato_email' => $candidato ? $candidato->getEmail() : '—',
         'vaga_titulo'     => $vaga ? $vaga->label() : '—',
         'vaga_url'        => $vaga ? $vaga->toUrl('canonical')->toString() : NULL,

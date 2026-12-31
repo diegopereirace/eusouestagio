@@ -86,7 +86,7 @@ display:
           entity_type: user
           entity_field: name
           plugin_id: field
-          label: 'Nome de usuário'
+          label: 'Identificador interno'
           exclude: false
           alter:
             alter_text: false
@@ -408,8 +408,8 @@ display:
           entity_type: user
           entity_field: mail
           plugin_id: field
-          label: ''
-          exclude: true
+          label: E-mail
+          exclude: false
           alter:
             alter_text: false
             text: ''
@@ -794,6 +794,7 @@ display:
           columns:
             user_bulk_form: user_bulk_form
             name: name
+            mail: mail
             status: status
             rid: rid
             created: created
@@ -849,6 +850,13 @@ display:
               responsive: priority-low
             dropbutton:
               sortable: false
+              default_sort_order: asc
+              align: ''
+              separator: ''
+              empty_column: false
+              responsive: ''
+            mail:
+              sortable: true
               default_sort_order: asc
               align: ''
               separator: ''

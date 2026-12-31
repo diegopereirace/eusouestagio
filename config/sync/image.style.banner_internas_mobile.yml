@@ -7,16 +7,16 @@ dependencies:
 name: banner_internas_mobile
 label: 'Banner Internas Mobile'
 effects:
-  97df4d04-190f-4ae4-a78e-acf7d15ce0d8:
-    uuid: 97df4d04-190f-4ae4-a78e-acf7d15ce0d8
+  c88e1f62-2c8a-4fed-b058-d03de894d9e6:
+    uuid: c88e1f62-2c8a-4fed-b058-d03de894d9e6
     id: focal_point_scale_and_crop
     weight: 0
     data:
       width: 828
       height: 460
       crop_type: focal_point
-  47d4b5a8-862c-4721-9f2f-022ba00b77af:
-    uuid: 47d4b5a8-862c-4721-9f2f-022ba00b77af
+  e55e5645-6b73-4859-9e4a-d1bdf6a58753:
+    uuid: e55e5645-6b73-4859-9e4a-d1bdf6a58753
     id: image_convert_avif
     weight: 1
     data:

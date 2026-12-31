@@ -13,8 +13,8 @@ tags:
   og_type: website
   og_url: '[current-page:url]'
   og_image: '[site:url]themes/custom/default/assets/images/og-share.png'
+  og_site_name: '[site:name]'
+  og_locale: pt_BR
   og_image_alt: 'Eu Sou Estágio'
   og_image_width: '1200'
   og_image_height: '630'
-  og_site_name: '[site:name]'
-  og_locale: pt_BR

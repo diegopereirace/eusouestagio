@@ -1,4 +1,4 @@
-uuid: 8a1c2d3e-4f5b-6789-a0bc-def123450011
+uuid: ecd3a8f3-4a67-483a-8cc7-361114af6a3f
 langcode: pt-br
 status: true
 dependencies:
@@ -13,7 +13,7 @@ bundle: user
 label: RG
 description: ''
 required: true
-translatable: false
+translatable: true
 default_value: {  }
 default_value_callback: ''
 settings: {  }

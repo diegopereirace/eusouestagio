@@ -21845,6 +21845,348 @@ function custom_configs_update_11142(): string {
 }
 
 /**
+ * Feature 090: login somente pelo e-mail.
+ *
+ * Idempotente: instala mail_login se faltar, grava e-mail exclusivo, atualiza
+ * textos de user.mail e retira change own username do moderador.
+ */
+function custom_configs_update_11143(): string {
+  $messages = [];
+
+  if (!\Drupal::moduleHandler()->moduleExists('mail_login')) {
+    if (!\Drupal::service('extension.list.module')->exists('mail_login')) {
+      throw new \RuntimeException('Módulo mail_login ausente no código — rode composer require drupal/mail_login:^4.2.');
+    }
+    \Drupal::service('module_installer')->install(['mail_login'], TRUE);
+    $messages[] = (string) t('Módulo mail_login instalado.');
+  }
+  else {
+    $messages[] = (string) t('Módulo mail_login já habilitado.');
+  }
+
+  $mail_login = \Drupal::configFactory()->getEditable('mail_login.settings');
+  $desired = [
+    'mail_login_enabled' => 1,
+    'mail_login_email_only' => 1,
+    'mail_login_case_sensitive' => 0,
+    'mail_login_override_login_labels' => 1,
+    'mail_login_username_title' => 'E-mail',
+    'mail_login_username_description' => '',
+    'mail_login_email_only_title' => 'E-mail',
+    'mail_login_email_only_description' => '',
+    'mail_login_password_reset_username_title' => 'E-mail',
+    'mail_login_password_reset_username_description' => 'As instruções de redefinição serão enviadas ao e-mail da conta.',
+    'mail_login_password_reset_email_only_title' => 'E-mail',
+    'mail_login_password_reset_email_only_description' => 'As instruções de redefinição serão enviadas ao e-mail da conta.',
+    'mail_login_password_only_description' => 'Digite a senha da conta.',
+  ];
+  $changed = FALSE;
+  foreach ($desired as $key => $value) {
+    if ($mail_login->get($key) !== $value) {
+      $mail_login->set($key, $value);
+      $changed = TRUE;
+    }
+  }
+  if ($changed) {
+    $mail_login->save();
+    $messages[] = (string) t('Configuração de login por e-mail gravada.');
+  }
+  else {
+    $messages[] = (string) t('Configuração de login por e-mail já ok.');
+  }
+
+  $user_mail = \Drupal::configFactory()->getEditable('user.mail');
+  $mail_changed = FALSE;
+  foreach (['register_admin_created', 'register_no_approval_required', 'status_activated'] as $key) {
+    $body = (string) $user_mail->get($key . '.body');
+    $updated = str_replace(
+      ['usuário: [user:name]', 'usuário: [user:account-name]'],
+      'e-mail: [user:mail]',
+      $body
+    );
+    if ($updated !== $body) {
+      $user_mail->set($key . '.body', $updated);
+      $mail_changed = TRUE;
+    }
+  }
+  if ($mail_changed) {
+    $user_mail->save();
+    $messages[] = (string) t('Textos de e-mail de conta atualizados para o e-mail de acesso.');
+  }
+  else {
+    $messages[] = (string) t('Textos de e-mail de conta já ok.');
+  }
+
+  $role = \Drupal\user\Entity\Role::load('moderador');
+  if ($role && $role->hasPermission('change own username')) {
+    $role->revokePermission('change own username');
+    $role->save();
+    $messages[] = (string) t('Permissão change own username removida do moderador.');
+  }
+  else {
+    $messages[] = (string) t('Permissão change own username já ausente no moderador.');
+  }
+
+  return implode(' ', $messages);
+}
+
+/**
+ * Feature 090: views administrativas passam a privilegiar o e-mail.
+ *
+ * Idempotente. 11143 já rodou neste ambiente; produção recebe 11143 e 11144.
+ */
+function custom_configs_update_11144(): string {
+  $messages = [];
+
+  $mail_login = \Drupal::configFactory()->getEditable('mail_login.settings');
+  if ($mail_login->get('mail_login_password_only_description') !== 'Digite a senha da conta.') {
+    $mail_login->set('mail_login_password_only_description', 'Digite a senha da conta.')->save();
+    $messages[] = (string) t('Texto da senha no login atualizado.');
+  }
+  else {
+    $messages[] = (string) t('Texto da senha no login já ok.');
+  }
+
+  $messages[] = _custom_configs_090_prefer_email_in_admin_views();
+  $messages[] = _custom_configs_090_translate_username_login_disabled();
+
+  return implode(' ', $messages);
+}
+
+/**
+ * Feature 091: login por e-mail ou nome de usuário, com prioridade ao e-mail.
+ *
+ * Idempotente: não desinstala mail_login, não reescreve user.mail já alinhado,
+ * não devolve change own username e não reescreve name/mail de contas.
+ */
+function custom_configs_update_11145(): string {
+  $messages = [];
+
+  if (!\Drupal::moduleHandler()->moduleExists('mail_login')) {
+    if (!\Drupal::service('extension.list.module')->exists('mail_login')) {
+      throw new \RuntimeException('Módulo mail_login ausente no código — rode composer require drupal/mail_login:^4.2.');
+    }
+    \Drupal::service('module_installer')->install(['mail_login'], TRUE);
+    $messages[] = (string) t('Módulo mail_login instalado.');
+  }
+  else {
+    $messages[] = (string) t('Módulo mail_login já habilitado.');
+  }
+
+  $mail_login = \Drupal::configFactory()->getEditable('mail_login.settings');
+  $desired = [
+    'mail_login_enabled' => 1,
+    'mail_login_email_only' => 0,
+    'mail_login_case_sensitive' => 0,
+    'mail_login_override_login_labels' => 1,
+    'mail_login_username_title' => 'E-mail ou nome de usuário',
+    'mail_login_username_description' => 'Informe o e-mail da conta. Quem souber o nome de usuário também pode usá-lo.',
+    'mail_login_password_reset_username_title' => 'E-mail',
+    'mail_login_password_reset_email_only_title' => 'E-mail',
+    'mail_login_password_reset_username_description' => 'As instruções de redefinição serão enviadas ao e-mail da conta.',
+    'mail_login_password_reset_email_only_description' => 'As instruções de redefinição serão enviadas ao e-mail da conta.',
+  ];
+  $changed = FALSE;
+  foreach ($desired as $key => $value) {
+    if ($mail_login->get($key) !== $value) {
+      $mail_login->set($key, $value);
+      $changed = TRUE;
+    }
+  }
+  if ($changed) {
+    $mail_login->save();
+    $messages[] = (string) t('Configuração de login dual gravada.');
+  }
+  else {
+    $messages[] = (string) t('Configuração de login dual já ok.');
+  }
+
+  return implode(' ', $messages);
+}
+
+/**
+ * Mostra o e-mail nas listagens administrativas de pessoas.
+ */
+function _custom_configs_090_prefer_email_in_admin_views(): string {
+  $changed = [];
+
+  $people = \Drupal\views\Entity\View::load('user_admin_people');
+  if ($people) {
+    $displays = $people->get('display');
+    $touched = FALSE;
+    foreach ($displays as $display_id => &$display) {
+      if (!isset($display['display_options']['fields']) && $display_id !== 'default') {
+        continue;
+      }
+      $fields = &$display['display_options']['fields'];
+      if (isset($fields['name']) && ($fields['name']['label'] ?? '') !== 'Identificador interno') {
+        $fields['name']['label'] = 'Identificador interno';
+        $touched = TRUE;
+      }
+      if (isset($fields['mail'])) {
+        if (!empty($fields['mail']['exclude']) || ($fields['mail']['label'] ?? '') !== 'E-mail') {
+          $fields['mail']['exclude'] = FALSE;
+          $fields['mail']['label'] = 'E-mail';
+          $touched = TRUE;
+        }
+      }
+      if (isset($display['display_options']['style']['options']['columns']) && !isset($display['display_options']['style']['options']['columns']['mail'])) {
+        $columns = $display['display_options']['style']['options']['columns'];
+        $reordered = [];
+        foreach ($columns as $key => $value) {
+          $reordered[$key] = $value;
+          if ($key === 'name') {
+            $reordered['mail'] = 'mail';
+          }
+        }
+        if (!isset($reordered['mail'])) {
+          $reordered['mail'] = 'mail';
+        }
+        $display['display_options']['style']['options']['columns'] = $reordered;
+        $display['display_options']['style']['options']['info']['mail'] = [
+          'sortable' => TRUE,
+          'default_sort_order' => 'asc',
+          'align' => '',
+          'separator' => '',
+          'empty_column' => FALSE,
+          'responsive' => '',
+        ];
+        $touched = TRUE;
+      }
+      unset($fields);
+    }
+    unset($display);
+    if ($touched) {
+      $people->set('display', $displays);
+      $people->save();
+      $changed[] = 'user_admin_people';
+    }
+  }
+
+  foreach (['who_s_online', 'who_s_new'] as $view_id) {
+    $view = \Drupal\views\Entity\View::load($view_id);
+    if (!$view) {
+      continue;
+    }
+    $displays = $view->get('display');
+    $fields = $displays['default']['display_options']['fields'] ?? [];
+    $needs = empty($fields['mail']) || !empty($fields['name']['exclude']) === FALSE;
+    if (!$needs && !empty($fields['mail']) && empty($fields['mail']['exclude'])) {
+      continue;
+    }
+    if (isset($fields['name'])) {
+      $fields['name']['exclude'] = TRUE;
+    }
+    $fields['mail'] = [
+      'id' => 'mail',
+      'table' => 'users_field_data',
+      'field' => 'mail',
+      'relationship' => 'none',
+      'group_type' => 'group',
+      'admin_label' => '',
+      'entity_type' => 'user',
+      'entity_field' => 'mail',
+      'plugin_id' => 'field',
+      'label' => '',
+      'exclude' => FALSE,
+      'alter' => [
+        'alter_text' => FALSE,
+        'text' => '',
+        'make_link' => FALSE,
+        'path' => '',
+        'absolute' => FALSE,
+        'external' => FALSE,
+        'replace_spaces' => FALSE,
+        'path_case' => 'none',
+        'trim_whitespace' => FALSE,
+        'alt' => '',
+        'rel' => '',
+        'link_class' => '',
+        'prefix' => '',
+        'suffix' => '',
+        'target' => '',
+        'nl2br' => FALSE,
+        'max_length' => 0,
+        'word_boundary' => TRUE,
+        'ellipsis' => TRUE,
+        'more_link' => FALSE,
+        'more_link_text' => '',
+        'more_link_path' => '',
+        'strip_tags' => FALSE,
+        'trim' => FALSE,
+        'preserve_tags' => '',
+        'html' => FALSE,
+      ],
+      'element_type' => '',
+      'element_class' => '',
+      'element_label_type' => '',
+      'element_label_class' => '',
+      'element_label_colon' => FALSE,
+      'element_wrapper_type' => '',
+      'element_wrapper_class' => '',
+      'element_default_classes' => TRUE,
+      'empty' => '',
+      'hide_empty' => FALSE,
+      'empty_zero' => FALSE,
+      'hide_alter_empty' => TRUE,
+      'click_sort_column' => 'value',
+      'type' => 'basic_string',
+      'settings' => [],
+      'group_column' => 'value',
+      'group_columns' => [],
+      'group_rows' => TRUE,
+      'delta_limit' => 0,
+      'delta_offset' => 0,
+      'delta_reversed' => FALSE,
+      'delta_first_last' => FALSE,
+      'multi_type' => 'separator',
+      'separator' => ', ',
+      'field_api_classes' => FALSE,
+    ];
+    $displays['default']['display_options']['fields'] = $fields;
+    $view->set('display', $displays);
+    $view->save();
+    $changed[] = $view_id;
+  }
+
+  return $changed === []
+    ? (string) t('Views administrativas já mostram o e-mail.')
+    : (string) t('Views administrativas atualizadas: @views.', ['@views' => implode(', ', $changed)]);
+}
+
+/**
+ * Traduz o aviso de login por nome de usuário desativado.
+ */
+function _custom_configs_090_translate_username_login_disabled(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('locale')) {
+    return (string) t('Locale ausente; tradução do aviso de login não gravada.');
+  }
+
+  $source = 'Login by username has been disabled. Use your email address instead.';
+  $translated = 'O login pelo nome de usuário foi desativado. Use o e-mail da conta.';
+  $storage = \Drupal::service('locale.storage');
+  $strings = $storage->getStrings(['source' => $source]);
+  $string = $strings ? reset($strings) : $storage->createString(['source' => $source])->save();
+
+  $existing = $storage->findTranslation([
+    'lid' => $string->lid,
+    'language' => 'pt-br',
+  ]);
+  if ($existing && !$existing->isNew() && (string) $existing->getString() === $translated) {
+    return (string) t('Tradução do aviso de login já ok.');
+  }
+
+  $storage->createTranslation([
+    'lid' => $string->lid,
+    'language' => 'pt-br',
+    'translation' => $translated,
+  ])->save();
+  \Drupal::service('cache.bootstrap')->invalidateAll();
+
+  return (string) t('Tradução do aviso de login gravada.');
+}
+
+/**
  * Garante número, CEP e estado no parágrafo de instituição de ensino.
  */
 function _custom_configs_ensure_instituicao_endereco_11139(): string {

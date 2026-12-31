@@ -1,4 +1,4 @@
-uuid: 8a1c2d3e-4f5b-6789-a0bc-def123450015
+uuid: 99982dff-58b4-4151-8355-4e524e931b4d
 langcode: pt-br
 status: true
 dependencies:
@@ -15,7 +15,7 @@ bundle: user
 label: 'Cursos extracurriculares'
 description: ''
 required: false
-translatable: false
+translatable: true
 default_value: {  }
 default_value_callback: ''
 settings:

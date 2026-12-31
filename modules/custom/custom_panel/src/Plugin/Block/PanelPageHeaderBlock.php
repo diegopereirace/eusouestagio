@@ -11,6 +11,7 @@ use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
+use Drupal\custom_configs\AccountIdentity;
 use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -190,7 +191,7 @@ class PanelPageHeaderBlock extends BlockBase implements ContainerFactoryPluginIn
     ) {
       $conta = $node->get('field_empresa_u')->entity;
       if ($conta instanceof UserInterface) {
-        $contexto['empresa'] = $conta->getDisplayName();
+        $contexto['empresa'] = AccountIdentity::visibleName($conta);
         $contexto['tags'] = Cache::mergeTags($contexto['tags'], $conta->getCacheTags());
       }
     }

@@ -7,16 +7,16 @@ dependencies:
 name: banner_internas
 label: 'Banner Internas'
 effects:
-  010f1a49-075c-4bbd-813d-07295cdbdc20:
-    uuid: 010f1a49-075c-4bbd-813d-07295cdbdc20
+  d94d2f3e-7d65-4c27-b3cb-34cf0e39a8f5:
+    uuid: d94d2f3e-7d65-4c27-b3cb-34cf0e39a8f5
     id: focal_point_scale_and_crop
     weight: 0
     data:
       width: 1800
       height: 500
       crop_type: focal_point
-  1e4db3e7-4338-4aa1-912c-4b4bf2ad5f40:
-    uuid: 1e4db3e7-4338-4aa1-912c-4b4bf2ad5f40
+  f18f63d0-7c6e-4e75-a420-1c22d97b6fb0:
+    uuid: f18f63d0-7c6e-4e75-a420-1c22d97b6fb0
     id: image_convert_avif
     weight: 1
     data:

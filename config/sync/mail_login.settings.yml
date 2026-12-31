@@ -1,0 +1,16 @@
+_core:
+  default_config_hash: aJtnRJ7YIWqXHiSfJ9aKSwJQL8e_r1HaI3YQzYDvpxk
+langcode: pt-br
+mail_login_enabled: 1
+mail_login_case_sensitive: 0
+mail_login_email_only: 0
+mail_login_override_login_labels: 1
+mail_login_username_title: 'E-mail ou nome de usuário'
+mail_login_username_description: 'Informe o e-mail da conta. Quem souber o nome de usuário também pode usá-lo.'
+mail_login_email_only_title: E-mail
+mail_login_email_only_description: ''
+mail_login_password_only_description: 'Digite a senha da conta.'
+mail_login_password_reset_username_title: E-mail
+mail_login_password_reset_username_description: 'As instruções de redefinição serão enviadas ao e-mail da conta.'
+mail_login_password_reset_email_only_title: E-mail
+mail_login_password_reset_email_only_description: 'As instruções de redefinição serão enviadas ao e-mail da conta.'

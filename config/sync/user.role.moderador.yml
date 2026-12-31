@@ -33,6 +33,7 @@ dependencies:
     - taxonomy.vocabulary.tecnologias
   module:
     - block_content
+    - captcha
     - contextual
     - field_ui
     - filter
@@ -57,7 +58,6 @@ permissions:
   - 'administer user display'
   - 'administer users'
   - 'bypass node access'
-  - 'change own username'
   - 'create beneficios_estudantes block content'
   - 'create blog content'
   - 'create como_funciona_bt block content'

@@ -3,6 +3,10 @@ description: 'Módulo de configurações personalizadas para o site'
 type: module
 core_version_requirement: ^10 || ^11
 
+dependencies:
+  - drupal:user
+  - mail_login:mail_login
+
 configure: custom_configs.settings
 
 interface translation project: custom_configs

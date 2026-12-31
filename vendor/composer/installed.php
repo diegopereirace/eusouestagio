@@ -3,7 +3,7 @@
         'name' => 'drupal/project',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '199664239e81acd321c18dd16f5bf543b320c031',
+        'reference' => '22a78c8920eabcfd10eb6ea70d6d52de6bf2b587',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -460,6 +460,15 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
+        'drupal/mail_login' => array(
+            'pretty_version' => '4.2.2',
+            'version' => '4.2.2.0',
+            'reference' => '4.2.2',
+            'type' => 'drupal-module',
+            'install_path' => __DIR__ . '/../../modules/contrib/mail_login',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
         'drupal/mailsystem' => array(
             'pretty_version' => '4.6.0',
             'version' => '4.6.0.0',
@@ -508,7 +517,7 @@
         'drupal/project' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '199664239e81acd321c18dd16f5bf543b320c031',
+            'reference' => '22a78c8920eabcfd10eb6ea70d6d52de6bf2b587',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

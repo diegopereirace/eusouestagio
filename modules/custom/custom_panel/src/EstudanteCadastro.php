@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\custom_panel;
 
 use Drupal\paragraphs\Entity\Paragraph;
+use Drupal\custom_configs\AccountIdentity;
 use Drupal\user\UserInterface;
 
 /**
@@ -53,7 +54,7 @@ final class EstudanteCadastro {
       'numero_cid' => self::fieldVal($user, 'field_numero_cid'),
     ];
 
-    $nome = $dados['nome_completo'] !== '' ? $dados['nome_completo'] : $user->getDisplayName();
+    $nome = $dados['nome_completo'] !== '' ? $dados['nome_completo'] : AccountIdentity::visibleName($user);
     $telefone = $dados['telefone'];
     $resumo = [
       'nome' => $nome,

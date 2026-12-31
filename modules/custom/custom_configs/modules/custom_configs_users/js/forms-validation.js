@@ -126,13 +126,6 @@
 
     var rules = [
       {
-        input: form.querySelector('input[name="name"]'),
-        message: 'Informe o nome de usuário.',
-        validate: function (input) {
-          return input.value.trim().length > 0;
-        }
-      },
-      {
         input: form.querySelector('input[name="mail"]'),
         message: 'Informe um e-mail válido.',
         validate: function (input) {
@@ -266,7 +259,6 @@
   }
 
   function initCandidatoValidation(form) {
-    var nameInput = form.querySelector('input[name="name"]');
     var emailInput = form.querySelector('input[name="mail"]');
     var passInput = form.querySelector('input[name="pass"]');
     var passConfirmInput = form.querySelector('input[name="pass_confirm"]');
@@ -275,13 +267,6 @@
     var termoInput = form.querySelector('input[name="field_termo"]');
 
     var baseRules = [
-      {
-        input: nameInput,
-        message: 'Informe o nome de usuário.',
-        validate: function (input) {
-          return input.value.trim().length >= 3;
-        }
-      },
       {
         input: emailInput,
         message: 'Informe um e-mail válido.',
@@ -425,11 +410,6 @@
         return true;
       }
 
-      if (nameInput && requested.name && nameInput.value.trim() === requested.name && result.nameTaken) {
-        setInvalidState(nameInput, 'Este nome de usuário já está em uso.');
-        available = false;
-      }
-
       if (emailInput && requested.mail && emailInput.value.trim() === requested.mail && result.mailTaken) {
         setInvalidState(emailInput, 'Este e-mail já está em uso.');
         available = false;
@@ -442,16 +422,6 @@
       return consultarDisponibilidade(fields).then(function (result) {
         return applyAvailabilityResult(result, fields);
       });
-    }
-
-    function checkNameAvailability() {
-      if (!nameInput || !validateField(nameInput, 'Informe o nome de usuário.', function (input) {
-        return input.value.trim().length >= 3;
-      })) {
-        return Promise.resolve(true);
-      }
-
-      return checkAvailability({ name: nameInput.value.trim() });
     }
 
     function checkMailAvailability() {
@@ -469,12 +439,6 @@
         validateField(rule.input, rule.message, rule.validate);
       });
     });
-
-    if (nameInput) {
-      nameInput.addEventListener('blur', function () {
-        checkNameAvailability();
-      });
-    }
 
     if (emailInput) {
       emailInput.addEventListener('blur', function () {
@@ -592,9 +556,6 @@
       markChecking();
 
       var payload = {};
-      if (nameInput) {
-        payload.name = nameInput.value.trim();
-      }
       if (emailInput) {
         payload.mail = emailInput.value.trim();
       }

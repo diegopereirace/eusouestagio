@@ -13,7 +13,10 @@ $empresas = $node_storage->loadByProperties(['type' => 'empresa']);
 $users = 0;
 for ($i = 1; $i <= 15; $i++) {
   $pad = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
-  $found = $user_storage->loadByProperties(['name' => 'empresa-seed-' . $pad]);
+  $found = $user_storage->loadByProperties(['mail' => 'empresa-seed-' . $pad . '@example.local']);
+  if (!$found) {
+    $found = $user_storage->loadByProperties(['name' => 'empresa-seed-' . $pad]);
+  }
   if ($found) {
     $users++;
   }

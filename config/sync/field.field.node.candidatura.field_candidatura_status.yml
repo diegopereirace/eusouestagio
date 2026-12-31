@@ -6,7 +6,6 @@ dependencies:
     - field.storage.node.field_candidatura_status
     - node.type.candidatura
   module:
-    - node
     - options
 id: node.candidatura.field_candidatura_status
 field_name: field_candidatura_status

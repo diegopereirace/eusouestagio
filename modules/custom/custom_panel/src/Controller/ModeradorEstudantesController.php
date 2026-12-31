@@ -5,6 +5,7 @@ namespace Drupal\custom_panel\Controller;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Database\Query\PagerSelectExtender;
 use Drupal\Core\Url;
+use Drupal\custom_configs\AccountIdentity;
 use Drupal\custom_panel\EstudanteCadastro;
 use Drupal\user\UserInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -80,7 +81,7 @@ class ModeradorEstudantesController extends ControllerBase
     foreach ($records as $record) {
       $nome = trim((string) ($record->nome ?? ''));
       if ($nome === '') {
-        $nome = (string) $record->username;
+        $nome = trim((string) $record->mail);
       }
       $uid = (int) $record->uid;
       $cache_tags[] = 'user:' . $uid;
@@ -155,7 +156,7 @@ class ModeradorEstudantesController extends ControllerBase
     if ($user->hasField('field_nome_completo') && !$user->get('field_nome_completo')->isEmpty()) {
       return (string) $user->get('field_nome_completo')->value;
     }
-    return $user->getDisplayName();
+    return AccountIdentity::visibleName($user);
   }
 
   /**

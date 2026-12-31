@@ -1,4 +1,4 @@
-uuid: 8a1c2d3e-4f5b-6789-a0bc-def123450013
+uuid: 36a24e6b-a271-42eb-942d-f2b3c5499252
 langcode: pt-br
 status: true
 dependencies:
@@ -13,7 +13,7 @@ bundle: user
 label: 'Duração do curso'
 description: ''
 required: false
-translatable: false
+translatable: true
 default_value: {  }
 default_value_callback: ''
 settings: {  }

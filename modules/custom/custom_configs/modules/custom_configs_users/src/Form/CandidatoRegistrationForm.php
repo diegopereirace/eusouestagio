@@ -13,6 +13,7 @@ use Drupal\Component\Utility\Xss;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\paragraphs\Entity\Paragraph;
+use Drupal\custom_configs\AccountIdentity;
 use Drupal\custom_configs_users\CandidatoLinhaParagraph;
 use Drupal\custom_configs_users\PrevisaoFormaturaAnos;
 use Drupal\user\Entity\Role;
@@ -298,19 +299,6 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_acesso']['row'] = [
             '#type' => 'container',
             '#attributes' => ['class' => ['row', 'g-3', 'g-lg-4']],
-        ];
-
-        $form['section_acesso']['row']['col_name'] = [
-            '#type' => 'container',
-            '#attributes' => ['class' => ['col-12', 'col-md-6']],
-        ];
-        $form['section_acesso']['row']['col_name']['name'] = [
-            '#type' => 'textfield',
-            '#title' => $this->t('Nome de usuário'),
-            '#required' => TRUE,
-            '#required_error' => $this->t('Informe o nome de usuário.'),
-            '#maxlength' => 60,
-            '#attributes' => ['class' => ['form-control']],
         ];
 
         $form['section_acesso']['row']['col_mail'] = [
@@ -1417,26 +1405,14 @@ class CandidatoRegistrationForm extends FormBase
 
     public function validateForm(array &$form, FormStateInterface $form_state)
     {
-        $name = trim((string) $form_state->getValue('name'));
         $mail = trim((string) $form_state->getValue('mail'));
         $pass = (string) $form_state->getValue('pass');
         $pass_confirm = (string) $form_state->getValue('pass_confirm');
         $verify_mail = (bool) \Drupal::config('user.settings')->get('verify_mail');
 
         // Acesso.
-        if (mb_strlen($name) < 3) {
-            $form_state->setErrorByName('name', $this->t('O nome de usuário deve ter pelo menos 3 caracteres.'));
-        }
-
         if (!\Drupal::service('email.validator')->isValid($mail)) {
             $form_state->setErrorByName('mail', $this->t('Informe um endereço de e-mail válido.'));
-        }
-
-        $existing_name = \Drupal::entityTypeManager()
-            ->getStorage('user')
-            ->loadByProperties(['name' => $name]);
-        if (!empty($existing_name)) {
-            $form_state->setErrorByName('name', $this->t('Este nome de usuário já está em uso.'));
         }
 
         $existing_mail = \Drupal::entityTypeManager()
@@ -1677,7 +1653,7 @@ class CandidatoRegistrationForm extends FormBase
         ];
 
         $user_values = [
-            'name' => trim((string) $form_state->getValue('name')),
+            'name' => AccountIdentity::internalNameFromMail(trim((string) $form_state->getValue('mail'))),
             'mail' => trim((string) $form_state->getValue('mail')),
             'init' => trim((string) $form_state->getValue('mail')),
             'pass' => $account_password,

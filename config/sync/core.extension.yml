@@ -39,6 +39,7 @@ module:
   language: 0
   link: 0
   locale: 0
+  mail_login: 0
   mailsystem: 0
   menu_link_content: 0
   menu_ui: 0
@@ -58,12 +59,14 @@ module:
   recaptcha_v3: 0
   search: 0
   search_node: 0
+  search_user: 0
   shortcut: 0
   smtp: 0
   standard: 0
   system: 0
   taxonomy: 0
   text: 0
+  text_with_summary: 0
   token: 0
   toolbar: 0
   twig_tweak: 0

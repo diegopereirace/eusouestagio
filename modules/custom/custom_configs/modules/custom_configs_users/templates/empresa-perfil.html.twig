@@ -17,7 +17,7 @@
       <img src="{{ dados.logo_url }}" alt="{{ dados.nome_fantasia ?: dados.razao_social }}" width="72" height="72" class="rounded border object-fit-contain bg-white" loading="lazy">
     {% endif %}
     <div>
-      <h2 class="mb-0">{{ dados.razao_social ?: user.name.value }}</h2>
+      <h2 class="mb-0">{{ dados.razao_social ?: dados.nome_fantasia ?: user.mail.value }}</h2>
       {% if dados.nome_fantasia %}
         <p class="text-muted mb-0">{{ dados.nome_fantasia }}</p>
       {% endif %}

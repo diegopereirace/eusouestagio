@@ -6,6 +6,7 @@ namespace Drupal\custom_configs_users;
 
 use Drupal\Core\State\StateInterface;
 use Drupal\Core\Url;
+use Drupal\custom_configs\AccountIdentity;
 use Drupal\user\Entity\User;
 use Drupal\user\UserDataInterface;
 
@@ -66,7 +67,7 @@ final class CadastroAdaptacaoMailer {
         $nome = trim((string) $user->get('field_nome_completo')->value);
       }
       if ($nome === '') {
-        $nome = $user->getDisplayName();
+        $nome = AccountIdentity::visibleName($user);
       }
 
       $result = $mail_manager->mail(

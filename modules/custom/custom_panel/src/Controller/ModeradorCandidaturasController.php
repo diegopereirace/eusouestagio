@@ -7,6 +7,7 @@ use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Database\Query\PagerSelectExtender;
 use Drupal\Core\Database\Query\SelectInterface;
 use Drupal\Core\Url;
+use Drupal\custom_configs\AccountIdentity;
 use Drupal\custom_panel\EstudanteCadastro;
 use Drupal\node\NodeInterface;
 use Drupal\user\UserInterface;
@@ -195,7 +196,7 @@ class ModeradorCandidaturasController extends ControllerBase
 
         $rows[] = [
           'candidatura_nid' => $candidatura->id(),
-          'candidato_nome'  => $pessoa ? $pessoa->getDisplayName() : '—',
+          'candidato_nome'  => $pessoa ? AccountIdentity::visibleName($pessoa) : '—',
           'candidato_email' => $email,
           'candidato_telefone' => $telefone !== '' ? $telefone : '—',
           'curso'           => $curso,
@@ -548,7 +549,7 @@ class ModeradorCandidaturasController extends ControllerBase
       $conta = $vaga->get('field_empresa_u')->entity;
       if ($conta instanceof UserInterface) {
         $cache_tags = Cache::mergeTags($cache_tags, $conta->getCacheTags());
-        return $conta->getDisplayName();
+        return AccountIdentity::visibleName($conta);
       }
     }
     return '';

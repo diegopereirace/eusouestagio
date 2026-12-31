@@ -5,9 +5,6 @@ dependencies:
   config:
     - field.storage.node.field_candidatura_candidato
     - node.type.candidatura
-  module:
-    - node
-    - user
 id: node.candidatura.field_candidatura_candidato
 field_name: field_candidatura_candidato
 entity_type: node

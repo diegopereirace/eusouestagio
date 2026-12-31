@@ -263,6 +263,7 @@ class CandidatoEditForm extends FormBase
       '#title' => $this->t('E-mail'),
       '#required' => TRUE,
       '#default_value' => $user->getEmail(),
+      '#description' => $this->t('Este e-mail é o seu acesso à plataforma.'),
       '#attributes' => ['class' => ['form-control']],
     ];
 

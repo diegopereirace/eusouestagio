@@ -59,7 +59,10 @@ function custom_panel_form_user_login_form_alter(array &$form, FormStateInterfac
     $form['name']['#attributes']['class'][] = 'form-control';
     $form['name']['#attributes']['class'][] = 'form-control-lg';
     $form['name']['#attributes']['class'][] = 'rounded-3';
-    $form['name']['#attributes']['placeholder'] = t('Digite seu e-mail ou usuário');
+    $form['name']['#title'] = t('E-mail ou nome de usuário');
+    $form['name']['#attributes']['placeholder'] = t('Digite seu e-mail ou nome de usuário');
+    $form['name']['#description'] = t('Informe o e-mail da conta. Quem souber o nome de usuário também pode usá-lo.');
+    $form['name']['#maxlength'] = 254;
 
     $form['pass']['#attributes']['class'][] = 'form-control';
     $form['pass']['#attributes']['class'][] = 'form-control-lg';
@@ -92,6 +95,21 @@ function custom_panel_form_user_logout_confirm_alter(array &$form, FormStateInte
     }
     else {
         $form['actions']['cancel']['#attributes']['class'] = ['logout-card__cancel'];
+    }
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for user_pass.
+ *
+ * Recuperação de senha identificada pelo e-mail.
+ */
+function custom_panel_form_user_pass_alter(array &$form, FormStateInterface $form_state, $form_id): void
+{
+    if (isset($form['name'])) {
+        $form['name']['#title'] = t('E-mail');
+        $form['name']['#description'] = t('Informe o e-mail da sua conta. Enviaremos as instruções para redefinir a senha.');
+        $form['name']['#attributes']['placeholder'] = t('Digite seu e-mail');
+        $form['name']['#attributes']['class'][] = 'form-control';
     }
 }
 
@@ -924,7 +942,7 @@ function custom_panel_node_update(EntityInterface $node): void
     }
 
     $params = [
-        'candidato_nome' => $candidato->getDisplayName(),
+        'candidato_nome' => \Drupal\custom_configs\AccountIdentity::visibleName($candidato),
         'vaga_titulo'    => $vaga->label(),
         'vaga_url'       => custom_configs_mail_absolute_url($vaga->toUrl('canonical')),
         'status_label'   => $status_labels[$new_status] ?? $new_status,

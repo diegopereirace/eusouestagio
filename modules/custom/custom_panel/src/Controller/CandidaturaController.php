@@ -76,7 +76,7 @@ class CandidaturaController extends ControllerBase
     $account = $this->entityTypeManager()->getStorage('user')->load($uid);
     if ($account instanceof UserInterface && !empty($account->getEmail())) {
       $params = [
-        'candidato_nome' => $account->getDisplayName(),
+        'candidato_nome' => \Drupal\custom_configs\AccountIdentity::visibleName($account),
         'vaga_titulo'    => $vaga->label(),
         'vaga_url'       => custom_configs_mail_absolute_url($vaga->toUrl('canonical')),
       ];

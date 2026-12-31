@@ -5,6 +5,7 @@ namespace Drupal\custom_panel\Controller;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Mail\MailManagerInterface;
 use Drupal\custom_candidaturas\CandidaturasManager;
+use Drupal\custom_configs\AccountIdentity;
 use Drupal\node\NodeInterface;
 use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -147,10 +148,13 @@ class VagasAplicadasController extends ControllerBase
       ], 409); // 409 Conflict — UI trata como candidatura já enviada.
     }
 
+    $account = $this->entityTypeManager()->getStorage('user')->load($uid);
+    $candidato_nome = AccountIdentity::visibleName($account instanceof UserInterface ? $account : NULL);
+
     // Cria o novo nó de candidatura.
     $candidatura = $storage->create([
       'type'        => 'candidatura',
-      'title'       => 'Candidatura de ' . $user->getAccountName() . ' para ' . $node->label(),
+      'title'       => 'Candidatura de ' . $candidato_nome . ' para ' . $node->label(),
       'status'      => 1, // Publicado
       'field_candidatura_candidato' => $uid,
       'field_candidatura_vaga'      => $nid,
@@ -168,7 +172,7 @@ class VagasAplicadasController extends ControllerBase
         $account->getEmail(),
         $account->getPreferredLangcode(),
         [
-          'candidato_nome' => $account->getDisplayName(),
+          'candidato_nome' => AccountIdentity::visibleName($account),
           'vaga_titulo' => $node->label(),
           'vaga_url' => custom_configs_mail_absolute_url($node->toUrl('canonical')),
         ]

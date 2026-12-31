@@ -1,6 +1,9 @@
 <?php
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\custom_configs\AccountIdentity;
+use Drupal\custom_configs\LoginIdentifierResolver;
+use Drupal\user\UserInterface;
 
 /**
  * Implements hook_cron().
@@ -44,6 +47,11 @@ function custom_configs_users_theme(): array
  */
 function custom_configs_users_form_user_form_alter(array &$form, FormStateInterface $form_state, $form_id)
 {
+    _custom_configs_users_prepare_account_identity_fields($form);
+    if (isset($form['#entity']) && $form['#entity'] instanceof UserInterface && $form['#entity']->isNew()) {
+        $form['#validate'][] = '_custom_configs_users_generate_internal_name_validate';
+    }
+
     // Foto do perfil é sempre opcional na edição (admin e front).
     if (isset($form['user_picture'])) {
         $form['user_picture']['#required'] = FALSE;
@@ -235,7 +243,7 @@ function custom_configs_users_mail_alter(array &$message): void
     $account_name = '';
     $account = $message['params']['account'] ?? NULL;
     if (is_object($account) && method_exists($account, 'getDisplayName')) {
-        $account_name = (string) $account->getDisplayName();
+        $account_name = AccountIdentity::visibleName($account instanceof UserInterface ? $account : NULL);
     }
 
     $paragraphs = [
@@ -354,4 +362,190 @@ function custom_configs_users_mail(string $key, array &$message, array $params):
         $perfil_url,
         (string) t('Completar cadastro'),
     );
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for user_register_form.
+ */
+function custom_configs_users_form_user_register_form_alter(array &$form, FormStateInterface $form_state, $form_id): void {
+    _custom_configs_users_prepare_account_identity_fields($form);
+    $form['#validate'][] = '_custom_configs_users_generate_internal_name_validate';
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_presave() for user.
+ *
+ * Conta nova sem nome interno recebe um identificador derivado do e-mail.
+ */
+function custom_configs_users_user_presave(UserInterface $user): void {
+    if (!$user->isNew()) {
+        return;
+    }
+
+    $name = trim((string) $user->getAccountName());
+    $mail = trim((string) $user->getEmail());
+    if ($name === '' && $mail !== '') {
+        $user->setUsername(AccountIdentity::internalNameFromMail($mail));
+    }
+}
+
+/**
+ * Esconde o nome interno na criação e deixa claro que o acesso é o e-mail.
+ */
+function _custom_configs_users_prepare_account_identity_fields(array &$form): void {
+    $is_new = FALSE;
+    if (isset($form['#entity']) && $form['#entity'] instanceof UserInterface) {
+        $is_new = $form['#entity']->isNew();
+    }
+
+    if (isset($form['account']['name'])) {
+        if ($is_new) {
+            $form['account']['name']['#access'] = FALSE;
+            $form['account']['name']['#required'] = FALSE;
+        }
+        else {
+            $form['account']['name']['#description'] = t('Identificador interno. O acesso à plataforma pode ser pelo e-mail ou por este nome.');
+        }
+    }
+
+    if (isset($form['account']['mail'])) {
+        $form['account']['mail']['#description'] = t('Este e-mail é o acesso à plataforma.');
+    }
+}
+
+/**
+ * Gera o nome interno quando o formulário administrativo não o informa.
+ */
+function _custom_configs_users_generate_internal_name_validate(array &$form, FormStateInterface $form_state): void {
+    $name = trim((string) $form_state->getValue('name'));
+    $mail = trim((string) $form_state->getValue('mail'));
+    if ($name === '' && $mail !== '') {
+        $form_state->setValue('name', AccountIdentity::internalNameFromMail($mail));
+    }
+}
+
+/**
+ * Implements hook_form_user_login_form_alter().
+ *
+ * Relê o POST original e regrava uid depois do validador do mail_login.
+ */
+function custom_configs_users_form_user_login_form_alter(array &$form, FormStateInterface $form_state, string $form_id): void {
+    $form['#after_build'][] = '_custom_configs_users_login_reorder_validate';
+    _custom_configs_users_login_place_validate($form);
+}
+
+/**
+ * Reordena o validador depois de todos os form alters.
+ */
+function _custom_configs_users_login_reorder_validate(array $form, FormStateInterface $form_state): array {
+    _custom_configs_users_login_place_validate($form);
+    return $form;
+}
+
+/**
+ * Coloca o validador dual imediatamente antes de ::validateFinal.
+ */
+function _custom_configs_users_login_place_validate(array &$form): void {
+    $validate = $form['#validate'] ?? [];
+    $validate = array_values(array_filter(
+        $validate,
+        static fn($callback): bool => $callback !== '_custom_configs_users_login_identifier_validate',
+    ));
+    $final_i = array_search('::validateFinal', $validate, TRUE);
+    if ($final_i === FALSE) {
+        $validate[] = '_custom_configs_users_login_identifier_validate';
+    }
+    else {
+        array_splice($validate, (int) $final_i, 0, ['_custom_configs_users_login_identifier_validate']);
+    }
+    $form['#validate'] = $validate;
+}
+
+/**
+ * Autentica pelo identificador original, com prioridade ao e-mail.
+ */
+function _custom_configs_users_login_identifier_validate(array &$form, FormStateInterface $form_state): void {
+    if ($form_state->get('flood_control_triggered')) {
+        return;
+    }
+
+    $posted = \Drupal::request()->request->get('name');
+    $identifier = is_string($posted) ? trim($posted) : trim((string) $form_state->getValue('name'));
+    $password = trim((string) $form_state->getValue('pass'));
+    if ($identifier === '' || $password === '') {
+        $form_state->set('uid', FALSE);
+        return;
+    }
+
+    $resolver = \Drupal::service('custom_configs.login_identifier_resolver');
+    if (!$resolver instanceof LoginIdentifierResolver) {
+        $form_state->set('uid', FALSE);
+        return;
+    }
+
+    $account = $resolver->resolve($identifier);
+    if (!$account instanceof UserInterface || !$account->isActive()) {
+        $form_state->set('uid', FALSE);
+        return;
+    }
+
+    $flood_config = \Drupal::config('user.flood');
+    if ($flood_config->get('uid_only')) {
+        $flood_identifier = $account->id();
+    }
+    else {
+        $flood_identifier = $account->id() . '-' . \Drupal::request()->getClientIp();
+    }
+    $form_state->set('flood_control_user_identifier', $flood_identifier);
+
+    if (!\Drupal::service('user.flood_control')->isAllowed('user.failed_login_user', $flood_config->get('user_limit'), $flood_config->get('user_window'), $flood_identifier)) {
+        $form_state->set('flood_control_triggered', 'user');
+        $form_state->set('uid', FALSE);
+        return;
+    }
+
+    $authenticated = \Drupal::service('user.auth')->authenticateAccount($account, $password);
+    $form_state->set('uid', $authenticated ? $account->id() : FALSE);
+}
+
+/**
+ * Implements hook_form_user_pass_alter().
+ *
+ * A recuperação aceita só e-mail e nunca carrega conta pelo nome.
+ */
+function custom_configs_users_form_user_pass_alter(array &$form, FormStateInterface $form_state, string $form_id): void {
+    $form['#validate'][] = '_custom_configs_users_password_reset_email_validate';
+}
+
+/**
+ * Recusa nome de usuário e resolve a conta somente pelo e-mail.
+ */
+function _custom_configs_users_password_reset_email_validate(array &$form, FormStateInterface $form_state): void {
+    if ($form_state->getErrors()) {
+        return;
+    }
+
+    $value = trim((string) $form_state->getValue('name'));
+    $email_validator = \Drupal::service('email.validator');
+    if ($value === '' || !$email_validator->isValid($value)) {
+        $form_state->setErrorByName('name', t('Informe o e-mail da conta. O nome de usuário não serve para recuperar a senha.'));
+        $form_state->setValueForElement(['#parents' => ['account']], NULL);
+        return;
+    }
+
+    $resolver = \Drupal::service('custom_configs.login_identifier_resolver');
+    $account = NULL;
+    if ($resolver instanceof LoginIdentifierResolver) {
+        $found = $resolver->resolve($value);
+        if ($found instanceof UserInterface && strcasecmp(trim((string) $found->getEmail()), $value) === 0) {
+            $account = $found;
+        }
+    }
+
+    if ($account instanceof UserInterface && $account->isActive()) {
+        $form_state->setValueForElement(['#parents' => ['account']], $account);
+        return;
+    }
+
+    $form_state->setValueForElement(['#parents' => ['account']], NULL);
 }

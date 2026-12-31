@@ -5,6 +5,8 @@ dependencies:
   config:
     - field.field.taxonomy_term.curso.field_icone_fa
     - taxonomy.vocabulary.curso
+  module:
+    - text
 id: taxonomy_term.curso.default
 targetEntityType: taxonomy_term
 bundle: curso

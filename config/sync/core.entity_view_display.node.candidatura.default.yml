@@ -8,7 +8,6 @@ dependencies:
     - field.field.node.candidatura.field_candidatura_vaga
     - node.type.candidatura
   module:
-    - node
     - options
     - user
 id: node.candidatura.default

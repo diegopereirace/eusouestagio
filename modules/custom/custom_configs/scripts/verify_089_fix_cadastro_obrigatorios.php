@@ -58,8 +58,9 @@ $cadastro = \Drupal::classResolver()->getInstanceFromDefinition(CandidatoRegistr
 $build_state = new FormState();
 $built = $cadastro->buildForm([], $build_state);
 
+$check($encontrar($built, 'name') === NULL, 'cadastro não pede nome de usuário');
+
 $obrigatorios = [
-  'name',
   'mail',
   'field_nome_completo',
   'field_telefone',
@@ -113,7 +114,6 @@ $tem_erro = static function (array $errors, string $name): bool {
 $valores_minimos = static function (array $extra = []): array {
   $suffix = bin2hex(random_bytes(4));
   return $extra + [
-    'name' => 'verify089' . $suffix,
     'mail' => 'verify089-' . $suffix . '@example.invalid',
     'field_termo' => 1,
     'field_nome_completo' => 'Visitante Verificacao',

@@ -1,4 +1,4 @@
-uuid: 8a1c2d3e-4f5b-6789-a0bc-def123450014
+uuid: ce492dd2-a241-4041-8411-a7091708068d
 langcode: pt-br
 status: true
 dependencies:
@@ -13,7 +13,7 @@ bundle: user
 label: 'Número da matrícula'
 description: ''
 required: false
-translatable: false
+translatable: true
 default_value: {  }
 default_value_callback: ''
 settings: {  }

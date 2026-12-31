@@ -1,4 +1,4 @@
-uuid: 4c2357d3-3b68-4904-bde7-02b054763c4d
+uuid: 0b74df05-f361-4ee3-992b-3a680cc2f757
 langcode: pt-br
 status: true
 dependencies:
@@ -7,16 +7,16 @@ dependencies:
 name: banner_hero_mobile_4x3_sm
 label: 'Banner hero mobile 4:3 sm (480x360)'
 effects:
-  7346d42b-2052-4f2c-8300-cba7f8567553:
-    uuid: 7346d42b-2052-4f2c-8300-cba7f8567553
+  dc1d5f4e-4352-4e5b-b869-3ff4761d943b:
+    uuid: dc1d5f4e-4352-4e5b-b869-3ff4761d943b
     id: focal_point_scale_and_crop
     weight: 0
     data:
       width: 480
       height: 360
       crop_type: focal_point
-  9c378086-5386-4dc1-9ee1-3e2fba5876c1:
-    uuid: 9c378086-5386-4dc1-9ee1-3e2fba5876c1
+  774864ec-e9fe-4196-87ab-7f06efdc3e36:
+    uuid: 774864ec-e9fe-4196-87ab-7f06efdc3e36
     id: image_convert_avif
     weight: 1
     data:

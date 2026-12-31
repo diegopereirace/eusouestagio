@@ -9,6 +9,7 @@ use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Mail\MailManagerInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\Url;
+use Drupal\custom_configs\AccountIdentity;
 use Drupal\custom_configs\Mail\AlertRecipients;
 use Drupal\node\NodeInterface;
 use Drupal\user\UserInterface;
@@ -208,7 +209,7 @@ class CandidaturasManager
         $tem_empresa  = TRUE;
         $empresa_nome = $empresa->hasField('field_nome_fantasia') && !$empresa->get('field_nome_fantasia')->isEmpty()
           ? (string) $empresa->get('field_nome_fantasia')->value
-          : $empresa->getDisplayName();
+          : AccountIdentity::visibleName($empresa);
         $empresa_mail = (string) $empresa->getEmail();
       }
     }
@@ -283,6 +284,6 @@ class CandidaturasManager
       return trim((string) $candidato->get('field_nome_completo')->value);
     }
 
-    return $candidato->getDisplayName();
+    return AccountIdentity::visibleName($candidato);
   }
 }

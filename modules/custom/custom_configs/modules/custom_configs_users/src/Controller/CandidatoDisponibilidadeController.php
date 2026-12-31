@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
- * Informa se nome de usuário e e-mail ainda podem ser usados no cadastro.
+ * Informa se o e-mail ainda pode ser usado no cadastro.
  */
 final class CandidatoDisponibilidadeController extends ControllerBase {
 
@@ -38,7 +38,7 @@ final class CandidatoDisponibilidadeController extends ControllerBase {
   }
 
   /**
-   * Confere unicidade de usuário e e-mail antes do envio do cadastro.
+   * Confere unicidade de e-mail antes do envio do cadastro.
    */
   public function check(Request $request): JsonResponse {
     $headers = [
@@ -59,14 +59,6 @@ final class CandidatoDisponibilidadeController extends ControllerBase {
     $result = [];
     $storage = $this->entityTypeManager()->getStorage('user');
 
-    if (array_key_exists('name', $payload)) {
-      $name = trim((string) $payload['name']);
-      $result['nameTaken'] = FALSE;
-      if (mb_strlen($name) >= 3 && mb_strlen($name) <= 60) {
-        $result['nameTaken'] = $storage->loadByProperties(['name' => $name]) !== [];
-      }
-    }
-
     if (array_key_exists('mail', $payload)) {
       $mail = trim((string) $payload['mail']);
       $result['mailTaken'] = FALSE;
@@ -76,7 +68,7 @@ final class CandidatoDisponibilidadeController extends ControllerBase {
     }
 
     if ($result === []) {
-      return new JsonResponse(['message' => 'Informe o nome de usuário ou o e-mail.'], 400, $headers);
+      return new JsonResponse(['message' => 'Informe o e-mail.'], 400, $headers);
     }
 
     return new JsonResponse($result, 200, $headers);

@@ -7,6 +7,7 @@ use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Element;
 use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\custom_configs_users\CandidatoLinhaParagraph;
 use Drupal\custom_configs_users\PrevisaoFormaturaAnos;
 use Drupal\paragraphs\Entity\Paragraph;
 use Drupal\user\Entity\User;
@@ -1262,37 +1263,104 @@ class CandidatoEditForm extends FormBase
     }
 
     $this->validateInstitutionRows($form_state);
+    $this->validateCursoRows($form_state);
+    $this->validateExperienciaRows($form_state);
   }
 
   /**
-   * Linha de instituição vazia é ignorada; linha pela metade é recusada.
+   * Linha vazia é ignorada. Linha já gravada pode continuar incompleta.
+   * Linha nova pela metade é recusada.
    */
   private function validateInstitutionRows(FormStateInterface $form_state): void
   {
-    $num_instituicoes = $form_state->get('num_instituicoes') ?? 1;
-    $keys = [
-      'inst_nome_',
-      'inst_endereco_',
-      'inst_numero_',
-      'inst_cep_',
-      'inst_bairro_',
-      'inst_cidade_',
-      'inst_estado_',
-    ];
+    $this->validateLinhasParagraph(
+      $form_state,
+      (int) ($form_state->get('num_instituicoes') ?? 1),
+      $this->existingParagraphIds($form_state, 'existing_inst_ids', 'field_instituicao_ensino'),
+      CandidatoLinhaParagraph::INSTITUICAO,
+      CandidatoLinhaParagraph::INSTITUICAO,
+      $this->t('Preencha todos os campos desta instituição ou deixe a linha em branco.')
+    );
+  }
 
-    for ($i = 0; $i < $num_instituicoes; $i++) {
-      $values = [];
-      foreach ($keys as $prefix) {
-        $values[$prefix] = trim((string) $form_state->getValue($prefix . $i));
-      }
-      $filled = array_filter($values, static fn(string $value): bool => $value !== '');
-      if ($filled === []) {
+  /**
+   * Linha de curso vazia é ignorada; linha nova pela metade é recusada.
+   */
+  private function validateCursoRows(FormStateInterface $form_state): void
+  {
+    $this->validateLinhasParagraph(
+      $form_state,
+      (int) ($form_state->get('num_cursos') ?? 1),
+      $this->existingParagraphIds($form_state, 'existing_cursos_ids', 'field_cursos_extracurriculares'),
+      CandidatoLinhaParagraph::CURSO,
+      CandidatoLinhaParagraph::CURSO,
+      $this->t('Preencha todos os campos deste curso ou deixe a linha em branco.')
+    );
+  }
+
+  /**
+   * Linha de experiência vazia é ignorada; linha nova pela metade é recusada.
+   *
+   * A data de término pode ficar em branco quando a pessoa ainda está no emprego.
+   * Experiência já gravada incompleta continua salvável.
+   */
+  private function validateExperienciaRows(FormStateInterface $form_state): void
+  {
+    $this->validateLinhasParagraph(
+      $form_state,
+      (int) ($form_state->get('num_experiencias') ?? 1),
+      $this->existingParagraphIds($form_state, 'existing_exp_ids', 'field_experiencias_profissionais'),
+      CandidatoLinhaParagraph::EXPERIENCIA,
+      CandidatoLinhaParagraph::EXPERIENCIA_PARA_COMPLETAR,
+      $this->t('Preencha os campos desta experiência ou deixe a linha em branco. A data de término pode ficar vazia se ainda estiver neste emprego.')
+    );
+  }
+
+  /**
+   * @return list<int|string>
+   */
+  private function existingParagraphIds(FormStateInterface $form_state, string $state_key, string $field_name): array
+  {
+    $ids = $form_state->get($state_key);
+    if (is_array($ids)) {
+      return array_values($ids);
+    }
+
+    $user = User::load(\Drupal::currentUser()->id());
+    if (!$user) {
+      return [];
+    }
+
+    $ids = [];
+    foreach ($this->loadParagraphs($user, $field_name) as $paragraph) {
+      $ids[] = $paragraph->id();
+    }
+    return $ids;
+  }
+
+  /**
+   * @param list<int|string> $existing_ids
+   * @param list<string> $todos
+   * @param list<string> $obrigatorios_se_iniciada
+   */
+  private function validateLinhasParagraph(
+    FormStateInterface $form_state,
+    int $quantidade,
+    array $existing_ids,
+    array $todos,
+    array $obrigatorios_se_iniciada,
+    \Drupal\Core\StringTranslation\TranslatableMarkup|string $mensagem,
+  ): void {
+    for ($i = 0; $i < $quantidade; $i++) {
+      if (isset($existing_ids[$i]) && $existing_ids[$i] !== '' && $existing_ids[$i] !== NULL) {
         continue;
       }
-      foreach ($values as $prefix => $value) {
-        if ($value === '') {
-          $form_state->setErrorByName($prefix . $i, $this->t('Preencha todos os campos desta instituição ou deixe a linha em branco.'));
-        }
+      $valores = [];
+      foreach ($todos as $prefixo) {
+        $valores[$prefixo] = $form_state->getValue($prefixo . $i);
+      }
+      foreach (CandidatoLinhaParagraph::camposFaltando($valores, $todos, $obrigatorios_se_iniciada) as $prefixo) {
+        $form_state->setErrorByName($prefixo . $i, $mensagem);
       }
     }
   }

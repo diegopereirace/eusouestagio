@@ -48,6 +48,8 @@ Falha se:
 - os forms de cadastro/edição ainda montarem os seis campos retirados;
 - o subscriber de cadastro incompleto ainda redirecionar;
 - a fila de adaptação ainda estiver marcada para envio **depois** do `11142`;
-- o hook `11142` não estiver aplicado.
+- o hook `11142` não estiver aplicado;
+- o cadastro aceitar instituição, curso ou experiência preenchidos pela metade, ou recusar esses blocos em branco;
+- a edição recusar instituição já gravada sem número, CEP ou estado, ou aceitar curso novo pela metade.
 
-Não cria usuário e não grava perfil.
+Não cria usuário e não grava perfil. A validação da edição só chama `validateForm`.

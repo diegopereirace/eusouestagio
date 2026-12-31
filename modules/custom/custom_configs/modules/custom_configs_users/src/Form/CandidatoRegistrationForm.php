@@ -13,6 +13,7 @@ use Drupal\Component\Utility\Xss;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\paragraphs\Entity\Paragraph;
+use Drupal\custom_configs_users\CandidatoLinhaParagraph;
 use Drupal\custom_configs_users\PrevisaoFormaturaAnos;
 use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
@@ -1449,6 +1450,8 @@ class CandidatoRegistrationForm extends FormBase
         }
 
         $this->validateInstitutionRows($form_state);
+        $this->validateCursoRows($form_state);
+        $this->validateExperienciaRows($form_state);
 
         if (!(bool) $form_state->getValue('field_termo')) {
             $form_state->setErrorByName('field_termo', $this->t('Você precisa aceitar o termo para concluir o cadastro.'));
@@ -1460,30 +1463,63 @@ class CandidatoRegistrationForm extends FormBase
      */
     private function validateInstitutionRows(FormStateInterface $form_state): void
     {
-        $num_instituicoes = $form_state->get('num_instituicoes') ?? 1;
-        $keys = [
-            'inst_nome_',
-            'inst_endereco_',
-            'inst_numero_',
-            'inst_cep_',
-            'inst_bairro_',
-            'inst_cidade_',
-            'inst_estado_',
-        ];
+        $this->validateLinhasParagraph(
+            $form_state,
+            (int) ($form_state->get('num_instituicoes') ?? 1),
+            CandidatoLinhaParagraph::INSTITUICAO,
+            CandidatoLinhaParagraph::INSTITUICAO,
+            $this->t('Preencha todos os campos desta instituição ou deixe a linha em branco.')
+        );
+    }
 
-        for ($i = 0; $i < $num_instituicoes; $i++) {
-            $values = [];
-            foreach ($keys as $prefix) {
-                $values[$prefix] = trim((string) $form_state->getValue($prefix . $i));
+    /**
+     * Linha de curso vazia é ignorada; linha pela metade é recusada.
+     */
+    private function validateCursoRows(FormStateInterface $form_state): void
+    {
+        $this->validateLinhasParagraph(
+            $form_state,
+            (int) ($form_state->get('num_cursos') ?? 1),
+            CandidatoLinhaParagraph::CURSO,
+            CandidatoLinhaParagraph::CURSO,
+            $this->t('Preencha todos os campos deste curso ou deixe a linha em branco.')
+        );
+    }
+
+    /**
+     * Linha de experiência vazia é ignorada; linha pela metade é recusada.
+     *
+     * A data de término pode ficar em branco quando a pessoa ainda está no emprego.
+     */
+    private function validateExperienciaRows(FormStateInterface $form_state): void
+    {
+        $this->validateLinhasParagraph(
+            $form_state,
+            (int) ($form_state->get('num_experiencias') ?? 1),
+            CandidatoLinhaParagraph::EXPERIENCIA,
+            CandidatoLinhaParagraph::EXPERIENCIA_PARA_COMPLETAR,
+            $this->t('Preencha os campos desta experiência ou deixe a linha em branco. A data de término pode ficar vazia se ainda estiver neste emprego.')
+        );
+    }
+
+    /**
+     * @param list<string> $todos
+     * @param list<string> $obrigatorios_se_iniciada
+     */
+    private function validateLinhasParagraph(
+        FormStateInterface $form_state,
+        int $quantidade,
+        array $todos,
+        array $obrigatorios_se_iniciada,
+        \Drupal\Core\StringTranslation\TranslatableMarkup|string $mensagem,
+    ): void {
+        for ($i = 0; $i < $quantidade; $i++) {
+            $valores = [];
+            foreach ($todos as $prefixo) {
+                $valores[$prefixo] = $form_state->getValue($prefixo . $i);
             }
-            $filled = array_filter($values, static fn(string $value): bool => $value !== '');
-            if ($filled === []) {
-                continue;
-            }
-            foreach ($values as $prefix => $value) {
-                if ($value === '') {
-                    $form_state->setErrorByName($prefix . $i, $this->t('Preencha todos os campos desta instituição ou deixe a linha em branco.'));
-                }
+            foreach (CandidatoLinhaParagraph::camposFaltando($valores, $todos, $obrigatorios_se_iniciada) as $prefixo) {
+                $form_state->setErrorByName($prefixo . $i, $mensagem);
             }
         }
     }
@@ -1652,7 +1688,15 @@ class CandidatoRegistrationForm extends FormBase
             $regime     = $form_state->getValue('exp_regime_' . $i);
             $atividades = $form_state->getValue('exp_atividades_' . $i);
 
-            if (!empty($empresa) || !empty($cargo)) {
+            $experiencia_iniciada = FALSE;
+            foreach ([$empresa, $cargo, $data_ini, $data_fim, $regime, $atividades] as $valor_experiencia) {
+                if (CandidatoLinhaParagraph::texto($valor_experiencia) !== '') {
+                    $experiencia_iniciada = TRUE;
+                    break;
+                }
+            }
+
+            if ($experiencia_iniciada) {
                 $p_values = ['type' => 'experiencia_profissional'];
                 if (!empty($empresa)) {
                     $p_values['field_nome_empresa']     = $empresa;

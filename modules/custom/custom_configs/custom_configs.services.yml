@@ -1,6 +1,10 @@
 services:
+  custom_configs.mail_absolute_url:
+    class: Drupal\custom_configs\Mail\MailAbsoluteUrl
+    arguments: ['@request_stack']
   custom_configs.mail_fragment:
     class: Drupal\custom_configs\Mail\MailFragmentBuilder
+    arguments: ['@custom_configs.mail_absolute_url']
   custom_configs.whatsapp_number:
     class: Drupal\custom_configs\WhatsappNumber
     arguments: ['@config.factory']

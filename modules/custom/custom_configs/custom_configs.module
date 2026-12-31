@@ -12,6 +12,7 @@ use Drupal\Core\Site\Settings;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\FormatterInterface;
 use Drupal\Core\Url;
+use Drupal\custom_configs\Mail\MailAbsoluteUrl;
 use Drupal\custom_configs\Render\WhatsappLinkPreRender;
 use Drupal\custom_configs\WhatsappNumber;
 use Drupal\node\NodeInterface;
@@ -651,6 +652,24 @@ function _custom_configs_ensure_email_logo(): string {
     );
   }
   return $uri;
+}
+
+/**
+ * URL absoluta segura para links de e-mail.
+ *
+ * Troca o host "default" do CLI pela origem pública do ambiente.
+ */
+function custom_configs_mail_absolute_url(Url|string $url): string {
+  if (!\Drupal::hasService('custom_configs.mail_absolute_url')) {
+    return $url instanceof Url ? $url->setAbsolute()->toString() : $url;
+  }
+
+  /** @var \Drupal\custom_configs\Mail\MailAbsoluteUrl $mail_url */
+  $mail_url = \Drupal::service('custom_configs.mail_absolute_url');
+  if ($url instanceof Url) {
+    return $mail_url->fromUrl($url);
+  }
+  return $mail_url->rewrite($url);
 }
 
 /**

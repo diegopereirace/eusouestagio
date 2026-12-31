@@ -235,7 +235,38 @@
     });
   }
 
+  function disponibilidadeUrl() {
+    var settings = window.drupalSettings || {};
+    var config = settings.cadastroCandidatoDisponibilidade || {};
+    return config.url || '';
+  }
+
+  function consultarDisponibilidade(payload) {
+    var url = disponibilidadeUrl();
+    if (!url) {
+      return Promise.resolve(null);
+    }
+
+    return fetch(url, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    }).then(function (response) {
+      if (!response.ok) {
+        return null;
+      }
+      return response.json();
+    }).catch(function () {
+      return null;
+    });
+  }
+
   function initCandidatoValidation(form) {
+    var nameInput = form.querySelector('input[name="name"]');
     var emailInput = form.querySelector('input[name="mail"]');
     var passInput = form.querySelector('input[name="pass"]');
     var passConfirmInput = form.querySelector('input[name="pass_confirm"]');
@@ -244,7 +275,7 @@
 
     var baseRules = [
       {
-        input: form.querySelector('input[name="name"]'),
+        input: nameInput,
         message: 'Informe o nome de usuário.',
         validate: function (input) {
           return input.value.trim().length >= 3;
@@ -309,11 +340,69 @@
       });
     }
 
+    function applyAvailabilityResult(result, requested) {
+      var available = true;
+
+      if (!result) {
+        return true;
+      }
+
+      if (nameInput && requested.name && nameInput.value.trim() === requested.name && result.nameTaken) {
+        setInvalidState(nameInput, 'Este nome de usuário já está em uso.');
+        available = false;
+      }
+
+      if (emailInput && requested.mail && emailInput.value.trim() === requested.mail && result.mailTaken) {
+        setInvalidState(emailInput, 'Este e-mail já está em uso.');
+        available = false;
+      }
+
+      return available;
+    }
+
+    function checkAvailability(fields) {
+      return consultarDisponibilidade(fields).then(function (result) {
+        return applyAvailabilityResult(result, fields);
+      });
+    }
+
+    function checkNameAvailability() {
+      if (!nameInput || !validateField(nameInput, 'Informe o nome de usuário.', function (input) {
+        return input.value.trim().length >= 3;
+      })) {
+        return Promise.resolve(true);
+      }
+
+      return checkAvailability({ name: nameInput.value.trim() });
+    }
+
+    function checkMailAvailability() {
+      if (!emailInput || !validateField(emailInput, 'Informe um e-mail válido.', function (input) {
+        return input.value.trim().length > 0 && input.checkValidity();
+      })) {
+        return Promise.resolve(true);
+      }
+
+      return checkAvailability({ mail: emailInput.value.trim() });
+    }
+
     baseRules.forEach(function (rule) {
       bindRealtimeValidation(rule.input, function () {
         validateField(rule.input, rule.message, rule.validate);
       });
     });
+
+    if (nameInput) {
+      nameInput.addEventListener('blur', function () {
+        checkNameAvailability();
+      });
+    }
+
+    if (emailInput) {
+      emailInput.addEventListener('blur', function () {
+        checkMailAvailability();
+      });
+    }
 
     requiredInputs.forEach(function (input) {
       bindRealtimeValidation(input, function () {
@@ -325,6 +414,7 @@
 
     function unlockCandidatoSubmit() {
       form.removeAttribute('data-candidato-submitting');
+      form.removeAttribute('data-candidato-checking');
       if (!submitBtn) {
         return;
       }
@@ -346,9 +436,19 @@
       }, 0);
     }
 
+    function markChecking() {
+      form.setAttribute('data-candidato-checking', '1');
+      if (!submitBtn) {
+        return;
+      }
+      submitBtn.setAttribute('aria-busy', 'true');
+      submitBtn.setAttribute('aria-disabled', 'true');
+      submitBtn.disabled = true;
+    }
+
     if (submitBtn) {
       submitBtn.addEventListener('click', function (event) {
-        if (form.getAttribute('data-candidato-submitting') === '1') {
+        if (form.getAttribute('data-candidato-submitting') === '1' || form.getAttribute('data-candidato-checking') === '1') {
           event.preventDefault();
           event.stopPropagation();
         }
@@ -365,6 +465,12 @@
       if (form.getAttribute('data-candidato-submitting') === '1') {
         event.preventDefault();
         event.stopPropagation();
+        return;
+      }
+
+      if (form.getAttribute('data-candidato-availability-ok') === '1') {
+        form.removeAttribute('data-candidato-availability-ok');
+        lockCandidatoSubmit();
         return;
       }
 
@@ -389,7 +495,39 @@
         return;
       }
 
-      lockCandidatoSubmit();
+      event.preventDefault();
+      event.stopPropagation();
+
+      if (form.getAttribute('data-candidato-checking') === '1') {
+        return;
+      }
+
+      markChecking();
+
+      var payload = {};
+      if (nameInput) {
+        payload.name = nameInput.value.trim();
+      }
+      if (emailInput) {
+        payload.mail = emailInput.value.trim();
+      }
+
+      checkAvailability(payload).then(function (available) {
+        if (!available) {
+          unlockCandidatoSubmit();
+          focusFirstInvalid(form);
+          return;
+        }
+
+        unlockCandidatoSubmit();
+        form.setAttribute('data-candidato-availability-ok', '1');
+        if (typeof form.requestSubmit === 'function') {
+          form.requestSubmit(submitBtn || undefined);
+        }
+        else {
+          form.submit();
+        }
+      });
     });
   }
 

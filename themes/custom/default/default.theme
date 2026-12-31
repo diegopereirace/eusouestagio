@@ -1712,6 +1712,12 @@ function default_preprocess_mimemail_message(array &$variables): void {
   $site_name = (string) \Drupal::config('system.site')->get('name');
   $variables['site_name'] = $site_name !== '' ? $site_name : 'Eu Sou Estágio';
   $front = Url::fromRoute('<front>', [], ['absolute' => TRUE])->toString();
+  if (function_exists('custom_configs_mail_absolute_url')) {
+    $front = custom_configs_mail_absolute_url($front);
+    $variables['body'] = Markup::create(
+      \Drupal::service('custom_configs.mail_absolute_url')->rewriteHtml((string) $body)
+    );
+  }
   $variables['front_url'] = $front;
   $host = parse_url($front, PHP_URL_HOST);
   $variables['front_label'] = is_string($host) && $host !== '' ? $host : $front;

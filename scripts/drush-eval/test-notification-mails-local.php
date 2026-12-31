@@ -44,7 +44,7 @@ $candidato_email = $candidato instanceof UserInterface ? (string) $candidato->ge
 $ficha_url = 'http://localhost:8082/painel/moderador/estudantes/14';
 if ($candidato instanceof UserInterface && \Drupal::moduleHandler()->moduleExists('custom_panel')) {
   try {
-    $ficha_url = \Drupal\Core\Url::fromRoute('custom_panel.moderador_estudante_ficha', ['user' => $candidato->id()], ['absolute' => TRUE])->toString();
+    $ficha_url = custom_configs_mail_absolute_url(\Drupal\Core\Url::fromRoute('custom_panel.moderador_estudante_ficha', ['user' => $candidato->id()]));
   }
   catch (\Exception) {
     // localhost default.
@@ -91,7 +91,7 @@ if ($candidato instanceof UserInterface && $candidato->getEmail()) {
     [
       'candidato_nome' => $candidato_nome,
       'vaga_titulo' => $vaga instanceof NodeInterface ? $vaga->label() : 'Vaga teste',
-      'vaga_url' => $vaga instanceof NodeInterface ? $vaga->toUrl('canonical', ['absolute' => TRUE])->toString() : 'http://localhost:8082/vagas',
+      'vaga_url' => $vaga instanceof NodeInterface ? custom_configs_mail_absolute_url($vaga->toUrl('canonical')) : 'http://localhost:8082/vagas',
     ]
   );
   echo ($ok3['result'] ?? FALSE) ? "[OK] Mail candidatura_confirmacao (origem: {$candidato->getEmail()})\n" : "[FALHA] Mail candidatura_confirmacao\n";

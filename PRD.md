@@ -54,6 +54,7 @@ Permitir que estudantes descubram e se candidatem a vagas de estágio, que empre
 | UC-13 | Triagem de candidaturas | Moderador / Admin | `/painel/moderador/candidaturas` lista vagas com candidaturas **neste site** (não inclui LinkedIn), ordenável pelo cabeçalho (feature **084**); `/painel/moderador/candidaturas/vaga/{vaga}` triagem com **Ver cadastro**, também ordenável pelo cabeçalho; `/painel/moderador/estudantes/{user}` ficha completa (feature **083**); `/painel/moderador/candidatos/lista` listagem custom de estudantes (feature **081**/**083**); POST de status; menu `moderador` (sidebar): Candidaturas, Vagas, Estudantes, Empresas (feature **072** / `11104`); também Admin → Conteúdo (`custom_panel.admin_candidaturas`); bloco sidebar para `administrator` (`11053`) |
 | UC-14 | Alterar senha | Candidato / Empresa | Rotas dedicadas no painel |
 | UC-15 | Lookup de CEP | Formulários | `GET /api/cep/{cep}` (proxy ViaCEP, flood-limited) |
+| UC-15b | Unicidade no cadastro de candidato | Anônimo | `POST /api/cadastro/candidato/disponibilidade` confere usuário e e-mail antes do envio (flood-limited); o servidor recusa de novo no submit |
 | UC-16 | Páginas institucionais | Público | Nodes/páginas (`sobre-nos`, `para-sua-empresa`, `estudantes`) e blocos/banners |
 
 ### 1.3 Fluxo canônico de candidatura (produto)
@@ -396,6 +397,7 @@ Endpoints JSON existentes são **auxiliares ao front Twig/JS**, não API públic
 | Método | Path | Auth | Uso |
 |--------|------|------|-----|
 | GET | `/api/cep/{cep}` | Público + flood | Autocomplete endereço |
+| POST | `/api/cadastro/candidato/disponibilidade` | Anônimo + flood | Unicidade de usuário e e-mail antes do envio do cadastro |
 | POST | `/api/consentimento` | Público (Origin do mesmo host + Flood 30/h por IP pseudonimizado e 10/h por UUID) | Comprovante minimizado de consentimento de cookies (feature **074**; `204`/`400`/`403`/`409`/`413`/`415`/`429`; sem `Set-Cookie`) |
 | POST | `/vaga/apply/{node}` | `candidato` | Candidatar |
 | POST | `/painel/estudante/vagas-salvas/toggle` | `candidato` | Favoritar |
@@ -422,7 +424,7 @@ Endpoints JSON existentes são **auxiliares ao front Twig/JS**, não API públic
 | `custom_configs_users` | `cadastro_adaptacao` | Histórico: aviso único de adaptação (hook `11132`). A partir da feature **088** deixa de ser disparado; hook `11142` limpa a fila pendente sem novo envio |
 | Core user | conta, senha, ativação, bloqueio e cancelamento | Usuário |
 
-O invólucro de todos os disparos é `themes/custom/default/templates/mimemail-message.html.twig` (Mail System com tema `default`, o tema do site). O miolo é o fragmento `custom_configs.mail_fragment`: logo via `custom_configs_email_logo_public_url()` (HTTPS público; em Docker local aponta para o mesmo arquivo em produção), botão com URL absoluta e o mesmo endereço em texto. Cadastro de estudante: CTA para ficha no painel do moderador (feature **083**); empresa mantém link administrativo conforme template legado.
+O invólucro de todos os disparos é `themes/custom/default/templates/mimemail-message.html.twig` (Mail System com tema `default`, o tema do site). O miolo é o fragmento `custom_configs.mail_fragment`: logo via `custom_configs_email_logo_public_url()` (HTTPS público; em Docker local aponta para o mesmo arquivo em produção), botão com URL absoluta e o mesmo endereço em texto. Os links usam a origem pública do ambiente (`custom_configs.mail_absolute_url`: `http://localhost:8082` no Docker local, `https://eusouestagio.com.br` em produção) e nunca o host `default` do CLI. Cadastro de estudante: CTA para ficha no painel do moderador (feature **083**); empresa mantém link administrativo conforme template legado.
 
 ### 5.4 Futuro (fora do baseline)
 
@@ -538,7 +540,8 @@ Pergunta padrão: *“Essa alteração estrutural exige atualização no PRD.md?
 
 | Path | Role |
 |------|------|
-| `/cadastro/candidato` | anônimo — banner `<picture>` + card (feature **059**); `?destination=` interno preservado (ex.: vaga) para pós-ativação (feature **083**); sem destination → `/painel/estudante/perfil`. Cadastro mínimo: usuário, e-mail e termos (feature **088**); conta parcial não é bloqueada na navegação |
+| `/cadastro/candidato` | anônimo — banner `<picture>` + card (feature **059**); `?destination=` interno preservado (ex.: vaga) para pós-ativação (feature **083**); sem destination → `/painel/estudante/perfil`. Cadastro mínimo: usuário, e-mail e termos (feature **088**); unicidade de usuário e e-mail conferida antes do envio; conta parcial não é bloqueada na navegação |
+| `/api/cadastro/candidato/disponibilidade` | anônimo POST + flood — disponibilidade de usuário e e-mail do cadastro |
 | `/termos-de-uso` | público — Página Básica seed (`custom_configs_update_11089`; UUID `a1b2c3d4-…abc01`); texto jurídico v1.0 de `assets/legal/termos-de-uso.html` via `11107` (só se body vazio/placeholder) |
 | `/politica-de-privacidade` | público — Página Básica seed (`custom_configs_update_11089`; UUID `a1b2c3d4-…abc02`); texto jurídico v1.0 de `assets/legal/politica-de-privacidade.html` via `11107` (só se body vazio/placeholder) |
 | `/cadastro/empresa` | anônimo |

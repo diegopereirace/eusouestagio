@@ -161,9 +161,9 @@ function _custom_notifications_notificar_novo_usuario(UserInterface $user, strin
   $default_langcode = \Drupal::languageManager()->getDefaultLanguage()->getId();
   $mail_manager = \Drupal::service('plugin.manager.mail');
   $status_label = $user->isActive() ? 'Ativo' : 'Aguardando aprovação';
-  $perfil_url = $user->toUrl('canonical', ['absolute' => TRUE])->toString();
+  $perfil_url = custom_configs_mail_absolute_url($user->toUrl('canonical'));
   if ($tipo === 'candidato' && \Drupal::moduleHandler()->moduleExists('custom_panel')) {
-    $perfil_url = Url::fromRoute('custom_panel.moderador_estudante_ficha', ['user' => $user->id()], ['absolute' => TRUE])->toString();
+    $perfil_url = custom_configs_mail_absolute_url(Url::fromRoute('custom_panel.moderador_estudante_ficha', ['user' => $user->id()]));
   }
 
   if ($tipo === 'empresa') {
@@ -248,7 +248,7 @@ function custom_notifications_node_insert(NodeInterface $node): void
 
   $empresa_mail = (string) $empresa->getEmail();
   $vaga_titulo = (string) $node->label();
-  $vaga_url = $node->toUrl('canonical', ['absolute' => TRUE])->toString();
+  $vaga_url = custom_configs_mail_absolute_url($node->toUrl('canonical'));
 
   $emails = AlertRecipients::emails();
   if ($emails === []) {

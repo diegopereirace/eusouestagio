@@ -78,7 +78,7 @@ class CandidaturaController extends ControllerBase
       $params = [
         'candidato_nome' => $account->getDisplayName(),
         'vaga_titulo'    => $vaga->label(),
-        'vaga_url'       => $vaga->toUrl('canonical', ['absolute' => TRUE])->toString(),
+        'vaga_url'       => custom_configs_mail_absolute_url($vaga->toUrl('canonical')),
       ];
       $this->mailManager->mail(
         'custom_panel',

@@ -22,6 +22,12 @@ $settings['trusted_host_patterns'] = [
   '^.*\.localhost$',
 ];
 
+$mail_port = getenv('DRUPAL_HTTP_PORT');
+if (!is_string($mail_port) || preg_match('/^\d+$/', $mail_port) !== 1) {
+  $mail_port = '8082';
+}
+$settings['mail_base_url'] = 'http://localhost:' . $mail_port;
+
 $reroute = getenv('EUSOU_LOCAL_MAIL_REROUTE');
 if (!is_string($reroute) || trim($reroute) === '') {
   $reroute = getenv('EUSOU_LOCAL_ALERT_EMAIL');

@@ -11,6 +11,10 @@ use Drupal\Component\Utility\Html;
  */
 final class MailFragmentBuilder {
 
+  public function __construct(
+    private readonly MailAbsoluteUrl $mailAbsoluteUrl,
+  ) {}
+
   /**
    * Grava o fragmento no corpo e marca o e-mail como HTML.
    *
@@ -58,7 +62,7 @@ final class MailFragmentBuilder {
         . '</table></td></tr></table>';
     }
 
-    $url = $this->safeHttpUrl($cta_url);
+    $url = $this->safeHttpUrl($this->mailAbsoluteUrl->rewrite($cta_url));
     $label = trim($cta_label);
     if ($url !== '' && $label !== '') {
       $url_safe = Html::escape($url);

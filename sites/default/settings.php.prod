@@ -884,6 +884,9 @@ $settings['trusted_host_patterns'] = [
   '^www\.eusouestagio\.com\.br$',
 ];
 
+// Origem pública dos links enviados por e-mail (CLI/cron não têm Host HTTP).
+$settings['mail_base_url'] = 'https://eusouestagio.com.br';
+
 // Reverse proxy / CDN: manter COMENTADO enquanto o Apache servir o site direto.
 // Se Nginx/CDN passar X-Forwarded-* na frente, descomentar e ajustar addresses:
 // $settings['reverse_proxy'] = TRUE;

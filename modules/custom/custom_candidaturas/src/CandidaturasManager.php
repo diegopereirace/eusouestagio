@@ -186,12 +186,12 @@ class CandidaturasManager
 
     $candidato_nome = $this->resolverNomeCandidato($candidato);
     $vaga_titulo    = (string) $vaga->label();
-    $vaga_url       = $vaga->toUrl('canonical', ['absolute' => TRUE])->toString();
+    $vaga_url       = custom_configs_mail_absolute_url($vaga->toUrl('canonical'));
     $triagem_url    = $vaga_url;
     $ficha_url      = $vaga_url;
     try {
-      $triagem_url = Url::fromRoute('custom_panel.moderador_candidaturas_vaga', ['vaga' => $vaga->id()], ['absolute' => TRUE])->toString();
-      $ficha_url = Url::fromRoute('custom_panel.moderador_estudante_ficha', ['user' => $uid_candidato], ['absolute' => TRUE])->toString();
+      $triagem_url = custom_configs_mail_absolute_url(Url::fromRoute('custom_panel.moderador_candidaturas_vaga', ['vaga' => $vaga->id()]));
+      $ficha_url = custom_configs_mail_absolute_url(Url::fromRoute('custom_panel.moderador_estudante_ficha', ['user' => $uid_candidato]));
     }
     catch (\Exception) {
       // Rotas do painel podem não existir em bootstrap parcial.

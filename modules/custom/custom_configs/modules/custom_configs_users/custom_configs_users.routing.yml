@@ -6,6 +6,16 @@ custom_configs_users.candidato_registration:
   requirements:
     _user_is_logged_in: 'FALSE'
 
+custom_configs_users.candidato_disponibilidade:
+  path: '/api/cadastro/candidato/disponibilidade'
+  defaults:
+    _controller: '\Drupal\custom_configs_users\Controller\CandidatoDisponibilidadeController::check'
+  requirements:
+    _user_is_logged_in: 'FALSE'
+  methods: [POST]
+  options:
+    no_cache: TRUE
+
 custom_configs_users.candidato_perfil:
   path: '/meu-perfil'
   defaults:

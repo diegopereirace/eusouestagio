@@ -847,7 +847,7 @@ class CandidatoRegistrationForm extends FormBase
             '#attributes' => ['class' => ['col-12', 'col-md-6']],
         ];
         $form['section_academico']['row']['col_previsao_formatura']['heading'] = [
-            '#markup' => '<label class="form-label d-block mb-2">' . $this->t('Previsão de formatura') . '</label><div class="form-text mb-2">' . $this->t('Informe somente o mês e o ano previstos para a conclusão do curso.') . '</div>',
+            '#markup' => Markup::create('<label class="form-label d-block">' . $this->t('Previsão de formatura') . '</label>'),
         ];
         $form['section_academico']['row']['col_previsao_formatura']['row'] = [
             '#type' => 'container',
@@ -876,6 +876,9 @@ class CandidatoRegistrationForm extends FormBase
             '#empty_option' => $this->t('- Selecione o ano -'),
             '#options' => $this->getYearOptions(),
             '#attributes' => ['class' => ['form-select']],
+        ];
+        $form['section_academico']['row']['col_previsao_formatura']['help'] = [
+            '#markup' => Markup::create('<div class="form-text cadastro-previsao-help">' . $this->t('Informe somente o mês e o ano previstos para a conclusão do curso.') . '</div>'),
         ];
 
         $form['section_academico']['row']['col_disponibilidade'] = [
@@ -1225,6 +1228,9 @@ class CandidatoRegistrationForm extends FormBase
 
         $form['#attached']['library'][] = 'custom_configs_users/registration_forms_validation';
         $form['#attached']['library'][] = 'default/cadastro_candidato';
+        $form['#attached']['drupalSettings']['cadastroCandidatoDisponibilidade'] = [
+            'url' => \Drupal\Core\Url::fromRoute('custom_configs_users.candidato_disponibilidade')->toString(),
+        ];
 
         $form['section_termo']['actions'] = [
             '#type' => 'actions',

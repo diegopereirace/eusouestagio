@@ -39,7 +39,7 @@ final class CadastroAdaptacaoMailer {
       ->condition('status', 1)
       ->execute();
 
-    $perfil_url = Url::fromUserInput('/painel/estudante/perfil', ['absolute' => TRUE])->toString();
+    $perfil_url = custom_configs_mail_absolute_url(Url::fromUserInput('/painel/estudante/perfil'));
     $mail_manager = \Drupal::service('plugin.manager.mail');
     $enviados = 0;
     $pulados = 0;

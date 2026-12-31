@@ -170,7 +170,7 @@ class VagasAplicadasController extends ControllerBase
         [
           'candidato_nome' => $account->getDisplayName(),
           'vaga_titulo' => $node->label(),
-          'vaga_url' => $node->toUrl('canonical', ['absolute' => TRUE])->toString(),
+          'vaga_url' => custom_configs_mail_absolute_url($node->toUrl('canonical')),
         ]
       );
     }

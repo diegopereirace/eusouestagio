@@ -229,7 +229,7 @@ function custom_configs_users_mail_alter(array &$message): void
     $raw_body = implode("\n", array_map('strval', (array) ($message['body'] ?? [])));
     $cta_url = '';
     if (!empty($copy['cta']) && preg_match('/https?:\/\/[^\s<>"\']+/i', $raw_body, $matches)) {
-        $cta_url = rtrim($matches[0], '.,);');
+        $cta_url = custom_configs_mail_absolute_url(rtrim($matches[0], '.,);'));
     }
 
     $account_name = '';

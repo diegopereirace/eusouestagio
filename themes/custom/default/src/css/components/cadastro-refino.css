@@ -85,6 +85,11 @@
   margin-bottom: 0 !important;
 }
 
+/* Complemento empilha sob Endereço na mesma coluna: o gutter da linha não se aplica. */
+:is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section .form-item-field-complemento {
+  padding-top: 1.25rem;
+}
+
 /* Rótulos sempre visíveis acima do campo. */
 :is(.page-cadastro-candidato, .page-cadastro-empresa) .cadastro-section label:not(.form-check-label) {
   display: block;
@@ -276,6 +281,12 @@
 .page-cadastro-candidato .cadastro-section [class*='col-']:has(#edit-field-previsao-formatura-month) .form-select {
   font-size: 1rem;
   color: #212529;
+}
+
+/* Texto de ajuda da previsão fica abaixo dos selects, para a linha de campos alinhar. */
+.page-cadastro-candidato .cadastro-section .cadastro-previsao-help {
+  margin-top: 0.375rem;
+  margin-bottom: 0;
 }
 
 /* Aceite dos termos: caixa alinhada à 1ª linha, texto contínuo e erro abaixo, alinhado ao texto. */

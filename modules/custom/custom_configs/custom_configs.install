@@ -22022,6 +22022,36 @@ function custom_configs_update_11147(): string {
 }
 
 /**
+ * Login passa ao checkbox v2: o v3 devolve score 0.1–0.3 abaixo do limiar 0.5.
+ *
+ * Idempotente. Só altera o ponto user_login_form quando ainda usa default ou v3.
+ * Com config_ignore=* o cim não aplica esta mudança em produção.
+ */
+function custom_configs_update_11148(): string {
+  if (!\Drupal::moduleHandler()->moduleExists('captcha')) {
+    return (string) t('Módulo captcha ausente; login permanece inalterado.');
+  }
+
+  $storage = \Drupal::entityTypeManager()->getStorage('captcha_point');
+  $point = $storage->load('user_login_form');
+  if (!$point) {
+    return (string) t('Ponto CAPTCHA user_login_form ausente; nada a fazer.');
+  }
+
+  $current = (string) $point->get('captchaType');
+  $v3_types = ['', 'default', 'recaptcha_v3/formulario_publico'];
+  if (!in_array($current, $v3_types, TRUE)) {
+    return (string) t('Login já usa o desafio @type; ponto preservado.', [
+      '@type' => $current,
+    ]);
+  }
+
+  $point->set('captchaType', 'recaptcha/reCAPTCHA');
+  $point->save();
+  return (string) t('Login passou a usar o checkbox reCAPTCHA v2.');
+}
+
+/**
  * Garante que field.field.user.user.field_rg não seja obrigatório.
  */
 function _custom_configs_ensure_field_rg_optional(): string {

@@ -41,37 +41,11 @@
   margin-bottom: 1.5rem;
 }
 
-/* Captcha antes da senha: o gerenciador de senhas abre sobre o campo Senha
-   e cobria o checkbox v2, que fica depois desse campo no HTML do Drupal. */
-.page-user-login #user-login-form {
-  display: flex;
-  flex-direction: column;
-}
-
-.page-user-login #user-login-form > .form-item-name,
-.page-user-login #user-login-form > .js-form-item-name {
-  order: 1;
-}
-
 .page-user-login #user-login-form > .captcha,
 .page-user-login #user-login-form > [data-drupal-selector='edit-captcha'] {
-  order: 2;
   display: block;
   margin: 0.75rem 0 1rem;
   min-height: 78px;
-}
-
-.page-user-login #user-login-form > .form-item-pass,
-.page-user-login #user-login-form > .js-form-item-pass {
-  order: 3;
-}
-
-.page-user-login #user-login-form > .form-actions {
-  order: 4;
-}
-
-.page-user-login #user-login-form > input[type='hidden'] {
-  order: 5;
 }
 
 /* /user/password não tem template do tema: o formulário vira um cartão com a mesma aparência. */

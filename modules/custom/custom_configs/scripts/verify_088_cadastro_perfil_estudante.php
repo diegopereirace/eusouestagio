@@ -79,7 +79,7 @@ $legacy_instituicao = [
 ];
 $check(
   CandidatoLinhaParagraph::camposFaltando($legacy_instituicao, CandidatoLinhaParagraph::INSTITUICAO, CandidatoLinhaParagraph::INSTITUICAO) !== [],
-  'instituição sem número, CEP e estado é linha incompleta no cadastro'
+  'helper e edição tratam instituição sem número, CEP e estado como linha incompleta'
 );
 $check(
   CandidatoLinhaParagraph::camposFaltando(['curso_tipo_' => 'Idioma'], CandidatoLinhaParagraph::CURSO, CandidatoLinhaParagraph::CURSO) !== [],
@@ -129,10 +129,11 @@ $validar_cadastro = static function (array $extra) use ($cadastro): array {
 };
 
 $vazios = $validar_cadastro([]);
-$check(!$tem_erro($vazios, 'inst_') && !$tem_erro($vazios, 'curso_') && !$tem_erro($vazios, 'exp_'), 'cadastro aceita instituição, curso e experiência em branco');
+$check($tem_erro($vazios, 'inst_nome_0'), 'cadastro recusa primeira instituição em branco');
+$check(!$tem_erro($vazios, 'curso_') && !$tem_erro($vazios, 'exp_'), 'cadastro aceita curso e experiência em branco');
 
-$inst_metade = $validar_cadastro(['inst_nome_0' => 'Faculdade']);
-$check($tem_erro($inst_metade, 'inst_'), 'cadastro recusa instituição preenchida pela metade');
+$inst_so_nome = $validar_cadastro(['inst_nome_0' => 'Faculdade']);
+$check(!$tem_erro($inst_so_nome, 'inst_'), 'cadastro aceita instituição só com o nome');
 
 $curso_metade = $validar_cadastro(['curso_tipo_0' => 'Idioma']);
 $check($tem_erro($curso_metade, 'curso_'), 'cadastro recusa curso preenchido pela metade');

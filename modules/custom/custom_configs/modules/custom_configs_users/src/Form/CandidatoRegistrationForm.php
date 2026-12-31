@@ -377,6 +377,7 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_pessoal']['row']['col_nome_completo']['field_nome_completo'] = [
             '#type' => 'textfield',
             '#title' => $this->t('Nome completo'),
+            '#required' => TRUE,
             '#maxlength' => 255,
             '#attributes' => ['class' => ['form-control']],
         ];
@@ -424,6 +425,7 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_pessoal']['row']['col_data_nascimento']['field_data_nascimento'] = [
             '#type' => 'date',
             '#title' => $this->t('Data de nascimento'),
+            '#required' => TRUE,
             '#attributes' => ['class' => ['form-control']],
         ];
 
@@ -533,6 +535,7 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_endereco']['row']['col_bairro']['field_bairro'] = [
             '#type' => 'textfield',
             '#title' => $this->t('Bairro'),
+            '#required' => TRUE,
             '#maxlength' => 100,
             '#attributes' => ['class' => ['form-control']],
         ];
@@ -545,6 +548,7 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_endereco']['row']['col_cidade']['field_cidade'] = [
             '#type' => 'textfield',
             '#title' => $this->t('Cidade'),
+            '#required' => TRUE,
             '#maxlength' => 100,
             '#attributes' => ['class' => ['form-control']],
         ];
@@ -582,7 +586,8 @@ class CandidatoRegistrationForm extends FormBase
         ];
         $form['section_contato']['row']['col_telefone']['field_telefone'] = [
             '#type' => 'tel',
-            '#title' => $this->t('Telefone'),
+            '#title' => $this->t('WhatsApp'),
+            '#required' => TRUE,
             '#maxlength' => 15,
             '#attributes' => [
                 'class' => ['form-control', 'mask-phone'],
@@ -669,6 +674,7 @@ class CandidatoRegistrationForm extends FormBase
             $form['section_instituicao']['instituicoes_wrapper']['inst_' . $i]['body']['row']['col_nome']['inst_nome_' . $i] = [
                 '#type' => 'textfield',
                 '#title' => $this->t('Instituição de Ensino'),
+                '#required' => $i === 0,
                 '#maxlength' => 255,
                 '#attributes' => ['class' => ['form-control']],
             ];
@@ -778,6 +784,7 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_academico']['row']['col_escolaridade']['field_escolaridade'] = [
             '#type' => 'select',
             '#title' => $this->t('Escolaridade'),
+            '#required' => TRUE,
             '#options' => ['' => $this->t('- Selecione -')] + $this->getAdjustedOptions('field_escolaridade'),
             '#attributes' => ['class' => ['form-select']],
         ];
@@ -803,6 +810,7 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_academico']['row']['col_nome_curso']['field_nome_curso'] = [
             '#type' => 'textfield',
             '#title' => $this->t('Nome do curso'),
+            '#required' => TRUE,
             '#maxlength' => 255,
             '#attributes' => ['class' => ['form-control']],
         ];
@@ -825,6 +833,7 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_academico']['row']['col_horario_curso']['field_horario_curso'] = [
             '#type' => 'select',
             '#title' => $this->t('Horário do curso'),
+            '#required' => TRUE,
             '#options' => ['' => $this->t('- Selecione -')] + $this->getListOptions('field_horario_curso'),
             '#attributes' => ['class' => ['form-select']],
         ];
@@ -836,6 +845,7 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_academico']['row']['col_duracao_curso']['field_duracao_curso'] = [
             '#type' => 'textfield',
             '#title' => $this->t('Duração do curso (semestres)'),
+            '#required' => TRUE,
             '#maxlength' => 10,
             '#attributes' => [
                 'class' => ['form-control'],
@@ -1428,6 +1438,8 @@ class CandidatoRegistrationForm extends FormBase
             }
         }
 
+        $this->validateCamposObrigatoriosCadastro($form_state);
+
         // CPF — só valida formato quando preenchido.
         $cpf = preg_replace('/\D/', '', (string) $form_state->getValue('field_cpf'));
         if ($cpf !== '' && mb_strlen($cpf) !== 11) {
@@ -1459,17 +1471,68 @@ class CandidatoRegistrationForm extends FormBase
     }
 
     /**
-     * Linha de instituição vazia é ignorada; linha pela metade é recusada.
+     * Recusa obrigatórios vazios ou só com espaços, inclusive selects em branco.
+     */
+    private function validateCamposObrigatoriosCadastro(FormStateInterface $form_state): void
+    {
+        $obrigatorios = [
+            'field_nome_completo' => $this->t('Informe o nome completo.'),
+            'field_data_nascimento' => $this->t('Informe a data de nascimento.'),
+            'field_cidade' => $this->t('Informe a cidade.'),
+            'field_bairro' => $this->t('Informe o bairro.'),
+            'field_escolaridade' => $this->t('Informe a escolaridade.'),
+            'field_nome_curso' => $this->t('Informe o nome do curso.'),
+            'field_duracao_curso' => $this->t('Informe a duração do curso (semestres).'),
+            'field_horario_curso' => $this->t('Informe o horário do curso.'),
+        ];
+
+        foreach ($obrigatorios as $campo => $mensagem) {
+            if (CandidatoLinhaParagraph::texto($form_state->getValue($campo)) === '') {
+                $form_state->setErrorByName($campo, $mensagem);
+            }
+        }
+
+        $whatsapp = preg_replace('/\D/', '', (string) $form_state->getValue('field_telefone'));
+        if ($whatsapp === '' || mb_strlen((string) $whatsapp) !== 11) {
+            $form_state->setErrorByName('field_telefone', $this->t('Informe um WhatsApp com 11 dígitos.'));
+        }
+    }
+
+    /**
+     * A primeira instituição exige o nome. Linha extra vazia é ignorada;
+     * linha extra iniciada exige só o nome. Endereço da instituição é opcional.
      */
     private function validateInstitutionRows(FormStateInterface $form_state): void
     {
-        $this->validateLinhasParagraph(
-            $form_state,
-            (int) ($form_state->get('num_instituicoes') ?? 1),
-            CandidatoLinhaParagraph::INSTITUICAO,
-            CandidatoLinhaParagraph::INSTITUICAO,
-            $this->t('Preencha todos os campos desta instituição ou deixe a linha em branco.')
-        );
+        $quantidade = (int) ($form_state->get('num_instituicoes') ?? 1);
+        $mensagem = $this->t('Informe o nome da instituição.');
+
+        for ($i = 0; $i < $quantidade; $i++) {
+            $valores = [];
+            foreach (CandidatoLinhaParagraph::INSTITUICAO as $prefixo) {
+                $valores[$prefixo] = $form_state->getValue($prefixo . $i);
+            }
+
+            $nome = CandidatoLinhaParagraph::texto($valores['inst_nome_'] ?? '');
+            if ($i === 0) {
+                if ($nome === '') {
+                    $form_state->setErrorByName('inst_nome_0', $mensagem);
+                }
+                continue;
+            }
+
+            $iniciada = FALSE;
+            foreach (CandidatoLinhaParagraph::INSTITUICAO as $prefixo) {
+                if (CandidatoLinhaParagraph::texto($valores[$prefixo] ?? '') !== '') {
+                    $iniciada = TRUE;
+                    break;
+                }
+            }
+
+            if ($iniciada && $nome === '') {
+                $form_state->setErrorByName('inst_nome_' . $i, $mensagem);
+            }
+        }
     }
 
     /**

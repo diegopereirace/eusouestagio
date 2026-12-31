@@ -271,6 +271,7 @@
     var passInput = form.querySelector('input[name="pass"]');
     var passConfirmInput = form.querySelector('input[name="pass_confirm"]');
     var cpfInput = form.querySelector('input[name="field_cpf"]');
+    var telefoneInput = form.querySelector('input[name="field_telefone"]');
     var termoInput = form.querySelector('input[name="field_termo"]');
 
     var baseRules = [
@@ -308,6 +309,13 @@
         validate: function (input) {
           var digits = digitsOnly(input.value);
           return digits.length === 0 || digits.length === 11;
+        }
+      },
+      {
+        input: telefoneInput,
+        message: 'Informe um WhatsApp com 11 dígitos.',
+        validate: function (input) {
+          return digitsOnly(input.value).length === 11;
         }
       },
       {

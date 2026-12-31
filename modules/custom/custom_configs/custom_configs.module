@@ -306,6 +306,9 @@ function custom_configs_page_attachments(array &$attachments): void {
  */
 function custom_configs_page_attachments_alter(array &$attachments): void {
   $attachments['#attached']['library'][] = 'custom_configs/whatsapp_links';
+  if (Settings::get('disable_captcha', FALSE) !== TRUE) {
+    $attachments['#attached']['library'][] = 'custom_configs/recaptcha_login_cache';
+  }
 
   if (empty($attachments['#attached']['html_head']) || !is_array($attachments['#attached']['html_head'])) {
     return;

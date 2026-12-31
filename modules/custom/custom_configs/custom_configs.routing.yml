@@ -21,3 +21,11 @@ custom_configs.cep_lookup:
     _access: 'TRUE'
     cep: '\d{8}'
   methods: [GET]
+
+custom_configs.recaptcha_login_sw:
+  path: '/ese-recaptcha-sw.js'
+  defaults:
+    _controller: '\Drupal\custom_configs\Controller\RecaptchaLoginSwController::script'
+  requirements:
+    _access: 'TRUE'
+  methods: [GET]

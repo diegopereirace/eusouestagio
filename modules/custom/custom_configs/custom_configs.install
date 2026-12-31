@@ -22014,6 +22014,14 @@ function custom_configs_update_11146(): string {
 }
 
 /**
+ * Reconstrói as rotas para publicar o service worker do login.
+ */
+function custom_configs_update_11147(): string {
+  \Drupal::service('router.builder')->rebuild();
+  return (string) t('Rota do service worker de /user/login reconstruída.');
+}
+
+/**
  * Garante que field.field.user.user.field_rg não seja obrigatório.
  */
 function _custom_configs_ensure_field_rg_optional(): string {

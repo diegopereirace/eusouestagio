@@ -1,10 +1,10 @@
 /**
  * @file
- * Segura o submit até o reCAPTCHA v3 gerar token ou o widget v2 ser resolvido.
+ * Impede o POST dos formulários com reCAPTCHA enquanto o desafio não está pronto.
  *
- * O script entra no <head> e escuta submit no document, antes do formulário
- * ficar interativo. Assim o gerenciador de senhas não envia o POST enquanto
- * o api.js (async/defer) ainda não gerou o token.
+ * O botão de envio fica desabilitado até o token v3 existir ou o checkbox v2
+ * ser marcado. Também intercepta submit e HTMLFormElement.submit(), usados
+ * por Enter e por gerenciadores de senha.
  */
 (function () {
   'use strict';
@@ -16,11 +16,15 @@
 
   const WAIT_ATTR = 'data-recaptcha-gate-waiting';
   const PASS_ATTR = 'data-recaptcha-gate-pass';
+  const ARMED_ATTR = 'data-recaptcha-gate-armed';
+  const READY_ATTR = 'data-recaptcha-gate-ready';
+  const DISABLED_ATTR = 'data-recaptcha-gate-disabled';
   const TIMEOUT_MS = 15000;
   const POLL_MS = 50;
   const ERROR_CLASS = 'recaptcha-submit-gate-error';
   const ERROR_LOAD = 'A verificação de segurança ainda não carregou. Aguarde um instante e tente novamente.';
   const ERROR_V2 = 'Marque a caixa Não sou um robô para continuar.';
+  const nativeSubmit = HTMLFormElement.prototype.submit;
 
   function formHasCaptcha(form) {
     return !!(
@@ -48,6 +52,30 @@
     return Array.prototype.slice.call(
       form.querySelectorAll('input[type="submit"], button[type="submit"], button:not([type])'),
     );
+  }
+
+  function lockForm(form) {
+    if (form.getAttribute(READY_ATTR) === '1') {
+      return;
+    }
+    submitButtons(form).forEach((button) => {
+      if (!button.disabled) {
+        button.disabled = true;
+        button.setAttribute(DISABLED_ATTR, '1');
+      }
+      button.setAttribute('aria-busy', 'true');
+    });
+  }
+
+  function unlockForm(form) {
+    submitButtons(form).forEach((button) => {
+      if (button.getAttribute(DISABLED_ATTR) === '1') {
+        button.disabled = false;
+        button.removeAttribute(DISABLED_ATTR);
+      }
+      button.removeAttribute('aria-busy');
+    });
+    form.setAttribute(READY_ATTR, '1');
   }
 
   function setBusy(form, busy) {
@@ -137,6 +165,13 @@
       });
   }
 
+  function waitForV2Solved(form) {
+    const widget = v2Widget(form);
+    return waitForGrecaptcha()
+      .then(() => waitUntil(() => isV2Rendered(widget), TIMEOUT_MS))
+      .then(() => waitUntil(() => !!v2Response(form), 10 * 60 * 1000));
+  }
+
   function prepareV3(form) {
     const input = v3TokenInput(form);
     if (!input) {
@@ -172,8 +207,20 @@
     return Promise.resolve();
   }
 
-  function resumeSubmit(form, submitter) {
+  function armCaptcha(form) {
+    if (v2Widget(form)) {
+      return waitForV2Solved(form);
+    }
+    return prepareCaptcha(form);
+  }
+
+  function resumeSubmit(form, submitter, useNative) {
     form.setAttribute(PASS_ATTR, '1');
+    unlockForm(form);
+    if (useNative) {
+      nativeSubmit.call(form);
+      return;
+    }
     if (typeof form.requestSubmit === 'function') {
       if (submitter && submitter.form === form && !submitter.disabled) {
         form.requestSubmit(submitter);
@@ -182,7 +229,34 @@
       form.requestSubmit();
       return;
     }
-    HTMLFormElement.prototype.submit.call(form);
+    nativeSubmit.call(form);
+  }
+
+  function runGate(form, submitter, useNative) {
+    if (form.getAttribute(WAIT_ATTR) === '1') {
+      return;
+    }
+
+    form.setAttribute(WAIT_ATTR, '1');
+    lockForm(form);
+    setBusy(form, true);
+    clearError(form);
+
+    prepareCaptcha(form).then(() => {
+      form.removeAttribute(WAIT_ATTR);
+      setBusy(form, false);
+      resumeSubmit(form, submitter, useNative);
+    }).catch((error) => {
+      form.removeAttribute(WAIT_ATTR);
+      setBusy(form, false);
+      if (v2Widget(form) && !v2Response(form)) {
+        lockForm(form);
+      }
+      else {
+        unlockForm(form);
+      }
+      showError(form, (error && error.gateMessage) || ERROR_LOAD);
+    });
   }
 
   function onSubmit(event) {
@@ -196,30 +270,62 @@
       return;
     }
 
-    if (form.getAttribute(WAIT_ATTR) === '1') {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      return;
-    }
-
     event.preventDefault();
     event.stopImmediatePropagation();
-    form.setAttribute(WAIT_ATTR, '1');
-    setBusy(form, true);
-    clearError(form);
+    runGate(form, event.submitter || null, false);
+  }
 
-    const submitter = event.submitter || null;
-
-    prepareCaptcha(form).then(() => {
-      form.removeAttribute(WAIT_ATTR);
-      setBusy(form, false);
-      resumeSubmit(form, submitter);
+  function armForm(form) {
+    if (!(form instanceof HTMLFormElement) || !formHasCaptcha(form)) {
+      return;
+    }
+    if (form.getAttribute(ARMED_ATTR) === '1') {
+      return;
+    }
+    form.setAttribute(ARMED_ATTR, '1');
+    form.setAttribute(READY_ATTR, '0');
+    lockForm(form);
+    armCaptcha(form).then(() => {
+      unlockForm(form);
+      clearError(form);
     }).catch((error) => {
-      form.removeAttribute(WAIT_ATTR);
-      setBusy(form, false);
+      if (v2Widget(form)) {
+        lockForm(form);
+        showError(form, (error && error.gateMessage) || ERROR_V2);
+        return;
+      }
+      unlockForm(form);
       showError(form, (error && error.gateMessage) || ERROR_LOAD);
     });
   }
 
+  function armAll(root) {
+    const scope = root && root.querySelectorAll ? root : document;
+    if (scope instanceof HTMLFormElement) {
+      armForm(scope);
+    }
+    Array.prototype.forEach.call(scope.querySelectorAll('form'), armForm);
+  }
+
+  HTMLFormElement.prototype.submit = function () {
+    if (formHasCaptcha(this) && this.getAttribute(PASS_ATTR) !== '1') {
+      runGate(this, null, true);
+      return;
+    }
+    return nativeSubmit.apply(this, arguments);
+  };
+
   document.addEventListener('submit', onSubmit, true);
+
+  const observer = new MutationObserver(() => {
+    armAll(document);
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => armAll(document));
+  }
+  else {
+    armAll(document);
+  }
 })();

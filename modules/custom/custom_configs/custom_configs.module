@@ -52,11 +52,50 @@ function custom_configs_recaptcha_captcha_validation($solution, $response, $elem
 }
 
 /**
+ * Validação reCAPTCHA v3 com score e códigos sempre gravados no watchdog.
+ */
+function custom_configs_recaptcha_v3_captcha_validation($solution, $response, $element, $form_state): bool {
+  return \Drupal::service('custom_configs.recaptcha_v3_safe_validation')
+    ->validate($solution, $response, $element, $form_state);
+}
+
+/**
+ * Remove o #ajax do token v3 antes dos filhos serem processados.
+ *
+ * O contrib dispara change ao gravar o token. O AJAX em /user/login verifica o
+ * token no Google; o POST seguinte reenvia o mesmo valor e recebe
+ * timeout-or-duplicate.
+ */
+function custom_configs_captcha_process_strip_v3_ajax(array &$element, FormStateInterface $form_state, array &$complete_form): array {
+  if (isset($element['captcha_widgets']['captcha_response']['#ajax'])) {
+    unset($element['captcha_widgets']['captcha_response']['#ajax']);
+  }
+  return $element;
+}
+
+/**
+ * Troca o validador v3 depois do process do contrib.
+ *
+ * recaptcha_v3_post_captcha_element_process regrava #captcha_validate no POST,
+ * então a troca precisa ocorrer em #after_build.
+ */
+function custom_configs_captcha_after_build_swap_v3_validate(array $element, FormStateInterface $form_state): array {
+  if (($element['#captcha_validate'] ?? '') === 'recaptcha_v3_validate') {
+    $element['#captcha_validate'] = 'custom_configs_recaptcha_v3_captcha_validation';
+  }
+  return $element;
+}
+
+/**
  * Implements hook_element_info_alter().
  *
  * Garante target="_blank" em qualquer render element #type link de WhatsApp.
  */
 function custom_configs_element_info_alter(array &$types): void {
+  if (isset($types['captcha'])) {
+    $types['captcha']['#process'][] = 'custom_configs_captcha_process_strip_v3_ajax';
+    $types['captcha']['#after_build'][] = 'custom_configs_captcha_after_build_swap_v3_validate';
+  }
   if (!isset($types['link']['#pre_render'])) {
     return;
   }
@@ -142,6 +181,17 @@ function custom_configs_form_alter(array &$form, FormStateInterface $form_state,
     // reaproveitava HTML antigo sem o gate e o POST saía sem token.
     $form['#cache']['max-age'] = 0;
     \Drupal::service('page_cache_kill_switch')->trigger();
+  }
+
+  // Checkbox v2 entre usuário e senha: o gerenciador de senhas abre sobre
+  // Senha e cobria o desafio, que o Drupal coloca depois desse campo.
+  if ($form_id === 'user_login_form' && isset($form['captcha'], $form['name'], $form['pass'])) {
+    $form['name']['#weight'] = 10;
+    $form['captcha']['#weight'] = 15;
+    $form['pass']['#weight'] = 20;
+    if (isset($form['actions'])) {
+      $form['actions']['#weight'] = 30;
+    }
   }
 }
 

@@ -172,11 +172,30 @@
       .then(() => waitUntil(() => !!v2Response(form), 10 * 60 * 1000));
   }
 
+  function shieldTokenChanges(form) {
+    const input = v3TokenInput(form);
+    if (!input) {
+      return;
+    }
+    if (input.getAttribute('data-recaptcha-gate-shield') !== '1') {
+      input.setAttribute('data-recaptcha-gate-shield', '1');
+      // O contrib dispara change via jQuery e o hidden tem #ajax: isso
+      // verificaria o token antes do POST (timeout-or-duplicate).
+      input.addEventListener('change', (event) => {
+        event.stopImmediatePropagation();
+      }, true);
+    }
+    if (window.jQuery) {
+      window.jQuery(input).off('change');
+    }
+  }
+
   function prepareV3(form) {
     const input = v3TokenInput(form);
     if (!input) {
       return Promise.reject(new Error('missing-token-input'));
     }
+    shieldTokenChanges(form);
     const siteKey = input.getAttribute('data-recaptcha-v3-site-key');
     const action = input.getAttribute('data-recaptcha-v3-action');
     if (!siteKey) {
@@ -194,6 +213,7 @@
       }
       // Sem disparar change: o hidden do contrib tem #ajax.
       input.value = token;
+      shieldTokenChanges(form);
     });
   }
 
@@ -280,10 +300,12 @@
       return;
     }
     if (form.getAttribute(ARMED_ATTR) === '1') {
+      shieldTokenChanges(form);
       return;
     }
     form.setAttribute(ARMED_ATTR, '1');
     form.setAttribute(READY_ATTR, '0');
+    shieldTokenChanges(form);
     lockForm(form);
     armCaptcha(form).then(() => {
       unlockForm(form);
@@ -328,4 +350,17 @@
   else {
     armAll(document);
   }
+
+  // Drupal behaviors ligam o #ajax depois deste IIFE: reaplica o shield.
+  const shieldUntil = Date.now() + 8000;
+  const shieldTimer = window.setInterval(() => {
+    document.querySelectorAll('form').forEach((form) => {
+      if (form instanceof HTMLFormElement && v3TokenInput(form)) {
+        shieldTokenChanges(form);
+      }
+    });
+    if (Date.now() >= shieldUntil) {
+      window.clearInterval(shieldTimer);
+    }
+  }, 250);
 })();

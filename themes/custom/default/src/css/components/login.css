@@ -125,6 +125,7 @@
   display: block;
   margin-top: 1rem;
   margin-bottom: 1rem;
+  min-height: 78px;
   font-weight: 400;
   font-size: 0.875rem;
   color: var(--feedback-muted, #667a8f);

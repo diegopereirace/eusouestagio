@@ -1,20 +1,26 @@
 /**
  * @file
- * Segura o submit até o reCAPTCHA v3 gerar token ou o widget v2 renderizar.
+ * Segura o submit até o reCAPTCHA v3 gerar token ou o widget v2 ser resolvido.
  *
- * O api.js do Google entra com async/defer; o contrib só preenche o hidden
- * depois de grecaptcha.execute(). Sem este gate, um Enter rápido envia
- * captcha_response vazio e o servidor recusa a verificação.
+ * O script entra no <head> e escuta submit no document, antes do formulário
+ * ficar interativo. Assim o gerenciador de senhas não envia o POST enquanto
+ * o api.js (async/defer) ainda não gerou o token.
  */
-((Drupal, once) => {
+(function () {
   'use strict';
+
+  if (window.__eseRecaptchaSubmitGate) {
+    return;
+  }
+  window.__eseRecaptchaSubmitGate = true;
 
   const WAIT_ATTR = 'data-recaptcha-gate-waiting';
   const PASS_ATTR = 'data-recaptcha-gate-pass';
   const TIMEOUT_MS = 15000;
   const POLL_MS = 50;
   const ERROR_CLASS = 'recaptcha-submit-gate-error';
-  const ERROR_TEXT = 'A verificação de segurança ainda não carregou. Aguarde um instante e tente novamente.';
+  const ERROR_LOAD = 'A verificação de segurança ainda não carregou. Aguarde um instante e tente novamente.';
+  const ERROR_V2 = 'Marque a caixa Não sou um robô para continuar.';
 
   function formHasCaptcha(form) {
     return !!(
@@ -31,6 +37,11 @@
 
   function v3TokenInput(form) {
     return form.querySelector('.recaptcha-v3-token');
+  }
+
+  function v2Response(form) {
+    const field = form.querySelector('textarea[name="g-recaptcha-response"], input[name="g-recaptcha-response"]');
+    return field && field.value ? field.value : '';
   }
 
   function submitButtons(form) {
@@ -57,18 +68,21 @@
     }
   }
 
-  function showError(form) {
+  function showError(form, message) {
     clearError(form);
     const box = document.createElement('div');
     box.className = ERROR_CLASS + ' alert alert-danger';
     box.setAttribute('role', 'alert');
-    box.textContent = ERROR_TEXT;
+    box.textContent = message;
     const captcha = form.querySelector('.captcha, .g-recaptcha, .recaptcha-v3-token');
     if (captcha && captcha.parentNode) {
       captcha.parentNode.insertBefore(box, captcha);
     }
     else {
       form.insertBefore(box, form.firstChild);
+    }
+    if (typeof box.scrollIntoView === 'function') {
+      box.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
   }
 
@@ -112,7 +126,15 @@
 
   function prepareV2(form) {
     const widget = v2Widget(form);
-    return waitForGrecaptcha().then(() => waitUntil(() => isV2Rendered(widget), TIMEOUT_MS));
+    return waitForGrecaptcha()
+      .then(() => waitUntil(() => isV2Rendered(widget), TIMEOUT_MS))
+      .then(() => {
+        if (!v2Response(form)) {
+          const error = new Error('v2-unsolved');
+          error.gateMessage = ERROR_V2;
+          throw error;
+        }
+      });
   }
 
   function prepareV3(form) {
@@ -135,8 +157,7 @@
       if (!token) {
         throw new Error('empty-token');
       }
-      // Sem trigger('change'): o hidden do contrib tem #ajax e um change
-      // dispararia POST paralelo no meio do submit.
+      // Sem disparar change: o hidden do contrib tem #ajax.
       input.value = token;
     });
   }
@@ -161,11 +182,11 @@
       form.requestSubmit();
       return;
     }
-    form.submit();
+    HTMLFormElement.prototype.submit.call(form);
   }
 
   function onSubmit(event) {
-    const form = event.currentTarget;
+    const form = event.target;
     if (!(form instanceof HTMLFormElement) || !formHasCaptcha(form)) {
       return;
     }
@@ -193,43 +214,12 @@
       form.removeAttribute(WAIT_ATTR);
       setBusy(form, false);
       resumeSubmit(form, submitter);
-    }).catch(() => {
+    }).catch((error) => {
       form.removeAttribute(WAIT_ATTR);
       setBusy(form, false);
-      showError(form);
+      showError(form, (error && error.gateMessage) || ERROR_LOAD);
     });
   }
 
-  Drupal.behaviors.customConfigsRecaptchaSubmitGate = {
-    attach(context) {
-      const scope = context && context.querySelectorAll ? context : document;
-      const forms = [];
-      if (scope instanceof HTMLFormElement) {
-        forms.push(scope);
-      }
-      Array.prototype.forEach.call(scope.querySelectorAll('form'), (form) => {
-        forms.push(form);
-      });
-
-      forms.forEach((form) => {
-        if (!formHasCaptcha(form)) {
-          return;
-        }
-        once('custom-configs-recaptcha-submit-gate', form).forEach((boundForm) => {
-          boundForm.addEventListener('submit', onSubmit, true);
-        });
-      });
-    },
-  };
-
-  window.addEventListener('pageshow', (event) => {
-    if (!event.persisted) {
-      return;
-    }
-    document.querySelectorAll('form[' + WAIT_ATTR + '], form[' + PASS_ATTR + ']').forEach((form) => {
-      form.removeAttribute(WAIT_ATTR);
-      form.removeAttribute(PASS_ATTR);
-      setBusy(form, false);
-    });
-  });
-})(Drupal, once);
+  document.addEventListener('submit', onSubmit, true);
+})();

@@ -1,0 +1,291 @@
+/**
+ * Páginas legais — /termos-de-uso e /politica-de-privacidade.
+ * Leitura longa: Inter no corpo, Poppins nos títulos, medida curta e margens
+ * alinhadas ao restante do portal (navy, laranja, cinza #4E4E4E).
+ */
+
+body.path-pagina-legal {
+	--legal-navy: #023c62;
+	--legal-ink: #0f172a;
+	--legal-body: #4e4e4e;
+	--legal-muted: #667a8f;
+	--legal-orange: #fd7b1a;
+	--legal-green: #58a83c;
+	--legal-line: #dbe5f1;
+	--legal-mist: #f8fafc;
+	--legal-sky: #eef5ff;
+	--legal-measure: 46rem;
+}
+
+body.path-pagina-legal main.main-content {
+	padding-top: 1.5rem;
+	padding-bottom: 2.5rem;
+}
+
+body.path-pagina-legal #block-default-page-title,
+body.path-pagina-legal #block-default-content {
+	max-width: var(--legal-measure);
+}
+
+body.path-pagina-legal #block-default-page-title {
+	margin: 0 0 1rem;
+	padding-bottom: 1rem;
+	border-bottom: 1px solid var(--legal-line);
+}
+
+body.path-pagina-legal #block-default-page-title h1.title {
+	margin: 0;
+	color: var(--legal-navy);
+	font-family: Poppins, sans-serif;
+	font-size: clamp(1.75rem, 1.45rem + 1.1vw, 2.125rem);
+	font-weight: 600;
+	line-height: 1.25;
+	letter-spacing: -0.3px;
+}
+
+body.path-pagina-legal .field--name-body {
+	color: var(--legal-body);
+	font-family: Inter, system-ui, sans-serif;
+	font-size: 1rem;
+	font-weight: 400;
+	line-height: 1.7;
+}
+
+body.path-pagina-legal .field--name-body > :first-child {
+	margin-top: 0;
+}
+
+/* Metadado de versão: documento datado, não parágrafo de corpo. */
+body.path-pagina-legal .field--name-body > p:first-child {
+	margin: 0 0 1.25rem;
+	color: var(--legal-muted);
+	font-family: Poppins, sans-serif;
+	font-size: 0.875rem;
+	font-weight: 400;
+	line-height: 1.45;
+	letter-spacing: 0.01em;
+}
+
+body.path-pagina-legal .field--name-body > p:first-child strong {
+	color: var(--legal-navy);
+	font-weight: 600;
+}
+
+body.path-pagina-legal .field--name-body h2,
+body.path-pagina-legal .field--name-body h3,
+body.path-pagina-legal .field--name-body h4 {
+	color: var(--legal-ink);
+	font-family: Poppins, sans-serif;
+	font-weight: 600;
+	letter-spacing: -0.2px;
+}
+
+body.path-pagina-legal .field--name-body h2 {
+	margin: 2.25rem 0 0.75rem;
+	padding-top: 0.35rem;
+	color: var(--legal-navy);
+	font-size: clamp(1.25rem, 1.12rem + 0.5vw, 1.5rem);
+	line-height: 1.3;
+}
+
+body.path-pagina-legal .field--name-body h3 {
+	margin: 1.5rem 0 0.6rem;
+	font-size: 1.125rem;
+	line-height: 1.35;
+}
+
+body.path-pagina-legal .field--name-body h4 {
+	margin: 1.25rem 0 0.5rem;
+	font-size: 1rem;
+	line-height: 1.4;
+}
+
+body.path-pagina-legal .field--name-body p,
+body.path-pagina-legal .field--name-body ul,
+body.path-pagina-legal .field--name-body ol {
+	margin: 0 0 1.1rem;
+}
+
+body.path-pagina-legal .field--name-body ul,
+body.path-pagina-legal .field--name-body ol {
+	padding-left: 1.25rem;
+}
+
+body.path-pagina-legal .field--name-body li {
+	margin: 0 0 0.45rem;
+	padding-left: 0.15rem;
+}
+
+body.path-pagina-legal .field--name-body li:last-child {
+	margin-bottom: 0;
+}
+
+body.path-pagina-legal .field--name-body li::marker {
+	color: var(--legal-green);
+}
+
+body.path-pagina-legal .field--name-body strong {
+	color: #1f2933;
+	font-weight: 600;
+}
+
+body.path-pagina-legal .field--name-body a {
+	color: var(--legal-navy);
+	font-weight: 500;
+	text-decoration: underline;
+	text-decoration-color: var(--legal-orange);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 3px;
+	overflow-wrap: anywhere;
+}
+
+body.path-pagina-legal .field--name-body a:hover,
+body.path-pagina-legal .field--name-body a:focus-visible {
+	color: #012844;
+}
+
+body.path-pagina-legal .field--name-body a:focus-visible {
+	outline: 3px solid var(--legal-orange);
+	outline-offset: 2px;
+}
+
+/* Termos: cláusula de aceite do contrato. */
+body.path-termos-de-uso .field--name-body > p:first-child + p + p {
+	margin: 0 0 1.5rem;
+	padding: 0.95rem 1.1rem;
+	border-left: 4px solid var(--legal-orange);
+	border-radius: 0 12px 12px 0;
+	background: #fff7ef;
+	color: var(--legal-ink);
+}
+
+/* Privacidade: remissão aos Termos, tom informativo. */
+body.path-politica-de-privacidade .field--name-body > p:first-child + p + p {
+	margin: 0 0 1.5rem;
+	padding: 0.9rem 1.1rem;
+	border-left: 4px solid var(--legal-navy);
+	border-radius: 0 12px 12px 0;
+	background: var(--legal-sky);
+	color: var(--legal-ink);
+}
+
+/* Privacidade: identificação do controlador. */
+body.path-politica-de-privacidade .field--name-body > h2:first-of-type + p + ul {
+	margin-bottom: 1.25rem;
+	padding: 1rem 1.1rem 1rem 2.15rem;
+	border: 1px solid var(--legal-line);
+	border-radius: 12px;
+	background: var(--legal-mist);
+}
+
+/* Privacidade: glossário e direitos — listas de consulta. */
+body.path-politica-de-privacidade .field--name-body > h2 + ul,
+body.path-politica-de-privacidade .field--name-body > h3 + ul {
+	padding-top: 0.15rem;
+}
+
+body.path-pagina-legal .field--name-body table {
+	width: 100%;
+	margin: 0 0 1.35rem;
+	border-collapse: separate;
+	border-spacing: 0;
+	border: 1px solid var(--legal-line);
+	border-radius: 12px;
+	background: #fff;
+	font-size: 0.9375rem;
+	line-height: 1.55;
+	overflow: hidden;
+}
+
+body.path-pagina-legal .field--name-body th,
+body.path-pagina-legal .field--name-body td {
+	padding: 0.75rem 0.9rem;
+	border-bottom: 1px solid var(--legal-line);
+	border-right: 1px solid var(--legal-line);
+	vertical-align: top;
+	text-align: left;
+}
+
+body.path-pagina-legal .field--name-body th:last-child,
+body.path-pagina-legal .field--name-body td:last-child {
+	border-right: 0;
+}
+
+body.path-pagina-legal .field--name-body tr:last-child th,
+body.path-pagina-legal .field--name-body tr:last-child td {
+	border-bottom: 0;
+}
+
+body.path-pagina-legal .field--name-body thead th {
+	background: var(--legal-sky);
+	color: var(--legal-navy);
+	font-family: Poppins, sans-serif;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+}
+
+body.path-pagina-legal .field--name-body tbody th {
+	width: 28%;
+	background: var(--legal-mist);
+	color: var(--legal-navy);
+	font-family: Poppins, sans-serif;
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+body.path-pagina-legal .field--name-body td ul {
+	margin: 0;
+	padding-left: 1.1rem;
+}
+
+body.path-pagina-legal .field--name-body td li {
+	margin-bottom: 0.35rem;
+	font-size: 0.9375rem;
+}
+
+/* Encerramento: canal de contato. */
+body.path-pagina-legal .field--name-body > h2:last-of-type {
+	margin-top: 2.5rem;
+}
+
+body.path-pagina-legal .field--name-body > ul:last-child {
+	margin-bottom: 0;
+	padding: 1rem 1.1rem 1rem 2.15rem;
+	border: 1px solid var(--legal-line);
+	border-radius: 12px;
+	background: var(--legal-mist);
+}
+
+@media (min-width: 768px) {
+	body.path-pagina-legal main.main-content {
+		padding-top: 2rem;
+		padding-bottom: 3.5rem;
+	}
+
+	body.path-pagina-legal .field--name-body {
+		font-size: 1.0625rem;
+	}
+
+	body.path-pagina-legal .field--name-body h2 {
+		margin-top: 2.5rem;
+	}
+}
+
+@media (max-width: 767.98px) {
+	body.path-pagina-legal .field--name-body table {
+		display: block;
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	body.path-pagina-legal .field--name-body th,
+	body.path-pagina-legal .field--name-body td {
+		min-width: 9.5rem;
+	}
+
+	body.path-pagina-legal .field--name-body tbody th {
+		width: auto;
+		min-width: 8.5rem;
+	}
+}

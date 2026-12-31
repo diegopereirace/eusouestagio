@@ -13,7 +13,7 @@ use Drupal\Component\Utility\Xss;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\paragraphs\Entity\Paragraph;
-use Drupal\custom_configs_users\EstudanteCadastroObrigatorio;
+use Drupal\custom_configs_users\PrevisaoFormaturaAnos;
 use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
 use Drupal\user\UserInterface;
@@ -231,14 +231,7 @@ class CandidatoRegistrationForm extends FormBase
      */
     private function getYearOptions(): array
     {
-        $current_year = (int) date('Y');
-        $options = [];
-
-        for ($year = $current_year - 1; $year <= $current_year + 15; $year++) {
-            $options[(string) $year] = (string) $year;
-        }
-
-        return $options;
+        return PrevisaoFormaturaAnos::options();
     }
 
     /**
@@ -383,7 +376,6 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_pessoal']['row']['col_nome_completo']['field_nome_completo'] = [
             '#type' => 'textfield',
             '#title' => $this->t('Nome completo'),
-            '#required' => TRUE,
             '#maxlength' => 255,
             '#attributes' => ['class' => ['form-control']],
         ];
@@ -395,7 +387,6 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_pessoal']['row']['col_cpf']['field_cpf'] = [
             '#type' => 'textfield',
             '#title' => $this->t('CPF'),
-            '#required' => TRUE,
             '#maxlength' => 14,
             '#attributes' => [
                 'class' => ['form-control', 'mask-cpf'],
@@ -410,7 +401,6 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_pessoal']['row']['col_rg']['field_rg'] = [
             '#type' => 'textfield',
             '#title' => $this->t('RG'),
-            '#required' => TRUE,
             '#maxlength' => 20,
             '#attributes' => ['class' => ['form-control']],
         ];
@@ -422,7 +412,6 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_pessoal']['row']['col_orgao_emissor']['field_orgao_emissor'] = [
             '#type' => 'textfield',
             '#title' => $this->t('Órgão emissor'),
-            '#required' => TRUE,
             '#maxlength' => 60,
             '#attributes' => ['class' => ['form-control']],
         ];
@@ -434,75 +423,7 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_pessoal']['row']['col_data_nascimento']['field_data_nascimento'] = [
             '#type' => 'date',
             '#title' => $this->t('Data de nascimento'),
-            '#required' => TRUE,
             '#attributes' => ['class' => ['form-control']],
-        ];
-
-        $form['section_pessoal']['row']['col_sexo'] = [
-            '#type' => 'container',
-            '#attributes' => ['class' => ['col-12', 'col-md-4']],
-        ];
-        $form['section_pessoal']['row']['col_sexo']['field_sexo'] = [
-            '#type' => 'select',
-            '#title' => $this->t('Sexo'),
-            '#options' => ['' => $this->t('- Selecione -')] + $this->getListOptions('field_sexo'),
-            '#required' => TRUE,
-            '#attributes' => ['class' => ['form-select']],
-        ];
-
-        $form['section_pessoal']['row']['col_identidade_genero'] = [
-            '#type' => 'container',
-            '#attributes' => ['class' => ['col-12', 'col-md-4']],
-        ];
-        $form['section_pessoal']['row']['col_identidade_genero']['field_identidade_genero'] = [
-            '#type' => 'select',
-            '#title' => $this->t('Identidade de gênero'),
-            '#options' => ['' => $this->t('- Selecione -')] + $this->getListOptions('field_identidade_genero'),
-            '#attributes' => ['class' => ['form-select']],
-        ];
-
-        $form['section_pessoal']['row']['col_estado_civil'] = [
-            '#type' => 'container',
-            '#attributes' => ['class' => ['col-12', 'col-md-4']],
-        ];
-        $form['section_pessoal']['row']['col_estado_civil']['field_estado_civil'] = [
-            '#type' => 'select',
-            '#title' => $this->t('Estado civil'),
-            '#options' => ['' => $this->t('- Selecione -')] + $this->getListOptions('field_estado_civil'),
-            '#attributes' => ['class' => ['form-select']],
-        ];
-
-        $form['section_pessoal']['row']['col_quantidade_filhos'] = [
-            '#type' => 'container',
-            '#attributes' => ['class' => ['col-12', 'col-md-4']],
-        ];
-        $form['section_pessoal']['row']['col_quantidade_filhos']['field_quantidade_filhos'] = [
-            '#type' => 'select',
-            '#title' => $this->t('Quantidade de filhos'),
-            '#options' => ['' => $this->t('- Selecione -')] + $this->getListOptions('field_quantidade_filhos'),
-            '#attributes' => ['class' => ['form-select']],
-        ];
-
-        $form['section_pessoal']['row']['col_nacionalidade'] = [
-            '#type' => 'container',
-            '#attributes' => ['class' => ['col-12', 'col-md-4']],
-        ];
-        $form['section_pessoal']['row']['col_nacionalidade']['field_nacionalidade'] = [
-            '#type' => 'textfield',
-            '#title' => $this->t('Nacionalidade'),
-            '#maxlength' => 100,
-            '#attributes' => ['class' => ['form-control']],
-        ];
-
-        $form['section_pessoal']['row']['col_estado_natal'] = [
-            '#type' => 'container',
-            '#attributes' => ['class' => ['col-12', 'col-md-4']],
-        ];
-        $form['section_pessoal']['row']['col_estado_natal']['field_estado_natal'] = [
-            '#type' => 'select',
-            '#title' => $this->t('Estado natal'),
-            '#options' => ['' => $this->t('- Selecione -')] + $this->getListOptions('field_estado'),
-            '#attributes' => ['class' => ['form-select']],
         ];
 
         // ── Seção 3 — Filiação ─────────────────────────────────────
@@ -566,7 +487,6 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_endereco']['row']['col_cep']['field_cep'] = [
             '#type' => 'textfield',
             '#title' => $this->t('CEP'),
-            '#required' => TRUE,
             '#maxlength' => 9,
             '#attributes' => [
                 'class' => ['form-control', 'mask-cep'],
@@ -582,7 +502,6 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_endereco']['row']['col_endereco']['field_endereco'] = [
             '#type' => 'textfield',
             '#title' => $this->t('Endereço'),
-            '#required' => TRUE,
             '#maxlength' => 255,
             '#attributes' => ['class' => ['form-control']],
         ];
@@ -594,7 +513,6 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_endereco']['row']['col_numero']['field_numero'] = [
             '#type' => 'textfield',
             '#title' => $this->t('Número'),
-            '#required' => TRUE,
             '#maxlength' => 20,
             '#attributes' => ['class' => ['form-control']],
         ];
@@ -614,7 +532,6 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_endereco']['row']['col_bairro']['field_bairro'] = [
             '#type' => 'textfield',
             '#title' => $this->t('Bairro'),
-            '#required' => TRUE,
             '#maxlength' => 100,
             '#attributes' => ['class' => ['form-control']],
         ];
@@ -627,7 +544,6 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_endereco']['row']['col_cidade']['field_cidade'] = [
             '#type' => 'textfield',
             '#title' => $this->t('Cidade'),
-            '#required' => TRUE,
             '#maxlength' => 100,
             '#attributes' => ['class' => ['form-control']],
         ];
@@ -641,7 +557,6 @@ class CandidatoRegistrationForm extends FormBase
             '#type' => 'select',
             '#title' => $this->t('Estado'),
             '#options' => ['' => $this->t('- Selecione -')] + $this->getListOptions('field_estado'),
-            '#required' => TRUE,
             '#attributes' => ['class' => ['form-select']],
         ];
 
@@ -667,7 +582,6 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_contato']['row']['col_telefone']['field_telefone'] = [
             '#type' => 'tel',
             '#title' => $this->t('Telefone'),
-            '#required' => TRUE,
             '#maxlength' => 15,
             '#attributes' => [
                 'class' => ['form-control', 'mask-phone'],
@@ -754,7 +668,6 @@ class CandidatoRegistrationForm extends FormBase
             $form['section_instituicao']['instituicoes_wrapper']['inst_' . $i]['body']['row']['col_nome']['inst_nome_' . $i] = [
                 '#type' => 'textfield',
                 '#title' => $this->t('Instituição de Ensino'),
-                '#required' => TRUE,
                 '#maxlength' => 255,
                 '#attributes' => ['class' => ['form-control']],
             ];
@@ -766,7 +679,6 @@ class CandidatoRegistrationForm extends FormBase
             $form['section_instituicao']['instituicoes_wrapper']['inst_' . $i]['body']['row']['col_endereco']['inst_endereco_' . $i] = [
                 '#type' => 'textfield',
                 '#title' => $this->t('Endereço'),
-                '#required' => TRUE,
                 '#maxlength' => 255,
                 '#attributes' => ['class' => ['form-control']],
             ];
@@ -778,7 +690,6 @@ class CandidatoRegistrationForm extends FormBase
             $form['section_instituicao']['instituicoes_wrapper']['inst_' . $i]['body']['row']['col_numero']['inst_numero_' . $i] = [
                 '#type' => 'textfield',
                 '#title' => $this->t('Número'),
-                '#required' => TRUE,
                 '#maxlength' => 20,
                 '#attributes' => ['class' => ['form-control']],
             ];
@@ -790,7 +701,6 @@ class CandidatoRegistrationForm extends FormBase
             $form['section_instituicao']['instituicoes_wrapper']['inst_' . $i]['body']['row']['col_cep']['inst_cep_' . $i] = [
                 '#type' => 'textfield',
                 '#title' => $this->t('CEP'),
-                '#required' => TRUE,
                 '#maxlength' => 9,
                 '#attributes' => [
                     'class' => ['form-control', 'mask-cep'],
@@ -805,7 +715,6 @@ class CandidatoRegistrationForm extends FormBase
             $form['section_instituicao']['instituicoes_wrapper']['inst_' . $i]['body']['row']['col_bairro']['inst_bairro_' . $i] = [
                 '#type' => 'textfield',
                 '#title' => $this->t('Bairro'),
-                '#required' => TRUE,
                 '#maxlength' => 100,
                 '#attributes' => ['class' => ['form-control']],
             ];
@@ -817,7 +726,6 @@ class CandidatoRegistrationForm extends FormBase
             $form['section_instituicao']['instituicoes_wrapper']['inst_' . $i]['body']['row']['col_cidade']['inst_cidade_' . $i] = [
                 '#type' => 'textfield',
                 '#title' => $this->t('Cidade'),
-                '#required' => TRUE,
                 '#maxlength' => 100,
                 '#attributes' => ['class' => ['form-control']],
             ];
@@ -830,7 +738,6 @@ class CandidatoRegistrationForm extends FormBase
                 '#type' => 'select',
                 '#title' => $this->t('Estado'),
                 '#options' => ['' => $this->t('- Selecione -')] + $this->getListOptions('field_estado'),
-                '#required' => TRUE,
                 '#attributes' => ['class' => ['form-select']],
             ];
         }
@@ -871,7 +778,6 @@ class CandidatoRegistrationForm extends FormBase
             '#type' => 'select',
             '#title' => $this->t('Escolaridade'),
             '#options' => ['' => $this->t('- Selecione -')] + $this->getAdjustedOptions('field_escolaridade'),
-            '#required' => TRUE,
             '#attributes' => ['class' => ['form-select']],
         ];
 
@@ -882,7 +788,6 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_academico']['row']['col_periodo_letivo']['field_periodo_letivo'] = [
             '#type' => 'textfield',
             '#title' => $this->t('Período em que está matriculado'),
-            '#required' => TRUE,
             '#maxlength' => 60,
             '#attributes' => [
                 'class' => ['form-control'],
@@ -897,7 +802,6 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_academico']['row']['col_nome_curso']['field_nome_curso'] = [
             '#type' => 'textfield',
             '#title' => $this->t('Nome do curso'),
-            '#required' => TRUE,
             '#maxlength' => 255,
             '#attributes' => ['class' => ['form-control']],
         ];
@@ -910,7 +814,6 @@ class CandidatoRegistrationForm extends FormBase
             '#type' => 'select',
             '#title' => $this->t('Tipo de curso'),
             '#options' => ['' => $this->t('- Selecione -')] + $this->getAdjustedOptions('field_tipo_curso'),
-            '#required' => TRUE,
             '#attributes' => ['class' => ['form-select']],
         ];
 
@@ -922,7 +825,6 @@ class CandidatoRegistrationForm extends FormBase
             '#type' => 'select',
             '#title' => $this->t('Horário do curso'),
             '#options' => ['' => $this->t('- Selecione -')] + $this->getListOptions('field_horario_curso'),
-            '#required' => TRUE,
             '#attributes' => ['class' => ['form-select']],
         ];
 
@@ -945,7 +847,7 @@ class CandidatoRegistrationForm extends FormBase
             '#attributes' => ['class' => ['col-12', 'col-md-6']],
         ];
         $form['section_academico']['row']['col_previsao_formatura']['heading'] = [
-            '#markup' => '<label class="form-label d-block mb-2">' . $this->t('Previsão de formatura') . ' <span class="text-danger">*</span></label><div class="form-text mb-2">' . $this->t('Informe somente o mês e o ano previstos para a conclusão do curso.') . '</div>',
+            '#markup' => '<label class="form-label d-block mb-2">' . $this->t('Previsão de formatura') . '</label><div class="form-text mb-2">' . $this->t('Informe somente o mês e o ano previstos para a conclusão do curso.') . '</div>',
         ];
         $form['section_academico']['row']['col_previsao_formatura']['row'] = [
             '#type' => 'container',
@@ -959,7 +861,6 @@ class CandidatoRegistrationForm extends FormBase
             '#type' => 'select',
             '#title' => $this->t('Mês'),
             '#title_display' => 'invisible',
-            '#required' => TRUE,
             '#empty_option' => $this->t('- Selecione o mês -'),
             '#options' => $this->getMonthOptions(),
             '#attributes' => ['class' => ['form-select']],
@@ -972,7 +873,6 @@ class CandidatoRegistrationForm extends FormBase
             '#type' => 'select',
             '#title' => $this->t('Ano'),
             '#title_display' => 'invisible',
-            '#required' => TRUE,
             '#empty_option' => $this->t('- Selecione o ano -'),
             '#options' => $this->getYearOptions(),
             '#attributes' => ['class' => ['form-select']],
@@ -986,7 +886,6 @@ class CandidatoRegistrationForm extends FormBase
             '#type' => 'select',
             '#title' => $this->t('Disponibilidade para estágio'),
             '#options' => ['' => $this->t('- Selecione -')] + $this->getAdjustedOptions('field_disponibilidade_estagio'),
-            '#required' => TRUE,
             '#attributes' => ['class' => ['form-select']],
         ];
 
@@ -997,7 +896,6 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_academico']['row']['col_numero_matricula']['field_numero_matricula'] = [
             '#type' => 'textfield',
             '#title' => $this->t('Número de matrícula'),
-            '#required' => TRUE,
             '#maxlength' => 60,
             '#attributes' => ['class' => ['form-control']],
         ];
@@ -1330,14 +1228,14 @@ class CandidatoRegistrationForm extends FormBase
 
         $form['section_termo']['actions'] = [
             '#type' => 'actions',
-            '#attributes' => ['class' => ['cadastro-section__actions', 'd-grid', 'gap-2']],
+            '#attributes' => ['class' => ['cadastro-section__actions', 'd-flex', 'justify-content-center']],
         ];
 
         $form['section_termo']['actions']['submit'] = [
             '#type' => 'submit',
             '#value' => $this->t('Cadastrar'),
             '#button_type' => 'primary',
-            '#attributes' => ['class' => ['btn', 'btn-primary', 'btn-lg', 'w-100', 'js-candidato-submit']],
+            '#attributes' => ['class' => ['btn', 'btn-primary', 'js-candidato-submit']],
         ];
 
         $this->applyCadastroBootstrapClasses($form);
@@ -1523,28 +1421,64 @@ class CandidatoRegistrationForm extends FormBase
             }
         }
 
-        // CPF — apenas dígitos, 11 caracteres.
+        // CPF — só valida formato quando preenchido.
         $cpf = preg_replace('/\D/', '', (string) $form_state->getValue('field_cpf'));
-        if (mb_strlen($cpf) !== 11) {
+        if ($cpf !== '' && mb_strlen($cpf) !== 11) {
             $form_state->setErrorByName('field_cpf', $this->t('O CPF deve conter 11 dígitos.'));
         }
 
-        // RG — apenas dígitos, 6 a 12 caracteres.
+        // RG — só valida formato quando preenchido.
         $rg = preg_replace('/\D/', '', (string) $form_state->getValue('field_rg'));
-        if (mb_strlen($rg) < 6 || mb_strlen($rg) > 12) {
+        if ($rg !== '' && (mb_strlen($rg) < 6 || mb_strlen($rg) > 12)) {
             $form_state->setErrorByName('field_rg', $this->t('O RG deve conter entre 6 e 12 dígitos.'));
         }
 
-        $previsao_formatura = $this->normalizePrevisaoFormatura(
-            (string) $form_state->getValue('field_previsao_formatura_month'),
-            (string) $form_state->getValue('field_previsao_formatura_year')
-        );
-        if ($previsao_formatura === NULL) {
-            $form_state->setErrorByName('field_previsao_formatura_month', $this->t('Informe o mês e o ano da previsão de formatura.'));
+        $month = trim((string) $form_state->getValue('field_previsao_formatura_month'));
+        $year = trim((string) $form_state->getValue('field_previsao_formatura_year'));
+        if ($month !== '' || $year !== '') {
+            $previsao_formatura = $this->normalizePrevisaoFormatura($month, $year);
+            if ($previsao_formatura === NULL) {
+                $form_state->setErrorByName('field_previsao_formatura_month', $this->t('Informe o mês e o ano da previsão de formatura.'));
+            }
         }
+
+        $this->validateInstitutionRows($form_state);
 
         if (!(bool) $form_state->getValue('field_termo')) {
             $form_state->setErrorByName('field_termo', $this->t('Você precisa aceitar o termo para concluir o cadastro.'));
+        }
+    }
+
+    /**
+     * Linha de instituição vazia é ignorada; linha pela metade é recusada.
+     */
+    private function validateInstitutionRows(FormStateInterface $form_state): void
+    {
+        $num_instituicoes = $form_state->get('num_instituicoes') ?? 1;
+        $keys = [
+            'inst_nome_',
+            'inst_endereco_',
+            'inst_numero_',
+            'inst_cep_',
+            'inst_bairro_',
+            'inst_cidade_',
+            'inst_estado_',
+        ];
+
+        for ($i = 0; $i < $num_instituicoes; $i++) {
+            $values = [];
+            foreach ($keys as $prefix) {
+                $values[$prefix] = trim((string) $form_state->getValue($prefix . $i));
+            }
+            $filled = array_filter($values, static fn(string $value): bool => $value !== '');
+            if ($filled === []) {
+                continue;
+            }
+            foreach ($values as $prefix => $value) {
+                if ($value === '') {
+                    $form_state->setErrorByName($prefix . $i, $this->t('Preencha todos os campos desta instituição ou deixe a linha em branco.'));
+                }
+            }
         }
     }
 
@@ -1571,12 +1505,6 @@ class CandidatoRegistrationForm extends FormBase
             'field_rg',
             'field_orgao_emissor',
             'field_data_nascimento',
-            'field_sexo',
-            'field_identidade_genero',
-            'field_estado_civil',
-            'field_quantidade_filhos',
-            'field_nacionalidade',
-            'field_estado_natal',
             'field_nome_mae',
             'field_nome_pai',
             'field_cep',
@@ -1752,21 +1680,9 @@ class CandidatoRegistrationForm extends FormBase
             $field_values['field_experiencias_profissionais'] = $exp_paragraphs;
         }
 
-        foreach (EstudanteCadastroObrigatorio::FIELDS as $required_field) {
-            $required_value = trim((string) ($field_values[$required_field] ?? ''));
-            if ($required_value === '' || !FieldStorageConfig::loadByName('user', $required_field)) {
-                $this->messenger()->addError($this->t('Não foi possível gravar os dados obrigatórios do cadastro. Tente novamente.'));
-                return;
-            }
-        }
-
         $user = User::create($user_values);
         foreach ($field_values as $field_name => $field_value) {
             if (!$user->hasField($field_name)) {
-                if (in_array($field_name, EstudanteCadastroObrigatorio::FIELDS, TRUE)) {
-                    $this->messenger()->addError($this->t('Não foi possível gravar os dados obrigatórios do cadastro. Tente novamente.'));
-                    return;
-                }
                 continue;
             }
             $user->set($field_name, $field_value);
@@ -1782,15 +1698,6 @@ class CandidatoRegistrationForm extends FormBase
 
         if (!$user->id()) {
             $this->messenger()->addError($this->t('Nao foi possivel concluir o cadastro. Tente novamente.'));
-            return;
-        }
-
-        $saved = User::load((int) $user->id());
-        if (!$saved instanceof UserInterface || EstudanteCadastroObrigatorio::missingFields($saved) !== []) {
-            if ($saved instanceof UserInterface) {
-                $saved->delete();
-            }
-            $this->messenger()->addError($this->t('Não foi possível gravar os dados obrigatórios do cadastro. Tente novamente.'));
             return;
         }
 

@@ -275,7 +275,8 @@
         input: cpfInput,
         message: 'O CPF deve conter 11 dígitos.',
         validate: function (input) {
-          return digitsOnly(input.value).length === 11;
+          var digits = digitsOnly(input.value);
+          return digits.length === 0 || digits.length === 11;
         }
       },
       {
@@ -320,7 +321,53 @@
       });
     });
 
+    var submitBtn = form.querySelector('.js-candidato-submit');
+
+    function unlockCandidatoSubmit() {
+      form.removeAttribute('data-candidato-submitting');
+      if (!submitBtn) {
+        return;
+      }
+      submitBtn.disabled = false;
+      submitBtn.removeAttribute('aria-busy');
+      submitBtn.removeAttribute('aria-disabled');
+    }
+
+    function lockCandidatoSubmit() {
+      form.setAttribute('data-candidato-submitting', '1');
+      if (!submitBtn) {
+        return;
+      }
+      submitBtn.setAttribute('aria-busy', 'true');
+      submitBtn.setAttribute('aria-disabled', 'true');
+      // Desabilita no próximo tick para o navegador ainda enviar o valor do botão.
+      window.setTimeout(function () {
+        submitBtn.disabled = true;
+      }, 0);
+    }
+
+    if (submitBtn) {
+      submitBtn.addEventListener('click', function (event) {
+        if (form.getAttribute('data-candidato-submitting') === '1') {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      });
+    }
+
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted) {
+        unlockCandidatoSubmit();
+      }
+    });
+
     form.addEventListener('submit', function (event) {
+      if (form.getAttribute('data-candidato-submitting') === '1') {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+
       var isValid = true;
 
       baseRules.forEach(function (rule) {
@@ -339,7 +386,10 @@
         event.preventDefault();
         event.stopPropagation();
         focusFirstInvalid(form);
+        return;
       }
+
+      lockCandidatoSubmit();
     });
   }
 

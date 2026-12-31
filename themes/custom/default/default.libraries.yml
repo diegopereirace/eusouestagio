@@ -265,6 +265,12 @@ blog_home:
     component:
       dist/css/components/blog.css: {}
       dist/css/components/blog-home.css: {}
+pagina_legal:
+  css:
+    component:
+      dist/css/components/pagina-legal.css: {}
+  dependencies:
+    - default/fonts_inter
 empresa_pagina:
   css:
     component:

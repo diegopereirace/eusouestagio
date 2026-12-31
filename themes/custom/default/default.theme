@@ -81,6 +81,14 @@ function default_preprocess_html(array &$variables): void
   }
   if (_default_path_is_pagina_legal($path_alias, $current_path)) {
     $variables['attributes']['class'][] = 'path-pagina-legal';
+    if (_default_path_matches_any($path_alias, $current_path, ['/termos-de-uso'])) {
+      $variables['attributes']['class'][] = 'path-termos-de-uso';
+    }
+    if (_default_path_matches_any($path_alias, $current_path, ['/politica-de-privacidade'])) {
+      $variables['attributes']['class'][] = 'path-politica-de-privacidade';
+    }
+    $variables['#attached']['library'][] = 'default/pagina_legal';
+    $variables['#cache']['contexts'][] = 'url.path';
   }
 
   // Escopo de cadastro-candidato.css / cadastro-empresa.css.

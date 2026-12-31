@@ -45,13 +45,8 @@ final class EstudanteCadastroObrigatorio {
   }
 
   public static function isIncomplete(?UserInterface $user): bool {
-    if (!$user instanceof UserInterface || !$user->isAuthenticated()) {
-      return FALSE;
-    }
-    if (!self::appliesTo($user)) {
-      return FALSE;
-    }
-    return self::missingFields($user) !== [];
+    // Feature 088: a classe permanece para rótulos, sem travar uso ou gravação.
+    return FALSE;
   }
 
   /**

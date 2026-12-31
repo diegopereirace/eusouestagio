@@ -7,7 +7,7 @@ use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Element;
 use Drupal\field\Entity\FieldStorageConfig;
-use Drupal\custom_configs_users\EstudanteCadastroObrigatorio;
+use Drupal\custom_configs_users\PrevisaoFormaturaAnos;
 use Drupal\paragraphs\Entity\Paragraph;
 use Drupal\user\Entity\User;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -137,14 +137,7 @@ class CandidatoEditForm extends FormBase
 
   private function getYearOptions(): array
   {
-    $current_year = (int) date('Y');
-    $options = [];
-
-    for ($year = $current_year - 1; $year <= $current_year + 15; $year++) {
-      $options[(string) $year] = (string) $year;
-    }
-
-    return $options;
+    return PrevisaoFormaturaAnos::options();
   }
 
   private function getPrevisaoFormaturaParts(User $user, FormStateInterface $form_state): array
@@ -166,9 +159,13 @@ class CandidatoEditForm extends FormBase
 
     try {
       $date = new \DateTime($value);
+      $year = $date->format('Y');
+      if (PrevisaoFormaturaAnos::isPastYear($year)) {
+        return ['month' => '', 'year' => ''];
+      }
       return [
         'month' => $date->format('m'),
-        'year' => $date->format('Y'),
+        'year' => $year,
       ];
     } catch (\Exception $exception) {
       return ['month' => '', 'year' => ''];
@@ -244,22 +241,6 @@ class CandidatoEditForm extends FormBase
         . '</div>',
     ];
 
-    if (EstudanteCadastroObrigatorio::isIncomplete($user)) {
-      $faltando = implode(', ', EstudanteCadastroObrigatorio::missingLabels($user));
-      $form['cadastro_adaptacao'] = [
-        '#type' => 'container',
-        '#attributes' => [
-          'class' => ['alert', 'alert-warning', 'mb-4'],
-          'role' => 'status',
-        ],
-        'texto' => [
-          '#markup' => '<p class="mb-0">' . $this->t('A plataforma está em fase de adaptação. Para continuar, preencha: @campos. Sua conta continua válida.', [
-            '@campos' => $faltando,
-          ]) . '</p>',
-        ],
-      ];
-    }
-
     // ── Seção 1 — E-mail ───────────────────────────────────────
     $form['section_acesso'] = [
       '#type' => 'container',
@@ -304,7 +285,6 @@ class CandidatoEditForm extends FormBase
     $form['section_pessoal']['row']['col_nome_completo']['field_nome_completo'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Nome completo'),
-      '#required' => TRUE,
       '#maxlength' => 255,
       '#default_value' => $this->getFieldValue($user, 'field_nome_completo'),
       '#attributes' => ['class' => ['form-control']],
@@ -317,7 +297,6 @@ class CandidatoEditForm extends FormBase
     $form['section_pessoal']['row']['col_cpf']['field_cpf'] = [
       '#type' => 'textfield',
       '#title' => $this->t('CPF'),
-      '#required' => TRUE,
       '#maxlength' => 14,
       '#default_value' => $this->getFieldValue($user, 'field_cpf'),
       '#attributes' => [
@@ -333,7 +312,6 @@ class CandidatoEditForm extends FormBase
     $form['section_pessoal']['row']['col_rg']['field_rg'] = [
       '#type' => 'textfield',
       '#title' => $this->t('RG'),
-      '#required' => TRUE,
       '#maxlength' => 20,
       '#default_value' => $this->getFieldValue($user, 'field_rg'),
       '#attributes' => ['class' => ['form-control']],
@@ -358,82 +336,8 @@ class CandidatoEditForm extends FormBase
     $form['section_pessoal']['row']['col_data_nascimento']['field_data_nascimento'] = [
       '#type' => 'date',
       '#title' => $this->t('Data de nascimento'),
-      '#required' => TRUE,
       '#default_value' => $this->getFieldValue($user, 'field_data_nascimento'),
       '#attributes' => ['class' => ['form-control']],
-    ];
-
-    $form['section_pessoal']['row']['col_sexo'] = [
-      '#type' => 'container',
-      '#attributes' => ['class' => ['col-12', 'col-md-4']],
-    ];
-    $form['section_pessoal']['row']['col_sexo']['field_sexo'] = [
-      '#type' => 'select',
-      '#title' => $this->t('Sexo'),
-      '#options' => ['' => $this->t('- Selecione -')] + $this->getListOptions('field_sexo'),
-      '#required' => TRUE,
-      '#default_value' => $this->getFieldValue($user, 'field_sexo'),
-      '#attributes' => ['class' => ['form-select']],
-    ];
-
-    $form['section_pessoal']['row']['col_identidade_genero'] = [
-      '#type' => 'container',
-      '#attributes' => ['class' => ['col-12', 'col-md-4']],
-    ];
-    $form['section_pessoal']['row']['col_identidade_genero']['field_identidade_genero'] = [
-      '#type' => 'select',
-      '#title' => $this->t('Identidade de gênero'),
-      '#options' => ['' => $this->t('- Selecione -')] + $this->getListOptions('field_identidade_genero'),
-      '#default_value' => $this->getFieldValue($user, 'field_identidade_genero'),
-      '#attributes' => ['class' => ['form-select']],
-    ];
-
-    $form['section_pessoal']['row']['col_estado_civil'] = [
-      '#type' => 'container',
-      '#attributes' => ['class' => ['col-12', 'col-md-4']],
-    ];
-    $form['section_pessoal']['row']['col_estado_civil']['field_estado_civil'] = [
-      '#type' => 'select',
-      '#title' => $this->t('Estado civil'),
-      '#options' => ['' => $this->t('- Selecione -')] + $this->getListOptions('field_estado_civil'),
-      '#default_value' => $this->getFieldValue($user, 'field_estado_civil'),
-      '#attributes' => ['class' => ['form-select']],
-    ];
-
-    $form['section_pessoal']['row']['col_quantidade_filhos'] = [
-      '#type' => 'container',
-      '#attributes' => ['class' => ['col-12', 'col-md-4']],
-    ];
-    $form['section_pessoal']['row']['col_quantidade_filhos']['field_quantidade_filhos'] = [
-      '#type' => 'select',
-      '#title' => $this->t('Quantidade de filhos'),
-      '#options' => ['' => $this->t('- Selecione -')] + $this->getListOptions('field_quantidade_filhos'),
-      '#default_value' => $this->getFieldValue($user, 'field_quantidade_filhos'),
-      '#attributes' => ['class' => ['form-select']],
-    ];
-
-    $form['section_pessoal']['row']['col_nacionalidade'] = [
-      '#type' => 'container',
-      '#attributes' => ['class' => ['col-12', 'col-md-4']],
-    ];
-    $form['section_pessoal']['row']['col_nacionalidade']['field_nacionalidade'] = [
-      '#type' => 'textfield',
-      '#title' => $this->t('Nacionalidade'),
-      '#maxlength' => 100,
-      '#default_value' => $this->getFieldValue($user, 'field_nacionalidade'),
-      '#attributes' => ['class' => ['form-control']],
-    ];
-
-    $form['section_pessoal']['row']['col_estado_natal'] = [
-      '#type' => 'container',
-      '#attributes' => ['class' => ['col-12', 'col-md-4']],
-    ];
-    $form['section_pessoal']['row']['col_estado_natal']['field_estado_natal'] = [
-      '#type' => 'select',
-      '#title' => $this->t('Estado natal'),
-      '#options' => ['' => $this->t('- Selecione -')] + $this->getListOptions('field_estado'),
-      '#default_value' => $this->getFieldValue($user, 'field_estado_natal'),
-      '#attributes' => ['class' => ['form-select']],
     ];
 
     // ── Seção 3 — Filiação ─────────────────────────────────────
@@ -815,7 +719,6 @@ class CandidatoEditForm extends FormBase
     $form['section_academico']['row']['col_nome_curso']['field_nome_curso'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Nome do curso'),
-      '#required' => TRUE,
       '#maxlength' => 255,
       '#default_value' => $this->getFieldValue($user, 'field_nome_curso'),
       '#attributes' => ['class' => ['form-control']],
@@ -865,7 +768,7 @@ class CandidatoEditForm extends FormBase
       '#attributes' => ['class' => ['col-12', 'col-md-6']],
     ];
     $form['section_academico']['row']['col_previsao_formatura']['heading'] = [
-      '#markup' => '<label class="form-label d-block mb-2">' . $this->t('Previsão de formatura') . ' <span class="text-danger">*</span></label><div class="form-text mb-2">' . $this->t('Informe somente o mês e o ano previstos para a conclusão do curso.') . '</div>',
+      '#markup' => '<label class="form-label d-block mb-2">' . $this->t('Previsão de formatura') . '</label><div class="form-text mb-2">' . $this->t('Informe somente o mês e o ano previstos para a conclusão do curso.') . '</div>',
     ];
     $form['section_academico']['row']['col_previsao_formatura']['row'] = [
       '#type' => 'container',
@@ -879,7 +782,6 @@ class CandidatoEditForm extends FormBase
       '#type' => 'select',
       '#title' => $this->t('Mês'),
       '#title_display' => 'invisible',
-      '#required' => TRUE,
       '#empty_option' => $this->t('- Selecione o mês -'),
       '#options' => $this->getMonthOptions(),
       '#default_value' => $previsao_formatura['month'],
@@ -893,7 +795,6 @@ class CandidatoEditForm extends FormBase
       '#type' => 'select',
       '#title' => $this->t('Ano'),
       '#title_display' => 'invisible',
-      '#required' => TRUE,
       '#empty_option' => $this->t('- Selecione o ano -'),
       '#options' => $this->getYearOptions(),
       '#default_value' => $previsao_formatura['year'],
@@ -919,7 +820,6 @@ class CandidatoEditForm extends FormBase
     $form['section_academico']['row']['col_numero_matricula']['field_numero_matricula'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Número de matrícula'),
-      '#required' => TRUE,
       '#maxlength' => 60,
       '#default_value' => $this->getFieldValue($user, 'field_numero_matricula'),
       '#attributes' => ['class' => ['form-control']],
@@ -1316,8 +1216,8 @@ class CandidatoEditForm extends FormBase
     $user = User::load(\Drupal::currentUser()->id());
     $mail = trim((string) $form_state->getValue('mail'));
 
-    // E-mail válido.
-    if (!\Drupal::service('email.validator')->isValid($mail)) {
+    // E-mail obrigatório, válido e único.
+    if ($mail === '' || !\Drupal::service('email.validator')->isValid($mail)) {
       $form_state->setErrorByName('mail', $this->t('Informe um endereço de e-mail válido.'));
     }
 
@@ -1332,41 +1232,68 @@ class CandidatoEditForm extends FormBase
       }
     }
 
-    // CPF — 11 dígitos.
+    // CPF — só valida formato quando preenchido.
     $cpf = preg_replace('/\D/', '', (string) $form_state->getValue('field_cpf'));
-    if (mb_strlen($cpf) !== 11) {
-      $form_state->setErrorByName('field_cpf', $this->t('O CPF deve conter 11 dígitos.'));
-    } elseif (!$this->validarCpf($cpf)) {
-      $form_state->setErrorByName('field_cpf', $this->t('O CPF informado é inválido.'));
+    if ($cpf !== '') {
+      if (mb_strlen($cpf) !== 11) {
+        $form_state->setErrorByName('field_cpf', $this->t('O CPF deve conter 11 dígitos.'));
+      } elseif (!$this->validarCpf($cpf)) {
+        $form_state->setErrorByName('field_cpf', $this->t('O CPF informado é inválido.'));
+      }
     }
 
     $rg = preg_replace('/\D/', '', (string) $form_state->getValue('field_rg'));
-    if (mb_strlen($rg) < 6 || mb_strlen($rg) > 12) {
+    if ($rg !== '' && (mb_strlen($rg) < 6 || mb_strlen($rg) > 12)) {
       $form_state->setErrorByName('field_rg', $this->t('O RG deve conter entre 6 e 12 dígitos.'));
     }
 
-    $curso = trim((string) $form_state->getValue('field_nome_curso'));
-    if ($curso === '') {
-      $form_state->setErrorByName('field_nome_curso', $this->t('Informe o nome do curso.'));
-    }
-
-    $matricula = trim((string) $form_state->getValue('field_numero_matricula'));
-    if ($matricula === '') {
-      $form_state->setErrorByName('field_numero_matricula', $this->t('Informe o número de matrícula.'));
-    }
-
-    // Nome completo.
     $nome = trim((string) $form_state->getValue('field_nome_completo'));
-    if (mb_strlen($nome) < 3) {
+    if ($nome !== '' && mb_strlen($nome) < 3) {
       $form_state->setErrorByName('field_nome_completo', $this->t('O nome completo deve ter pelo menos 3 caracteres.'));
     }
 
-    $previsao_formatura = $this->normalizePrevisaoFormatura(
-      (string) $form_state->getValue('field_previsao_formatura_month'),
-      (string) $form_state->getValue('field_previsao_formatura_year')
-    );
-    if ($previsao_formatura === NULL) {
-      $form_state->setErrorByName('field_previsao_formatura_month', $this->t('Informe o mês e o ano da previsão de formatura.'));
+    $month = trim((string) $form_state->getValue('field_previsao_formatura_month'));
+    $year = trim((string) $form_state->getValue('field_previsao_formatura_year'));
+    if ($month !== '' || $year !== '') {
+      $previsao_formatura = $this->normalizePrevisaoFormatura($month, $year);
+      if ($previsao_formatura === NULL) {
+        $form_state->setErrorByName('field_previsao_formatura_month', $this->t('Informe o mês e o ano da previsão de formatura.'));
+      }
+    }
+
+    $this->validateInstitutionRows($form_state);
+  }
+
+  /**
+   * Linha de instituição vazia é ignorada; linha pela metade é recusada.
+   */
+  private function validateInstitutionRows(FormStateInterface $form_state): void
+  {
+    $num_instituicoes = $form_state->get('num_instituicoes') ?? 1;
+    $keys = [
+      'inst_nome_',
+      'inst_endereco_',
+      'inst_numero_',
+      'inst_cep_',
+      'inst_bairro_',
+      'inst_cidade_',
+      'inst_estado_',
+    ];
+
+    for ($i = 0; $i < $num_instituicoes; $i++) {
+      $values = [];
+      foreach ($keys as $prefix) {
+        $values[$prefix] = trim((string) $form_state->getValue($prefix . $i));
+      }
+      $filled = array_filter($values, static fn(string $value): bool => $value !== '');
+      if ($filled === []) {
+        continue;
+      }
+      foreach ($values as $prefix => $value) {
+        if ($value === '') {
+          $form_state->setErrorByName($prefix . $i, $this->t('Preencha todos os campos desta instituição ou deixe a linha em branco.'));
+        }
+      }
     }
   }
 
@@ -1391,12 +1318,6 @@ class CandidatoEditForm extends FormBase
       'field_rg',
       'field_orgao_emissor',
       'field_data_nascimento',
-      'field_sexo',
-      'field_identidade_genero',
-      'field_estado_civil',
-      'field_quantidade_filhos',
-      'field_nacionalidade',
-      'field_estado_natal',
       'field_nome_mae',
       'field_nome_pai',
       'field_cep',
@@ -1429,13 +1350,27 @@ class CandidatoEditForm extends FormBase
     }
 
     if ($user->hasField('field_previsao_formatura')) {
-      $user->set(
-        'field_previsao_formatura',
-        $this->normalizePrevisaoFormatura(
-          (string) $form_state->getValue('field_previsao_formatura_month'),
-          (string) $form_state->getValue('field_previsao_formatura_year')
-        )
-      );
+      $month = trim((string) $form_state->getValue('field_previsao_formatura_month'));
+      $year = trim((string) $form_state->getValue('field_previsao_formatura_year'));
+      $normalized = $this->normalizePrevisaoFormatura($month, $year);
+      if ($normalized !== NULL) {
+        $user->set('field_previsao_formatura', $normalized);
+      }
+      elseif ($month === '' && $year === '') {
+        $stored = $this->getFieldValue($user, 'field_previsao_formatura');
+        $stored_year = '';
+        if ($stored !== '') {
+          try {
+            $stored_year = (new \DateTime($stored))->format('Y');
+          }
+          catch (\Exception $exception) {
+            $stored_year = '';
+          }
+        }
+        if (!PrevisaoFormaturaAnos::isPastYear($stored_year)) {
+          $user->set('field_previsao_formatura', NULL);
+        }
+      }
     }
 
     // ── Paragraphs: Instituições de Ensino ────────────────────

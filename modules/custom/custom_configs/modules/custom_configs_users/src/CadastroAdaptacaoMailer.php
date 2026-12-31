@@ -26,22 +26,7 @@ final class CadastroAdaptacaoMailer {
   }
 
   public function process(): string {
-    if (!$this->mailThemeReady()) {
-      $this->enqueue();
-      return (string) t('Aviso de cadastro enfileirado para envio após o deploy.');
-    }
-
-    $lock = \Drupal::lock();
-    if (!$lock->acquire('custom_configs_users.cadastro_adaptacao', 900.0)) {
-      return (string) t('Envio do aviso de cadastro já em andamento.');
-    }
-
-    try {
-      return $this->doProcess();
-    }
-    finally {
-      $lock->release('custom_configs_users.cadastro_adaptacao');
-    }
+    return (string) t('Envio do aviso de adaptação encerrado.');
   }
 
   /**
@@ -118,10 +103,7 @@ final class CadastroAdaptacaoMailer {
   }
 
   public function processPending(): void {
-    if (!$this->state->get(self::STATE_PENDING)) {
-      return;
-    }
-    $this->process();
+    // Feature 088: a fila deixa de disparar novos avisos.
   }
 
   private function mailThemeReady(): bool {

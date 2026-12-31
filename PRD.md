@@ -41,8 +41,8 @@ Permitir que estudantes descubram e se candidatem a vagas de estágio, que empre
 |----|-------------|------|--------------------|
 | UC-01 | Cadastro de estudante | Anônimo → Candidato | Conta com role `candidato`, perfil inicial, e-mail de boas-vindas; moderadores notificados |
 | UC-02 | Cadastro de empresa | Anônimo → Empresa | Conta com role `empresa`, dados cadastrais (CNPJ etc.); moderadores notificados |
-| UC-03 | Login e redirecionamento ao painel | Autenticado | Login em `/user/login` sem `destination` válido → home do perfil do papel (`/painel/estudante/perfil` ou `/painel/empresa/perfil`; moderador/admin → candidaturas). `?destination=` interno é respeitado; externo cai no perfil (feature **077**). `/painel` usa a mesma precedência de papéis. Candidato com `field_nome_curso`, `field_rg` ou `field_numero_matricula` vazio é redirecionado a `/painel/estudante/perfil` até completar esses dados (logout e alterar senha permanecem liberados). |
-| UC-04 | Completar / editar perfil estudante | Candidato | Dados pessoais (inclui RG), endereço (CEP), formação (curso e matrícula obrigatórios), paragraphs de instituição/cursos/experiências |
+| UC-03 | Login e redirecionamento ao painel | Autenticado | Login em `/user/login` sem `destination` válido → home do perfil do papel (`/painel/estudante/perfil` ou `/painel/empresa/perfil`; moderador/admin → candidaturas). `?destination=` interno é respeitado; externo cai no perfil (feature **077**). `/painel` usa a mesma precedência de papéis. Cadastro parcial (RG, curso ou matrícula vazios) não prende o estudante no perfil (feature **088**). |
+| UC-04 | Completar / editar perfil estudante | Candidato | Edição salvável só com e-mail válido; demais campos opcionais (feature **088**). Inclui RG, endereço (CEP), formação e paragraphs de instituição/cursos/experiências |
 | UC-05 | Completar / editar perfil empresa | Empresa | Razão social, fantasia, CNPJ, endereço, responsável |
 | UC-06 | Descobrir vagas | Público / Candidato | View `vagas` `page_1` em `/vagas` com filtros (curso, estado, cidade, escolaridade); landing `/estudantes` mostra destaque `block_3` (3 cards) |
 | UC-07 | Ver detalhe da vaga | Público / Candidato | Node `vagas`; candidato logado vê ações candidatar / salvar |
@@ -243,11 +243,11 @@ Legado removido: `node.type.banner_internas` e block type `banner` (Release 2 / 
 
 #### Candidato (amostra canônica — forms `CandidatoRegistrationForm` / `CandidatoEditForm`)
 
-Identidade: `field_nome_completo`, `field_cpf`, `field_rg`, `field_orgao_emissor`, `field_data_nascimento`, `field_sexo`, `field_identidade_genero`, `field_estado_civil`, `field_quantidade_filhos`, `field_nacionalidade`, `field_estado_natal`, `field_nome_mae`, `field_nome_pai`.
+Identidade no preenchimento (`CandidatoRegistrationForm` / `CandidatoEditForm`): `field_nome_completo`, `field_cpf`, `field_rg`, `field_orgao_emissor`, `field_data_nascimento`, `field_nome_mae`, `field_nome_pai`. Os campos `field_sexo`, `field_identidade_genero`, `field_estado_civil`, `field_quantidade_filhos`, `field_nacionalidade` e `field_estado_natal` permanecem no armazenamento e na consulta (ficha do moderador e perfil próprio), mas saíram dos dois formulários de preenchimento (feature **088**).
 
 Contato/endereço: `field_cep`, `field_endereco`, `field_numero`, `field_complemento`, `field_bairro`, `field_cidade`, `field_estado`, `field_telefone`, `field_instagram`, `field_linkedin`.
 
-Formação: `field_escolaridade`, `field_periodo_letivo`, `field_nome_curso`, `field_tipo_curso`, `field_horario_curso`, `field_duracao_curso`, `field_previsao_formatura`, `field_disponibilidade_estagio`, `field_numero_matricula`, `field_possui_deficiencia`, `field_numero_cid`, `field_termo`. Cadastro e edição do perfil exigem `field_nome_curso`, `field_rg` e `field_numero_matricula`. Contas antigas sem esses valores recebem aviso único (`custom_configs_users` / `cadastro_adaptacao`, hook `11132`) e completam no perfil.
+Formação: `field_escolaridade`, `field_periodo_letivo`, `field_nome_curso`, `field_tipo_curso`, `field_horario_curso`, `field_duracao_curso`, `field_previsao_formatura`, `field_disponibilidade_estagio`, `field_numero_matricula`, `field_possui_deficiencia`, `field_numero_cid`, `field_termo`. No cadastro público, só nome de usuário, e-mail e aceite dos termos são obrigatórios; na edição de perfil, só o e-mail. A previsão de formatura é opcional e a lista de anos começa no ano corrente até +15 (feature **088**). O aviso `cadastro_adaptacao` deixa de ser disparado; o hook `11142` encerra a fila pendente sem enviar e-mail.
 
 A edição e a visualização nativas do usuário no Drupal (`/user/{uid}/edit` e `/user/{uid}`) expõem o mesmo conjunto de campos do cadastro de candidato, inclusive duração do curso e cursos extracurriculares (hooks `11139`/`11140`). O deploy não reescreve valores já gravados.
 
@@ -419,7 +419,7 @@ Endpoints JSON existentes são **auxiliares ao front Twig/JS**, não API públic
 | `custom_candidaturas` | `nova_candidatura_moderadores` | `alert_recipients` — assunto **Nova candidatura** + nome da vaga; CTA triagem da vaga |
 | `custom_panel` | `candidatura_confirmacao` | Candidato |
 | `custom_panel` | `candidatura_status_alterado` | Candidato |
-| `custom_configs_users` | `cadastro_adaptacao` | Candidato com curso, RG ou matrícula vazios — assunto **complete seu cadastro**; CTA `/painel/estudante/perfil` |
+| `custom_configs_users` | `cadastro_adaptacao` | Histórico: aviso único de adaptação (hook `11132`). A partir da feature **088** deixa de ser disparado; hook `11142` limpa a fila pendente sem novo envio |
 | Core user | conta, senha, ativação, bloqueio e cancelamento | Usuário |
 
 O invólucro de todos os disparos é `themes/custom/default/templates/mimemail-message.html.twig` (Mail System com tema `default`, o tema do site). O miolo é o fragmento `custom_configs.mail_fragment`: logo via `custom_configs_email_logo_public_url()` (HTTPS público; em Docker local aponta para o mesmo arquivo em produção), botão com URL absoluta e o mesmo endereço em texto. Cadastro de estudante: CTA para ficha no painel do moderador (feature **083**); empresa mantém link administrativo conforme template legado.
@@ -538,7 +538,7 @@ Pergunta padrão: *“Essa alteração estrutural exige atualização no PRD.md?
 
 | Path | Role |
 |------|------|
-| `/cadastro/candidato` | anônimo — banner `<picture>` + card (feature **059**); `?destination=` interno preservado (ex.: vaga) para pós-ativação (feature **083**); sem destination → `/painel/estudante/perfil` |
+| `/cadastro/candidato` | anônimo — banner `<picture>` + card (feature **059**); `?destination=` interno preservado (ex.: vaga) para pós-ativação (feature **083**); sem destination → `/painel/estudante/perfil`. Cadastro mínimo: usuário, e-mail e termos (feature **088**); conta parcial não é bloqueada na navegação |
 | `/termos-de-uso` | público — Página Básica seed (`custom_configs_update_11089`; UUID `a1b2c3d4-…abc01`); texto jurídico v1.0 de `assets/legal/termos-de-uso.html` via `11107` (só se body vazio/placeholder) |
 | `/politica-de-privacidade` | público — Página Básica seed (`custom_configs_update_11089`; UUID `a1b2c3d4-…abc02`); texto jurídico v1.0 de `assets/legal/politica-de-privacidade.html` via `11107` (só se body vazio/placeholder) |
 | `/cadastro/empresa` | anônimo |

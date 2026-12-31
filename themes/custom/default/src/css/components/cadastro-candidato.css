@@ -226,7 +226,37 @@
 }
 
 .page-cadastro-candidato .cadastro-section__actions {
+  display: flex;
+  justify-content: center;
   margin-top: 1.25rem;
+}
+
+/* Botão de envio: compacto e centralizado, sem a faixa de largura total. */
+.page-cadastro-candidato .cadastro-section--actions input.js-candidato-submit {
+  width: auto !important;
+  min-width: 11.5rem;
+  max-width: 100%;
+  min-height: 2.625rem;
+  height: auto;
+  padding: 0.5rem 1.6rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border-radius: 0.65rem;
+  box-shadow: 0 6px 16px rgba(253, 123, 26, 0.28);
+}
+
+.page-cadastro-candidato .cadastro-section--actions input.js-candidato-submit:hover,
+.page-cadastro-candidato .cadastro-section--actions input.js-candidato-submit:focus {
+  box-shadow: 0 8px 18px rgba(230, 110, 21, 0.32);
+}
+
+.page-cadastro-candidato .cadastro-section--actions input.js-candidato-submit:disabled,
+.page-cadastro-candidato .cadastro-section--actions input.js-candidato-submit[aria-busy="true"] {
+  opacity: 0.72;
+  cursor: not-allowed;
+  box-shadow: none;
+  pointer-events: none;
 }
 
 /* Nested subcards (instituição / curso / experiência) */

@@ -21828,6 +21828,23 @@ function custom_configs_update_11141(): string {
 }
 
 /**
+ * Encerra a fila de aviso de adaptação sem enviar e-mail.
+ *
+ * Idempotente: apaga o State se existir; no-op se já estiver ausente.
+ * Não altera user.data, valores de perfil nem field config.
+ */
+function custom_configs_update_11142(): string {
+  $key = 'custom_configs_users.cadastro_adaptacao_pendente';
+  $state = \Drupal::state();
+  if ($state->get($key) === NULL) {
+    return (string) t('Fila de aviso de adaptação já ausente.');
+  }
+
+  $state->delete($key);
+  return (string) t('Fila de aviso de adaptação encerrada sem envio de e-mail.');
+}
+
+/**
  * Garante número, CEP e estado no parágrafo de instituição de ensino.
  */
 function _custom_configs_ensure_instituicao_endereco_11139(): string {

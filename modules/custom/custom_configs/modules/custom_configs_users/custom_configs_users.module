@@ -1,17 +1,12 @@
 <?php
 
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Url;
-use Drupal\custom_configs_users\EstudanteCadastroObrigatorio;
-use Drupal\user\Entity\User;
 
 /**
  * Implements hook_cron().
  */
 function custom_configs_users_cron(): void {
-    if (\Drupal::hasService('custom_configs_users.cadastro_adaptacao_mailer')) {
-        \Drupal::service('custom_configs_users.cadastro_adaptacao_mailer')->processPending();
-    }
+    // Feature 088: a fila de aviso de adaptação deixa de ser processada.
 }
 
 /**
@@ -137,12 +132,6 @@ function custom_configs_users_user_login($account): void
         return;
     }
 
-    $user = User::load((int) $account->id());
-    if (EstudanteCadastroObrigatorio::isIncomplete($user)) {
-        \Drupal::service('redirect.destination')->set(Url::fromRoute('custom_panel.painel_estudante_perfil')->toString());
-        return;
-    }
-
     $destination = \Drupal::service('user.data')->get('custom_configs_users', (int) $account->id(), 'post_login_destination');
     if (!is_string($destination) || trim($destination) === '') {
         return;
@@ -207,11 +196,6 @@ function custom_configs_users_user_pass_reset_submit(array &$form, FormStateInte
     }
 
     if ($account && method_exists($account, 'hasRole') && $account->hasRole('candidato')) {
-        $loaded = $account instanceof \Drupal\user\UserInterface ? $account : User::load((int) $account->id());
-        if (EstudanteCadastroObrigatorio::isIncomplete($loaded)) {
-            $form_state->setRedirect('custom_panel.painel_estudante_perfil');
-            return;
-        }
         $destination = \Drupal::service('user.data')->get('custom_configs_users', (int) $account->id(), 'post_login_destination');
         if (is_string($destination) && trim($destination) !== '' && _custom_configs_users_should_honour_destination(trim($destination))) {
             \Drupal::service('user.data')->delete('custom_configs_users', (int) $account->id(), 'post_login_destination');

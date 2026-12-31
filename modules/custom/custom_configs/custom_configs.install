@@ -21460,7 +21460,7 @@ function _custom_configs_ensure_candidato_cadastro_fields_083(): string {
           'field_numero_matricula' => 'Número da matrícula',
           default => $field_name,
         },
-        'required' => $field_name === 'field_rg',
+        'required' => FALSE,
       ])->save();
       $parts[] = (string) t('Instance user.@field criada.', ['@field' => $field_name]);
     }
@@ -22002,6 +22002,31 @@ function custom_configs_update_11145(): string {
   }
 
   return implode(' ', $messages);
+}
+
+/**
+ * RG deixa de ser obrigatório na edição nativa do usuário.
+ *
+ * Idempotente. Com config_ignore=* o cim não aplica esta mudança em produção.
+ */
+function custom_configs_update_11146(): string {
+  return _custom_configs_ensure_field_rg_optional();
+}
+
+/**
+ * Garante que field.field.user.user.field_rg não seja obrigatório.
+ */
+function _custom_configs_ensure_field_rg_optional(): string {
+  $instance = \Drupal\field\Entity\FieldConfig::loadByName('user', 'user', 'field_rg');
+  if (!$instance) {
+    return (string) t('field_rg ausente; nada a fazer.');
+  }
+  if (!$instance->isRequired()) {
+    return (string) t('field_rg já é opcional na edição do usuário.');
+  }
+  $instance->setRequired(FALSE)->save();
+  \Drupal::service('entity_field.manager')->clearCachedFieldDefinitions();
+  return (string) t('field_rg agora é opcional na edição do usuário.');
 }
 
 /**

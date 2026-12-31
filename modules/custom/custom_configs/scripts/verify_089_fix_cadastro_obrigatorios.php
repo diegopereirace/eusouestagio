@@ -30,9 +30,13 @@ $edit_source = (string) file_get_contents($panel_path . '/src/Form/CandidatoEdit
 $js = (string) file_get_contents($module_path . '/js/forms-validation.js');
 
 $check(str_contains($registration, "#title' => \$this->t('WhatsApp')"), 'cadastro rotula o contato como WhatsApp');
+$check(str_contains($registration, "WhatsApp e perfis para a empresa falar com você."), 'cadastro atualiza o subtítulo do contato para WhatsApp');
 $check(!preg_match("/\\['col_telefone'\\]\\['field_telefone'\\][\\s\\S]{0,180}'#title' => \\\$this->t\\('Telefone'\\)/", $registration), 'cadastro não mantém o rótulo Telefone no contato');
 $check(str_contains($edit_source, "#title' => \$this->t('Telefone')"), 'edição permanece com o rótulo Telefone');
 $check(str_contains($js, 'Informe um WhatsApp com 11 dígitos.'), 'JS exige WhatsApp com 11 dígitos');
+$check(str_contains($js, 'currentRequiredInputs'), 'JS relê os campos obrigatórios no DOM atual');
+$check(str_contains($js, 'Informe o nome da instituição.'), 'JS recusa instituição extra iniciada sem nome');
+$check(str_contains($js, 'Informe uma data de nascimento válida.'), 'JS recusa data de nascimento inválida');
 
 $encontrar = static function (array $element, string $key) use (&$encontrar): ?array {
   if (isset($element[$key]) && is_array($element[$key]) && isset($element[$key]['#type'])) {
@@ -71,6 +75,7 @@ $obrigatorios = [
 foreach ($obrigatorios as $campo) {
   $elemento = $encontrar($built, $campo);
   $check(is_array($elemento) && !empty($elemento['#required']), "cadastro marca $campo como obrigatório");
+  $check(is_array($elemento) && !empty($elemento['#required_error']), "cadastro define mensagem própria para $campo vazio");
 }
 
 $opcionais = [
@@ -125,14 +130,35 @@ $valores_minimos = static function (array $extra = []): array {
   ];
 };
 
-$validar_cadastro = static function (array $values) use ($cadastro): array {
+$validar_cadastro = static function (array $values, array $storage = []) use ($cadastro): array {
   $form_state = new FormState();
   $form_state->setValues($values);
+  $form_state->set('num_instituicoes', $storage['num_instituicoes'] ?? 1);
+  $form_state->set('num_cursos', $storage['num_cursos'] ?? 1);
+  $form_state->set('num_experiencias', $storage['num_experiencias'] ?? 1);
+  $form = [];
+  $cadastro->validateForm($form, $form_state);
+  return $form_state->getErrors();
+};
+
+$validar_form_api = static function (array $values): array {
+  $cadastro = \Drupal::classResolver()->getInstanceFromDefinition(CandidatoRegistrationForm::class);
+  $builder = \Drupal::formBuilder();
+  $build_state = new FormState();
+  $form = $builder->buildForm($cadastro, $build_state);
+
+  $form_state = new FormState();
+  $form_state->setFormObject($cadastro);
+  $form_state->setValues($values);
+  $form_state->setUserInput($values);
+  $form_state->setProgrammed();
+  $form_state->setSubmitted();
+  $form_state->setValidationEnforced();
   $form_state->set('num_instituicoes', 1);
   $form_state->set('num_cursos', 1);
   $form_state->set('num_experiencias', 1);
-  $form = [];
-  $cadastro->validateForm($form, $form_state);
+  \Drupal::service('form_validator')->validateForm($form['#form_id'], $form, $form_state);
+  \Drupal::messenger()->deleteAll();
   return $form_state->getErrors();
 };
 
@@ -180,6 +206,30 @@ $exp_sem_termino = $validar_cadastro($valores_minimos([
   'exp_atividades_0' => 'Apoio',
 ]));
 $check($exp_sem_termino === [], 'cadastro aceita experiência sem data de término');
+
+$exp_metade = $validar_cadastro($valores_minimos(['exp_data_inicio_0' => '2024-01-01']));
+$check($tem_erro($exp_metade, 'exp_nome_empresa_0') || $tem_erro($exp_metade, 'exp_data_inicio_0'), 'cadastro recusa experiência iniciada incompleta');
+
+$data_invalida = $validar_cadastro($valores_minimos(['field_data_nascimento' => 'not-a-date']));
+$check($tem_erro($data_invalida, 'field_data_nascimento'), 'cadastro recusa data de nascimento inválida');
+
+$data_futura = $validar_cadastro($valores_minimos(['field_data_nascimento' => '2030-01-01']));
+$check($tem_erro($data_futura, 'field_data_nascimento'), 'cadastro recusa data de nascimento futura');
+
+$inst_extra_sem_nome = $validar_cadastro($valores_minimos(['inst_endereco_1' => 'Rua A']), ['num_instituicoes' => 2]);
+$check($tem_erro($inst_extra_sem_nome, 'inst_nome_1'), 'cadastro recusa instituição extra iniciada sem nome');
+
+$inst_extra_espacos = $validar_cadastro($valores_minimos(['inst_nome_1' => '   ']), ['num_instituicoes' => 2]);
+$check(!$tem_erro($inst_extra_espacos, 'inst_nome_1') && $inst_extra_espacos === [], 'cadastro ignora instituição extra só com espaços');
+
+$api_vazio = $validar_form_api($valores_minimos(['field_nome_completo' => '']));
+$check($tem_erro($api_vazio, 'field_nome_completo') && str_contains((string) $api_vazio['field_nome_completo'], 'Informe o nome completo.'), 'Form API usa a mensagem própria do nome completo vazio');
+
+$api_data = $validar_form_api($valores_minimos(['field_data_nascimento' => 'not-a-date']));
+$check($tem_erro($api_data, 'field_data_nascimento') && str_contains((string) ($api_data['field_data_nascimento'] ?? ''), 'Informe uma data de nascimento válida.'), 'Form API recusa data de nascimento inválida');
+
+$api_futura = $validar_form_api($valores_minimos(['field_data_nascimento' => '2030-01-01']));
+$check($tem_erro($api_futura, 'field_data_nascimento') && str_contains((string) ($api_futura['field_data_nascimento'] ?? ''), 'Informe uma data de nascimento válida.'), 'Form API recusa data de nascimento futura');
 
 $uids = \Drupal::entityTypeManager()->getStorage('user')->getQuery()
   ->accessCheck(FALSE)

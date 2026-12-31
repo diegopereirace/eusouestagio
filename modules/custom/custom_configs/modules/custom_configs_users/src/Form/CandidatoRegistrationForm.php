@@ -308,6 +308,7 @@ class CandidatoRegistrationForm extends FormBase
             '#type' => 'textfield',
             '#title' => $this->t('Nome de usuário'),
             '#required' => TRUE,
+            '#required_error' => $this->t('Informe o nome de usuário.'),
             '#maxlength' => 60,
             '#attributes' => ['class' => ['form-control']],
         ];
@@ -320,6 +321,7 @@ class CandidatoRegistrationForm extends FormBase
             '#type' => 'email',
             '#title' => $this->t('E-mail'),
             '#required' => TRUE,
+            '#required_error' => $this->t('Informe um e-mail válido.'),
             '#attributes' => ['class' => ['form-control']],
         ];
 
@@ -378,6 +380,7 @@ class CandidatoRegistrationForm extends FormBase
             '#type' => 'textfield',
             '#title' => $this->t('Nome completo'),
             '#required' => TRUE,
+            '#required_error' => $this->t('Informe o nome completo.'),
             '#maxlength' => 255,
             '#attributes' => ['class' => ['form-control']],
         ];
@@ -426,7 +429,11 @@ class CandidatoRegistrationForm extends FormBase
             '#type' => 'date',
             '#title' => $this->t('Data de nascimento'),
             '#required' => TRUE,
-            '#attributes' => ['class' => ['form-control']],
+            '#required_error' => $this->t('Informe a data de nascimento.'),
+            '#attributes' => [
+                'class' => ['form-control'],
+                'max' => (new \DateTimeImmutable('today'))->format('Y-m-d'),
+            ],
         ];
 
         // ── Seção 3 — Filiação ─────────────────────────────────────
@@ -536,6 +543,7 @@ class CandidatoRegistrationForm extends FormBase
             '#type' => 'textfield',
             '#title' => $this->t('Bairro'),
             '#required' => TRUE,
+            '#required_error' => $this->t('Informe o bairro.'),
             '#maxlength' => 100,
             '#attributes' => ['class' => ['form-control']],
         ];
@@ -549,6 +557,7 @@ class CandidatoRegistrationForm extends FormBase
             '#type' => 'textfield',
             '#title' => $this->t('Cidade'),
             '#required' => TRUE,
+            '#required_error' => $this->t('Informe a cidade.'),
             '#maxlength' => 100,
             '#attributes' => ['class' => ['form-control']],
         ];
@@ -573,7 +582,7 @@ class CandidatoRegistrationForm extends FormBase
         $form['section_contato']['heading'] = $this->sectionHeading(
             'fa-at',
             $this->t('Contato e Redes Sociais'),
-            $this->t('Telefone e perfis para a empresa falar com você.')
+            $this->t('WhatsApp e perfis para a empresa falar com você.')
         );
         $form['section_contato']['row'] = [
             '#type' => 'container',
@@ -588,6 +597,7 @@ class CandidatoRegistrationForm extends FormBase
             '#type' => 'tel',
             '#title' => $this->t('WhatsApp'),
             '#required' => TRUE,
+            '#required_error' => $this->t('Informe um WhatsApp com 11 dígitos.'),
             '#maxlength' => 15,
             '#attributes' => [
                 'class' => ['form-control', 'mask-phone'],
@@ -671,13 +681,17 @@ class CandidatoRegistrationForm extends FormBase
                 '#type' => 'container',
                 '#attributes' => ['class' => ['col-12']],
             ];
-            $form['section_instituicao']['instituicoes_wrapper']['inst_' . $i]['body']['row']['col_nome']['inst_nome_' . $i] = [
+            $inst_nome = [
                 '#type' => 'textfield',
                 '#title' => $this->t('Instituição de Ensino'),
                 '#required' => $i === 0,
                 '#maxlength' => 255,
                 '#attributes' => ['class' => ['form-control']],
             ];
+            if ($i === 0) {
+                $inst_nome['#required_error'] = $this->t('Informe o nome da instituição.');
+            }
+            $form['section_instituicao']['instituicoes_wrapper']['inst_' . $i]['body']['row']['col_nome']['inst_nome_' . $i] = $inst_nome;
 
             $form['section_instituicao']['instituicoes_wrapper']['inst_' . $i]['body']['row']['col_endereco'] = [
                 '#type' => 'container',
@@ -785,6 +799,7 @@ class CandidatoRegistrationForm extends FormBase
             '#type' => 'select',
             '#title' => $this->t('Escolaridade'),
             '#required' => TRUE,
+            '#required_error' => $this->t('Informe a escolaridade.'),
             '#options' => ['' => $this->t('- Selecione -')] + $this->getAdjustedOptions('field_escolaridade'),
             '#attributes' => ['class' => ['form-select']],
         ];
@@ -811,6 +826,7 @@ class CandidatoRegistrationForm extends FormBase
             '#type' => 'textfield',
             '#title' => $this->t('Nome do curso'),
             '#required' => TRUE,
+            '#required_error' => $this->t('Informe o nome do curso.'),
             '#maxlength' => 255,
             '#attributes' => ['class' => ['form-control']],
         ];
@@ -834,6 +850,7 @@ class CandidatoRegistrationForm extends FormBase
             '#type' => 'select',
             '#title' => $this->t('Horário do curso'),
             '#required' => TRUE,
+            '#required_error' => $this->t('Informe o horário do curso.'),
             '#options' => ['' => $this->t('- Selecione -')] + $this->getListOptions('field_horario_curso'),
             '#attributes' => ['class' => ['form-select']],
         ];
@@ -846,6 +863,7 @@ class CandidatoRegistrationForm extends FormBase
             '#type' => 'textfield',
             '#title' => $this->t('Duração do curso (semestres)'),
             '#required' => TRUE,
+            '#required_error' => $this->t('Informe a duração do curso (semestres).'),
             '#maxlength' => 10,
             '#attributes' => [
                 'class' => ['form-control'],
@@ -1492,10 +1510,32 @@ class CandidatoRegistrationForm extends FormBase
             }
         }
 
+        $nascimento = CandidatoLinhaParagraph::texto($form_state->getValue('field_data_nascimento'));
+        if ($nascimento !== '' && !$this->isDataNascimentoValida($nascimento)) {
+            $form_state->setErrorByName('field_data_nascimento', $this->t('Informe uma data de nascimento válida.'));
+        }
+
         $whatsapp = preg_replace('/\D/', '', (string) $form_state->getValue('field_telefone'));
         if ($whatsapp === '' || mb_strlen((string) $whatsapp) !== 11) {
             $form_state->setErrorByName('field_telefone', $this->t('Informe um WhatsApp com 11 dígitos.'));
         }
+    }
+
+    /**
+     * Aceita data ISO real e não futura.
+     */
+    private function isDataNascimentoValida(string $value): bool
+    {
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            return FALSE;
+        }
+
+        $date = \DateTimeImmutable::createFromFormat('Y-m-d', $value);
+        if (!$date instanceof \DateTimeImmutable || $date->format('Y-m-d') !== $value) {
+            return FALSE;
+        }
+
+        return $date <= new \DateTimeImmutable('today');
     }
 
     /**
@@ -1684,10 +1724,11 @@ class CandidatoRegistrationForm extends FormBase
             $paragraph = Paragraph::create(['type' => 'instituicao_ensino']);
             $wrote_inst = FALSE;
             foreach ($inst_candidates as $field_name => $field_value) {
-                if ($field_value === NULL || $field_value === '' || !$paragraph->hasField($field_name)) {
+                $normalized = CandidatoLinhaParagraph::texto($field_value);
+                if ($normalized === '' || !$paragraph->hasField($field_name)) {
                     continue;
                 }
-                $paragraph->set($field_name, $field_value);
+                $paragraph->set($field_name, $normalized);
                 $wrote_inst = TRUE;
             }
             if ($wrote_inst) {

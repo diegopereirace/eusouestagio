@@ -327,11 +327,13 @@
       }
     ];
 
-    var requiredInputs = Array.prototype.slice.call(form.querySelectorAll('[required]')).filter(function (input) {
-      return baseRules.every(function (rule) {
-        return rule.input !== input;
+    function currentRequiredInputs() {
+      return Array.prototype.slice.call(form.querySelectorAll('[required]')).filter(function (input) {
+        return input.isConnected && baseRules.every(function (rule) {
+          return rule.input !== input;
+        });
       });
-    });
+    }
 
     function requiredMessage(input) {
       var label = input.id ? form.querySelector('label[for="' + input.id + '"]') : null;
@@ -347,6 +349,74 @@
         return currentInput.value.trim().length > 0;
       });
     }
+
+    function isValidBirthDate(value) {
+      var trimmed = (value || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+        return false;
+      }
+      var parts = trimmed.split('-');
+      var year = parseInt(parts[0], 10);
+      var month = parseInt(parts[1], 10);
+      var day = parseInt(parts[2], 10);
+      var date = new Date(Date.UTC(year, month - 1, day));
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+        return false;
+      }
+      var today = new Date();
+      var todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+      return date.getTime() <= todayUtc;
+    }
+
+    function validateBirthDateField() {
+      var input = form.querySelector('input[name="field_data_nascimento"]');
+      if (!input || input.value.trim() === '') {
+        return true;
+      }
+      return validateField(input, 'Informe uma data de nascimento válida.', function (currentInput) {
+        return isValidBirthDate(currentInput.value);
+      });
+    }
+
+    function institutionRowStarted(index) {
+      var prefixes = ['inst_nome_', 'inst_endereco_', 'inst_numero_', 'inst_cep_', 'inst_bairro_', 'inst_cidade_', 'inst_estado_'];
+      return prefixes.some(function (prefix) {
+        var input = form.querySelector('[name="' + prefix + index + '"]');
+        return !!(input && String(input.value || '').trim() !== '');
+      });
+    }
+
+    function validateInstitutionRows() {
+      var isValid = true;
+      Array.prototype.slice.call(form.querySelectorAll('input[name^="inst_nome_"]')).forEach(function (nameInput) {
+        var match = /^inst_nome_(\d+)$/.exec(nameInput.name || '');
+        if (!match || match[1] === '0') {
+          return;
+        }
+        if (institutionRowStarted(match[1]) && nameInput.value.trim() === '') {
+          setInvalidState(nameInput, 'Informe o nome da instituição.');
+          isValid = false;
+        }
+        else if (nameInput.classList.contains('is-invalid')) {
+          clearInvalidState(nameInput);
+        }
+      });
+      return isValid;
+    }
+
+    function bindRequiredInputs() {
+      currentRequiredInputs().forEach(function (input) {
+        if (input.getAttribute('data-candidato-required-bound') === '1') {
+          return;
+        }
+        input.setAttribute('data-candidato-required-bound', '1');
+        bindRealtimeValidation(input, function () {
+          validateRequiredField(input);
+        });
+      });
+    }
+
+    form.candidatoBindRequired = bindRequiredInputs;
 
     function applyAvailabilityResult(result, requested) {
       var available = true;
@@ -412,11 +482,12 @@
       });
     }
 
-    requiredInputs.forEach(function (input) {
-      bindRealtimeValidation(input, function () {
-        validateRequiredField(input);
-      });
-    });
+    bindRequiredInputs();
+
+    var birthInput = form.querySelector('input[name="field_data_nascimento"]');
+    if (birthInput) {
+      bindRealtimeValidation(birthInput, validateBirthDateField);
+    }
 
     var submitBtn = form.querySelector('.js-candidato-submit');
 
@@ -490,11 +561,19 @@
         }
       });
 
-      requiredInputs.forEach(function (input) {
+      currentRequiredInputs().forEach(function (input) {
         if (!validateRequiredField(input)) {
           isValid = false;
         }
       });
+
+      if (!validateBirthDateField()) {
+        isValid = false;
+      }
+
+      if (!validateInstitutionRows()) {
+        isValid = false;
+      }
 
       if (!isValid) {
         event.preventDefault();
@@ -548,6 +627,11 @@
       once('custom-configs-users-candidato-validation', 'form[data-drupal-selector="custom-configs-users-candidato-registration-form"]', context).forEach(function (form) {
         initCandidatoValidation(form);
       });
+
+      var candidatoForm = document.querySelector('form[data-drupal-selector="custom-configs-users-candidato-registration-form"]');
+      if (candidatoForm && typeof candidatoForm.candidatoBindRequired === 'function') {
+        candidatoForm.candidatoBindRequired();
+      }
     }
   };
 })(Drupal, once);

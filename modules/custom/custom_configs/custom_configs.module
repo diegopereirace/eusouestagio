@@ -138,6 +138,10 @@ function custom_configs_form_alter(array &$form, FormStateInterface $form_state,
   }
   if (_custom_configs_form_has_captcha($form)) {
     $form['#attached']['library'][] = 'custom_configs/recaptcha_submit_gate';
+    // /user/login anônimo vinha com Cache-Control max-age=3600: o navegador
+    // reaproveitava HTML antigo sem o gate e o POST saía sem token.
+    $form['#cache']['max-age'] = 0;
+    \Drupal::service('page_cache_kill_switch')->trigger();
   }
 }
 

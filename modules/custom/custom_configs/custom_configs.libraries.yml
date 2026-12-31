@@ -7,7 +7,7 @@ whatsapp_links:
     - core/once
 
 recaptcha_submit_gate:
-  version: 1.1
+  version: 1.2
   header: true
   js:
     js/recaptcha-submit-gate.js: { preprocess: false }

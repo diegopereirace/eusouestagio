@@ -5,3 +5,11 @@ whatsapp_links:
   dependencies:
     - core/drupal
     - core/once
+
+recaptcha_submit_gate:
+  version: 1.x
+  js:
+    js/recaptcha-submit-gate.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

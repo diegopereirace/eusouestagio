@@ -132,10 +132,32 @@ function custom_configs_field_widget_single_element_form_alter(array &$element, 
  * Este alter remove qualquer elemento captcha residual após o captcha.module.
  */
 function custom_configs_form_alter(array &$form, FormStateInterface $form_state, string $form_id): void {
-  if (Settings::get('disable_captcha', FALSE) !== TRUE) {
+  if (Settings::get('disable_captcha', FALSE) === TRUE) {
+    _custom_configs_strip_captcha_elements($form);
     return;
   }
-  _custom_configs_strip_captcha_elements($form);
+  if (_custom_configs_form_has_captcha($form)) {
+    $form['#attached']['library'][] = 'custom_configs/recaptcha_submit_gate';
+  }
+}
+
+/**
+ * Detecta CAPTCHA em qualquer profundidade do formulário.
+ */
+function _custom_configs_form_has_captcha(array $element): bool {
+  foreach (Element::children($element) as $key) {
+    if (!isset($element[$key]) || !is_array($element[$key])) {
+      continue;
+    }
+    $child = $element[$key];
+    if ($key === 'captcha' || ($child['#type'] ?? NULL) === 'captcha') {
+      return TRUE;
+    }
+    if (_custom_configs_form_has_captcha($child)) {
+      return TRUE;
+    }
+  }
+  return FALSE;
 }
 
 /**

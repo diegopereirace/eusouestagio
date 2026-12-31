@@ -16,7 +16,7 @@ use Drupal\menu_link_content\MenuLinkContentInterface;
  */
 final class BlogProvisioner {
 
-  private const BANNER_HELP = 'Opcional. Se você cadastrar uma imagem aqui, ela será exibida como banner no topo deste artigo (com recorte automático pelo ponto focal). Se deixar em branco, o site exibirá automaticamente o banner padrão do Blog.';
+  public const BANNER_HELP = 'Opcional. Em branco, o site usa o banner padrão do Blog. Recomendado: 1920 × 560 px. Clique na imagem para definir o ponto focal.';
 
   /**
    * Peso inicial antigo do link no menu principal (depois de Contato).

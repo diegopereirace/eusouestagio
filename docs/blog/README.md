@@ -184,7 +184,7 @@ Acesse `/painel/moderador/blog/lista` ou clique em **Blog** no menu lateral do p
 
 1. Em **Imagem de capa**, escolha o arquivo. Ela aparece nos cards e no compartilhamento.
 2. Preencha o **Texto alternativo** descrevendo a imagem em uma frase. Exemplo: "Estudante preenchendo currículo em um notebook".
-3. Se quiser, envie um **Banner do artigo**. Em branco, o site usa o banner padrão do Blog.
+3. Se quiser, envie um **Banner do artigo**. O campo é opcional: em branco, o site usa o banner padrão do Blog. O melhor tamanho é **1920 × 560 px**.
 4. Clique na miniatura para marcar o ponto mais importante da imagem ([veja como](#6-estilos-de-imagem-e-recorte-por-ponto-focal)).
 
 A capa não aparece dentro da página do artigo. Se quiser a mesma foto no topo do artigo, envie-a também em **Banner do artigo**.

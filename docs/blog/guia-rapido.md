@@ -18,7 +18,7 @@ Acesse `/painel/moderador/blog/lista` ou clique em **Blog** no menu lateral do p
 | **Conteúdo** * | Texto do artigo. Use **Título 2** para dividir as seções. |
 | Autor de exibição | Em branco, aparece "Equipe Eu Sou Estágio". |
 | **Imagem de capa** * | Aparece nos cards e no compartilhamento. Preencha o **Texto alternativo** descrevendo a imagem. |
-| Banner do artigo | Fundo do topo da página. Em branco, o site usa o banner padrão. |
+| Banner do artigo | Opcional. Em branco, o site usa o banner padrão. Melhor tamanho: **1920 × 560 px**. |
 | **Categoria** * | Uma por artigo. |
 | Tags | Escolha as sugestões e separe por vírgula. Tags novas são criadas ao salvar. |
 | Destaque | Veja a seção 3. |

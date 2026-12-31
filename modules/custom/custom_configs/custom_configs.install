@@ -21806,6 +21806,28 @@ function custom_configs_update_11140(): string {
 }
 
 /**
+ * Atualiza a ajuda do banner do artigo com tamanho recomendado e aviso de opcional.
+ *
+ * Idempotente: só grava se a descrição ainda for diferente. Deploy destino:
+ * scripts/deploy-prod.sh (updb + cr). config_ignore impede o cim de aplicar o YAML.
+ */
+function custom_configs_update_11141(): string {
+  $field = \Drupal\field\Entity\FieldConfig::loadByName('node', 'blog', 'field_imagem_desktop');
+  if (!$field) {
+    return (string) t('Banner do artigo ausente; descrição não atualizada.');
+  }
+
+  $description = \Drupal\custom_blog\BlogProvisioner::BANNER_HELP;
+  if ($field->getDescription() === $description) {
+    return (string) t('Descrição do banner do artigo já ok.');
+  }
+
+  $field->setDescription($description);
+  $field->save();
+  return (string) t('Descrição do banner do artigo atualizada com tamanho recomendado.');
+}
+
+/**
  * Garante número, CEP e estado no parágrafo de instituição de ensino.
  */
 function _custom_configs_ensure_instituicao_endereco_11139(): string {
